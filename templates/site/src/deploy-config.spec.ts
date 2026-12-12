@@ -153,7 +153,9 @@ describe('Local deployment configuration and validation', () => {
     expect(wf).toContain('client-id: Iv23li2Mun2CoUeFOX45');
     expect(wf).toContain('continue-on-error: true');
     expect(wf).toContain("steps.verify.outcome == 'success'");
-    expect(wf).toContain("steps.verify.outcome != 'success'");
+    expect(wf).toContain("steps.app.outcome == 'success' && steps.app.outputs.token != ''");
+    expect(wf).toContain('gh pr create');
+    expect(wf).not.toContain('git add -A');
     const ifLines = wf.split('\n').filter((l) => /^\s*if:/.test(l));
     for (const line of ifLines) {
       expect(line).not.toMatch(/secrets\./);

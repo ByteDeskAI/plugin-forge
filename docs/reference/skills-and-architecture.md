@@ -6,8 +6,8 @@ status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
   by: plugin-forge/0.5.0
-  at: "2026-12-11T13:55:00Z"
-stale_after: "2027-06-10T00:00:00Z"
+  at: "2026-12-12T16:24:00Z"
+stale_after: "2027-06-12T00:00:00Z"
 ---
 
 # Skills & Architecture Reference
@@ -30,6 +30,7 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 
 - **`scripts/plugin-forge.mjs`:** Unified CLI argument parser (`init`, `add-site`, `configure-deploy`, `validate-deploy`, `setup-github`, `bump`, `audit`, `sync-rules`, `sync-deps`, `init-docs`, `check-docs`, `deploy-plan`, `spi`, `mcp`).
 - **`scripts/spi-plugin-lifecycle.mjs`:** Harness SPI v0.2 `exec` wire handler providing `plugin-lifecycle@0.1` (`audit`, `validate-deploy`, `scaffold`, `configure-deploy`, `bump-version`, `vendor`, `spi.ping`).
+- **`scripts/verify-site-template.mjs`** checks the bundled site in a disposable plugin using the dependencies installed in `templates/site/`. See [template verification](../workflows/autonomous-deploy.md#verify-the-bundled-site).
 - **`lib/spi-port.mjs` & `lib/spi-port.d.mts`:** Zero-dependency Harness SPI v0.2 IoC consumer (`rulebook-engine@0.1`, `secret-provider@0.1`) and guarded `plugin-lifecycle@0.1` provider registration.
 - **`lib/mcp.mjs`:** Zero-dependency JSON-RPC 2.0 stdio server implementing `initialize`, `ping`, `tools/list`, and `tools/call` across all 12 tools.
 - **`lib/scaffold.mjs`:** `initPlugin`, `addSite`, `wireRulebook` (via `rulebook-engine@0.1` SPI with `PATH`/`npx` and portable v3 fallback). Defaults to `DEFAULT_RULEBOOK_HUB = "plugin-site-rulebook-hub"`, copies `templates/site/` into `site/`, installs executable `.githooks/pre-commit` at the repo root (and activates `core.hooksPath` inside Git repos), and wires root `.gitignore`, `package.json` scripts, and workflows.
@@ -47,6 +48,10 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 - **`lib/sync.mjs`:** `syncRules` (via `rulebook-engine@0.1` SPI, `PATH`/`npx` fallback, or embedded `.rules/sync.mjs`), `syncDeps` (consulting `secret-provider@0.1` before querying GitHub Packages for `@ryanhelms/*`), and `vendorPlugin`.
 
 ## Bundled Template & `vendor.json` Boundary
+
+Plugin Forge's own site and the bundled template use the same `GuideSite` component. By default it renders `PluginSiteTemplate` with the plugin's `plugin.site.json` and the OKF documentation browser. For custom pages, pass a `GuideExtension` to `App` through its `extension` prop with navigation links, search entries, and a page renderer. `Shell` keeps navigation and theme settings consistent across guide and documentation pages. Press ⌘K or Ctrl+K to search both sets of pages.
+
+Both sites use `@ryanhelms/tokens` for the Helms themes and `@ryanhelms/ui` for shared controls and self-hosted fonts. The dependency sync workflow checks both `site/` and `templates/site/` so new scaffolds inherit the same packages. See the [Quickstart](../getting-started/quickstart.md) for how `add-site` handles existing sites.
 
 `vendor.json` defines the exact runtime subset vendored into `ryanhelms/marketplace` (`plugins/plugin-forge/`): `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, `.mcp.json`, `mcp_config.json`, `capabilities.json`, `lib`, `scripts`, `skills`, `templates`, `package.json`, `README.md`, and `LICENSE`. Development-only directories (`test/`, `site/`, `docs/`, `.rules/`, `.githooks/`) stay in the source repo and are excluded from the marketplace copy.
 

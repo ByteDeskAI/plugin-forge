@@ -185,10 +185,114 @@ test('addSite discovers existing skills and MCP server into plugin.site.json and
     assert.ok(pkg.scripts['check:precommit']);
     assert.ok(fs.existsSync(path.join(dir, '.githooks', 'pre-commit')));
 
-    const ghPlan = setupRepoGithub({ repoDir: dir, dryRun: true, env: {} });
+    const ghPlan = setupRepoGithub({ repoDir: dir, dryRun: true, env: { HARNESS_SPI_HOME: path.join(dir, 'spi') } });
     assert.equal(ghPlan.ok, true);
     assert.equal(ghPlan.mode, 'dispatch');
     assert.equal(ghPlan.vault.repository, 'ryanhelms/plugin-deploy-vault');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('addSite preserves a configured site and reports no writes on repeat runs', () => {
+  const dir = makeTmpDir('plugin-forge-repeat-');
+  try {
+    initPlugin({ targetDir: dir, name: 'repeat-demo', displayName: 'Repeat Demo', withSite: false, withRulebook: false });
+    const options = { repoDir: dir, withRulebook: false, workerName: 'custom-worker', customDomain: 'demo.example.org' };
+    const first = addSite(options);
+    assert.equal(first.ok, true);
+    assert.ok('config' in first.deployConfig);
+    assert.equal(first.deployConfig.config.configured, true);
+    assert.equal(first.deployConfig.config.sitePath, 'site');
+    assert.equal(first.deployConfig.config.cloudflare.workerName, options.workerName);
+    assert.equal(first.deployConfig.config.cloudflare.customDomain, options.customDomain);
+    assert.equal(first.createdFiles.filter((file) => file === 'site/plugin.site.json').length, 1);
+    const sync = fs.readFileSync(path.join(dir, '.github/workflows/sync-ryanhelms-deps.yml'), 'utf8');
+    assert.match(sync, /SYNC_DIRS: "\.,site"/);
+    assert.match(sync, /site\/scripts\/sync-ryanhelms-deps\.mjs/);
+    for (const file of ['src/templates/GuideSite.tsx', 'src/organisms/GuideSearch.tsx', 'src/DesignSystem.spec.ts']) {
+      assert.deepEqual(fs.readFileSync(path.join(dir, 'site', file)), fs.readFileSync(path.join('site', file)), file);
+    }
+
+    const config = path.join(dir, 'site/plugin.site.json');
+    /** @type {unknown} */
+    const generated = JSON.parse(fs.readFileSync(config, 'utf8'));
+    assert.ok(generated && typeof generated === 'object' && 'name' in generated && generated.name === first.plugin);
+    const authored = {
+      ...generated,
+      headline: 'Handwritten headline',
+      guide: { navigation: [{ label: 'Examples', href: '/examples' }] },
+      commands: [{ name: '/demo', description: 'Run a demo' }],
+      releases: [{ version: first.version, date: '2026-12-01', summary: 'Handwritten notes' }],
+    };
+    fs.writeFileSync(config, JSON.stringify(authored));
+    const worker = path.join(dir, 'site/wrangler.jsonc');
+    fs.writeFileSync(worker, fs.readFileSync(worker, 'utf8').replace('{', `{
+  // Keep this binding and comment.
+  "kv_namespaces": [{ "binding": "CONTENT", "id": "fixture" }],`));
+    const deploy = path.join(dir, 'site/deploy.config.json');
+    fs.writeFileSync(deploy, fs.readFileSync(deploy, 'utf8').replace('{', '{"customSetting":true,'));
+    for (const file of [
+      '.github/workflows/ci.yml', '.github/workflows/deploy-site.yml',
+      '.github/workflows/sync-ryanhelms-deps.yml', '.github/dependabot.yml', '.githooks/pre-commit',
+    ]) {
+      fs.appendFileSync(path.join(dir, file), '# locally maintained\n');
+    }
+    fs.writeFileSync(path.join(dir, 'site/index.html'), '<title>Custom heading</title>');
+    fs.appendFileSync(path.join(dir, 'site/package.json'), '\n');
+    fs.appendFileSync(path.join(dir, 'site/src/App.tsx'), '// local edit\n');
+    assert.equal(validateRepoDeploy({ repoDir: dir, skipRulebook: true }).ok, true);
+
+    const snapshot = () => fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })
+      .sort()
+      .filter((file) => fs.statSync(path.join(dir, file)).isFile())
+      .map((file) => [file, fs.readFileSync(path.join(dir, file), 'utf8')]);
+    const before = snapshot();
+    for (const dryRun of [true, false]) {
+      const result = addSite({ repoDir: dir, overwrite: false, dryRun, env: { PATH: '', HARNESS_SPI_HOME: dir } });
+      assert.equal(result.ok, true);
+      assert.deepEqual(snapshot(), before);
+      assert.equal(result.filesWritten, 0);
+      assert.deepEqual(result.createdFiles, []);
+      assert.ok('skipped' in result.deployConfig && result.deployConfig.skipped);
+      assert.deepEqual(result.deployConfig.filesUpdated, []);
+      assert.equal(result.workerName, options.workerName);
+      assert.equal(result.customDomain, options.customDomain);
+    }
+
+    const replaced = addSite({ repoDir: dir, overwrite: true, withRulebook: false });
+    assert.equal(replaced.ok, true);
+    assert.doesNotMatch(fs.readFileSync(config, 'utf8'), /Handwritten/);
+    assert.doesNotMatch(fs.readFileSync(worker, 'utf8'), /kv_namespaces/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('addSite keeps existing workflows and site edits when attaching a site for the first time', () => {
+  const dir = makeTmpDir('plugin-forge-attach-');
+  try {
+    initPlugin({ targetDir: dir, name: 'attach-demo', displayName: 'Attach Demo', withSite: false, withRulebook: false });
+    fs.mkdirSync(path.join(dir, 'site'));
+    const originals = new Map([
+      ['.github/workflows/deploy-site.yml', 'name: custom-deployment\n'],
+      ['.github/workflows/sync-ryanhelms-deps.yml', 'name: custom-sync\n'],
+      ['.github/dependabot.yml', 'version: 2\nupdates: []\n'],
+      ['site/index.html', '<title>My own title</title>'],
+    ]);
+    for (const [file, content] of originals) fs.writeFileSync(path.join(dir, file), content);
+    for (const dryRun of [true, false]) {
+      const result = addSite({ repoDir: dir, withRulebook: false, dryRun });
+      assert.equal(result.ok, true);
+      assert.ok('filesUpdated' in result.deployConfig);
+      for (const [file, content] of originals) {
+        assert.equal(fs.readFileSync(path.join(dir, file), 'utf8'), content, file);
+        assert.ok(!result.createdFiles.includes(file));
+        assert.ok(!result.deployConfig.filesUpdated.includes(file));
+      }
+      assert.equal(fs.existsSync(path.join(dir, 'site/deploy.config.json')), !dryRun);
+    }
+    assert.equal(validateRepoDeploy({ repoDir: dir, skipRulebook: true }).ok, true);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -278,8 +382,9 @@ test('renderLocalSyncDepsWorkflow defaults to direct commitMode with App token m
   assert.ok(wf.includes('uses: actions/create-github-app-token@v3'));
   assert.ok(wf.includes('client-id: Iv23li2Mun2CoUeFOX45'));
   assert.ok(wf.includes('continue-on-error: true'));
-  assert.ok(wf.includes("steps.verify.outcome == 'success'"));
-  assert.ok(wf.includes("steps.verify.outcome != 'success'"));
+  assert.ok(wf.includes("env.COMMIT_MODE == 'direct' && steps.verify.outcome == 'success' && steps.app.outcome == 'success' && steps.app.outputs.token != ''"));
+  assert.match(wf, /if \[ "\$DIRECT" = "true" \]; then\s+git push origin HEAD:main\s+exit 0\s+fi/);
+  assert.ok(wf.includes('gh pr create') && wf.includes('gh pr edit'));
   assert.ok(!wf.includes('ryanhelms/marketplace-source'));
   for (const line of wf.split('\n').filter((l) => /^\s*if:/.test(l))) {
     assert.ok(!/secrets\./.test(line), `Unexpected secrets.* reference in if: ${line}`);

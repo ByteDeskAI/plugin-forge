@@ -1,5 +1,12 @@
 # Documentation Log
 
+## 2026-12-12
+
+- Updated the [Quickstart](getting-started/quickstart.md) and [CLI & MCP Reference](reference/cli-and-mcp.md) to explain how `add-site` preserves authored site content, Worker bindings, and workflows during initial setup and repeat runs.
+- Documented the [shared guide and documentation layout](reference/skills-and-architecture.md) and the Helms theme and font packages used by Plugin Forge and newly scaffolded sites.
+- Aligned [dependency sync](workflows/autonomous-deploy.md) with Plugin Forge's `site` and `templates/site` directories in `direct` mode. Failed package lookups stop before manifest writes. Only verified changes with a GitHub App token can go straight to `main`. Other updates go through a pull request.
+- Added `node scripts/verify-site-template.mjs templates/site` to validate, typecheck, test, and build a temporary plugin with the template's installed packages.
+
 ## 2026-12-11
 
 - Released `plugin-forge@0.5.0` with Harness SPI v0.2 decoupling:

@@ -38,7 +38,7 @@
     {
       "kind": "skill",
       "name": "forge-site",
-      "summary": "Attach, auto-configure, provision encrypted vault secrets for, validate, or preview a versioned Cloudflare static website on @ryanhelms/ui and @ryanhelms/docs."
+      "summary": "Add a Cloudflare site with Helms themes, local fonts, and optional guide pages. Keep existing content, Worker bindings, and workflows on repeat runs."
     },
     {
       "kind": "skill",
