@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "headline": "Ship versioned plugin sites on Cloudflare",
   "summary": "React, Vite, @helms-ai/ui, @helms-ai/docs OKF 0.2 knowledge browser, and shared rulebook rules wired for automated deploys.",
-  "marketplace": "ryanhelms/marketplace",
+  "marketplace": "Helms-AI/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/Helms-AI/plugin-site-template",
   "license": "MIT",
@@ -13,13 +13,13 @@
     {
       "id": "claude",
       "label": "Claude Code",
-      "command": "/plugin install <plugin-name> --marketplace ryanhelms/marketplace",
+      "command": "/plugin install <plugin-name> --marketplace Helms-AI/marketplace",
       "note": "Restart Claude Code after install."
     },
     {
       "id": "codex",
       "label": "OpenAI Codex",
-      "command": "codex plugin marketplace add https://github.com/ryanhelms/marketplace",
+      "command": "codex plugin marketplace add https://github.com/Helms-AI/marketplace",
       "note": "Enable <plugin-name>@ryanhelms in /plugins."
     },
     {

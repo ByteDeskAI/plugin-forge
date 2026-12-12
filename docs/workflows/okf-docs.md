@@ -6,13 +6,13 @@ status: stable
 tags: [okf, documentation, hygiene, mounts, knowledge-graph]
 generated:
   by: plugin-forge/0.4.0
-  at: "2026-12-12T20:25:00Z"
-stale_after: "2027-06-12T20:25:00Z"
+  at: "2026-12-12T21:28:00Z"
+stale_after: "2027-06-12T21:28:00Z"
 ---
 
 # OKF 0.2 Documentation
 
-All documentation across `ryanhelms/marketplace` plugins follows one canonical format: **OKF 0.2 under `docs/`**, compiled into the deployed site by `@helms-ai/docs` (`^0.2.1`) with an interactive force-directed knowledge graph (`/docs/graph`), collapsible and pinnable side rails, weighted BM25 `⌘K` search, SHA-256 content digests, and `/llms.txt` + `/llms-full.txt` agent endpoints.
+All documentation across `Helms-AI/marketplace` plugins follows one canonical format: **OKF 0.2 under `docs/`**, compiled into the deployed site by `@helms-ai/docs` (`^0.2.1`) with an interactive force-directed knowledge graph (`/docs/graph`), collapsible and pinnable side rails, weighted BM25 `⌘K` search, SHA-256 content digests, and `/llms.txt` + `/llms-full.txt` agent endpoints.
 
 ## Bundle Layout Requirements
 

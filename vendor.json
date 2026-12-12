@@ -1,5 +1,5 @@
 {
-  "$comment": "Read by ryanhelms/marketplace's vendor workflow: test here, then copy runtime paths to plugins/plugin-forge/. test/ and site/ are not vendored into the marketplace.",
+  "$comment": "Read by Helms-AI/marketplace's vendor workflow: test here, then copy runtime paths to plugins/plugin-forge/. test/ and site/ are not vendored into the marketplace.",
   "enabled": true,
   "test": "npm test",
   "output": [

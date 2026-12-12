@@ -5,7 +5,7 @@ description: Scaffold a new multi-harness marketplace plugin repository (Claude 
 
 # Create a New Marketplace Plugin (`forge-new`)
 
-Use `forge_init_plugin` when creating a new plugin destined for `ryanhelms/marketplace`.
+Use `forge_init_plugin` when creating a new plugin destined for `Helms-AI/marketplace`.
 
 ## Autonomous Configuration & Secret Provisioning Contract
 

@@ -6,38 +6,40 @@ status: stable
 tags: [quickstart, install, scaffold, pre-commit]
 generated:
   by: plugin-forge/0.5.0
-  at: "2026-12-12T19:38:47Z"
-stale_after: "2027-06-12T19:38:47Z"
+  at: "2026-12-12T21:28:00Z"
+stale_after: "2027-06-12T21:28:00Z"
 ---
 
 # Quickstart
 
 ## Install Plugin Forge
 
+The repository is `Helms-AI/marketplace`. The catalog keeps the name `ryanhelms` so existing plugin identifiers still work.
+
 ### Claude Code
 
 ```bash
-/plugin install plugin-forge --marketplace ryanhelms/marketplace
+/plugin install plugin-forge --marketplace Helms-AI/marketplace
 ```
 
 Or via the CLI:
 
 ```bash
-claude plugin marketplace add ryanhelms/marketplace
+claude plugin marketplace add Helms-AI/marketplace
 claude plugin install plugin-forge@ryanhelms
 ```
 
 ### OpenAI Codex
 
 ```bash
-codex plugin marketplace add https://github.com/ryanhelms/marketplace
+codex plugin marketplace add https://github.com/Helms-AI/marketplace
 ```
 
 Then enable `plugin-forge@ryanhelms` in `/plugins`.
 
 ### Google Antigravity
 
-Copy `plugins/plugin-forge` from `ryanhelms/marketplace` into `~/.gemini/config/plugins/plugin-forge`. Native `.antigravity-plugin/plugin.json` and `mcp_config.json` are bundled.
+Copy `plugins/plugin-forge` from `Helms-AI/marketplace` into `~/.gemini/config/plugins/plugin-forge`. Native `.antigravity-plugin/plugin.json` and `mcp_config.json` are bundled.
 
 ## Scaffold a Brand-New Plugin
 

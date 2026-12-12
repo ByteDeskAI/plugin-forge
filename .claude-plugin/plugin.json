@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "version": "0.6.3",
-  "description": "End-to-end plugin development and deployment toolkit for ryanhelms/marketplace: scaffold multi-harness plugins (Claude Code, Codex, Antigravity), add versioned React+Vite Cloudflare static websites built on @helms-ai/tokens, @helms-ai/ui, and @helms-ai/docs, sync shared rules from ryanhelms/plugin-site-rulebook-hub, enforce pre-commit docs-sync hooks, bump versions in lockstep, audit readiness, and automate marketplace + Cloudflare deploys on push to main.",
+  "description": "End-to-end plugin development and deployment toolkit for Helms-AI/marketplace: scaffold multi-harness plugins (Claude Code, Codex, Antigravity), add versioned React+Vite Cloudflare static websites built on @helms-ai/tokens, @helms-ai/ui, and @helms-ai/docs, sync shared rules from ryanhelms/plugin-site-rulebook-hub, enforce pre-commit docs-sync hooks, bump versions in lockstep, audit readiness, and automate marketplace + Cloudflare deploys on push to main.",
   "author": {
     "name": "ryanhelms"
   },

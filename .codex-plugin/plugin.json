@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "version": "0.6.3",
-  "description": "End-to-end plugin development and deployment toolkit for ryanhelms/marketplace: scaffold multi-harness plugins, versioned React+Vite Cloudflare static websites on @helms-ai/tokens, @helms-ai/ui, and @helms-ai/docs, synced plugin-site-rulebook-hub rules, pre-commit docs-sync hooks, lockstep versioning, and automated deploys.",
+  "description": "End-to-end plugin development and deployment toolkit for Helms-AI/marketplace: scaffold multi-harness plugins, versioned React+Vite Cloudflare static websites on @helms-ai/tokens, @helms-ai/ui, and @helms-ai/docs, synced plugin-site-rulebook-hub rules, pre-commit docs-sync hooks, lockstep versioning, and automated deploys.",
   "author": {
     "name": "ryanhelms",
     "url": "https://github.com/Helms-AI/plugin-forge"

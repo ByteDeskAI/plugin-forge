@@ -1,6 +1,6 @@
 # plugin-forge
 
-End-to-end plugin development, self-contained Cloudflare website templating, OKF 0.2 documentation tooling, shared rulebook sync, and autonomous pre-deploy validation toolkit for **`ryanhelms/marketplace`** (Claude Code, OpenAI Codex, and Google Antigravity).
+End-to-end plugin development, self-contained Cloudflare website templating, OKF 0.2 documentation tooling, shared rulebook sync, and autonomous pre-deploy validation toolkit for **`Helms-AI/marketplace`** (Claude Code, OpenAI Codex, and Google Antigravity).
 
 **Documentation:** [plugin-forge.helms.ai/docs](https://plugin-forge.helms.ai/docs) · [Knowledge Graph](https://plugin-forge.helms.ai/docs/graph) · [`/llms.txt`](https://plugin-forge.helms.ai/llms.txt)
 
@@ -9,27 +9,27 @@ End-to-end plugin development, self-contained Cloudflare website templating, OKF
 ### Claude Code
 
 ```bash
-/plugin install plugin-forge --marketplace ryanhelms/marketplace
+/plugin install plugin-forge --marketplace Helms-AI/marketplace
 ```
 
 Or via the CLI:
 
 ```bash
-claude plugin marketplace add ryanhelms/marketplace
+claude plugin marketplace add Helms-AI/marketplace
 claude plugin install plugin-forge@ryanhelms
 ```
 
 ### OpenAI Codex
 
 ```bash
-codex plugin marketplace add https://github.com/ryanhelms/marketplace
+codex plugin marketplace add https://github.com/Helms-AI/marketplace
 ```
 
 Then enable `plugin-forge@ryanhelms` via `/plugins`.
 
 ### Google Antigravity
 
-Copy `plugins/plugin-forge` from `ryanhelms/marketplace` into `~/.gemini/config/plugins/plugin-forge`. Native `.antigravity-plugin/plugin.json` and `mcp_config.json` are included.
+Copy `plugins/plugin-forge` from `Helms-AI/marketplace` into `~/.gemini/config/plugins/plugin-forge`. Native `.antigravity-plugin/plugin.json` and `mcp_config.json` are included.
 
 ## What it wraps into one workflow
 

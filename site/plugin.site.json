@@ -4,7 +4,7 @@
   "version": "0.6.3",
   "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
   "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, encrypted vault secrets, and synced plugin-site-rulebook-hub rules.",
-  "marketplace": "ryanhelms/marketplace",
+  "marketplace": "Helms-AI/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/Helms-AI/plugin-forge",
   "license": "MIT",
@@ -13,13 +13,13 @@
     {
       "id": "claude",
       "label": "Claude Code",
-      "command": "/plugin install plugin-forge --marketplace ryanhelms/marketplace",
+      "command": "/plugin install plugin-forge --marketplace Helms-AI/marketplace",
       "note": "Restart Claude Code after install."
     },
     {
       "id": "codex",
       "label": "OpenAI Codex",
-      "command": "codex plugin marketplace add https://github.com/ryanhelms/marketplace",
+      "command": "codex plugin marketplace add https://github.com/Helms-AI/marketplace",
       "note": "Enable plugin-forge@ryanhelms in /plugins."
     },
     {
@@ -53,7 +53,7 @@
     {
       "kind": "skill",
       "name": "forge-release",
-      "summary": "Run the autonomous pre-deploy gate, bump all plugin and site manifests in lockstep, verify builds, and deploy to ryanhelms/marketplace and Cloudflare."
+      "summary": "Run the autonomous pre-deploy gate, bump all plugin and site manifests in lockstep, verify builds, and deploy to Helms-AI/marketplace and Cloudflare."
     },
     {
       "kind": "mcp",

@@ -6,8 +6,8 @@ status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
   by: plugin-forge/0.5.0
-  at: "2026-12-12T20:25:00Z"
-stale_after: "2027-06-12T20:25:00Z"
+  at: "2026-12-12T21:28:00Z"
+stale_after: "2027-06-12T21:28:00Z"
 ---
 
 # Skills & Architecture Reference
@@ -53,7 +53,7 @@ Plugin Forge's own site and the bundled template use the same `GuideSite` compon
 
 Both sites use `@helms-ai/tokens` for the Helms themes and `@helms-ai/ui` for shared controls and self-hosted fonts. The dependency sync workflow checks both `site/` and `templates/site/` so new scaffolds inherit the same packages. See the [Quickstart](../getting-started/quickstart.md) for how `add-site` handles existing sites.
 
-`vendor.json` defines the exact runtime subset vendored into `ryanhelms/marketplace` (`plugins/plugin-forge/`): `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, `.mcp.json`, `mcp_config.json`, `capabilities.json`, `lib`, `scripts`, `skills`, `templates`, `package.json`, `README.md`, and `LICENSE`. Development-only directories (`test/`, `site/`, `docs/`, `.rules/`, `.githooks/`) stay in the source repo and are excluded from the marketplace copy.
+`vendor.json` defines the exact runtime subset vendored into `Helms-AI/marketplace` (`plugins/plugin-forge/`): `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, `.mcp.json`, `mcp_config.json`, `capabilities.json`, `lib`, `scripts`, `skills`, `templates`, `package.json`, `README.md`, and `LICENSE`. Development-only directories (`test/`, `site/`, `docs/`, `.rules/`, `.githooks/`) stay in the source repo and are excluded from the marketplace copy.
 
 ## Related Documentation
 

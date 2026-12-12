@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Updated [installation commands](getting-started/quickstart.md) and generated [vendor workflows](workflows/autonomous-deploy.md) to use `Helms-AI/marketplace`. Existing plugin identifiers keep the `@ryanhelms` suffix.
 - Version 0.6.3 ships [Dependabot setup](workflows/autonomous-deploy.md) for plugins created with or without a site.
 - Scoped [Dependabot registry access](workflows/autonomous-deploy.md) to npm directories configured for GitHub Packages.
 - Updated [package sync](workflows/autonomous-deploy.md) and the generated workflow to use the repository owner’s GitHub App and scope its token to one repository.

@@ -364,7 +364,7 @@ export function validateDeployConfig({
     errors.push('Missing local .github/workflows/deploy-site.yml');
   } else {
     const wf = fs.readFileSync(deployWfPath, 'utf8');
-    if (wf.includes('ryanhelms/marketplace/.github/workflows/deploy-site.yml')) {
+    if (wf.includes('/marketplace/.github/workflows/deploy-site.yml')) {
       errors.push('.github/workflows/deploy-site.yml must be self-contained and local, not referencing an external marketplace workflow');
     }
     if (!allowTemplate && PLACEHOLDER_RE.test(wf)) {
@@ -377,7 +377,7 @@ export function validateDeployConfig({
     warnings.push('Missing local .github/workflows/sync-ryanhelms-deps.yml for automatic @helms-ai/* package updates');
   } else {
     const wf = fs.readFileSync(syncDepsWfPath, 'utf8');
-    if (wf.includes('ryanhelms/marketplace/.github/workflows/sync-ryanhelms-deps.yml')) {
+    if (wf.includes('/marketplace/.github/workflows/sync-ryanhelms-deps.yml')) {
       errors.push('.github/workflows/sync-ryanhelms-deps.yml must be self-contained and local');
     }
     checks.push({ check: 'local-sync-deps-workflow', ok: true });

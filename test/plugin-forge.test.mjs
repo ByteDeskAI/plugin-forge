@@ -64,9 +64,23 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
     const deployCfg = JSON.parse(fs.readFileSync(path.join(dir, 'site', 'deploy.config.json'), 'utf8'));
     assert.equal(deployCfg.rulebook?.hub, 'plugin-site-rulebook-hub');
     assert.equal(deployCfg.repository, 'https://github.com/Helms-AI/demo-tool');
+    assert.equal(deployCfg.marketplace, 'Helms-AI/marketplace');
+    assert.equal(deployCfg.marketplaceAlias, 'ryanhelms');
+
+    const vendorWf = fs.readFileSync(path.join(dir, '.github', 'workflows', 'vendor.yml'), 'utf8');
+    assert.ok(vendorWf.includes('uses: Helms-AI/marketplace/.github/workflows/vendor.yml@main'));
+    assert.ok(vendorWf.includes('app-private-key: ${{ secrets.APP_PRIVATE_KEY }}'));
+    const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+    const install = fs.readFileSync(path.join(dir, 'docs', 'getting-started', 'installation.md'), 'utf8');
+    for (const guide of [readme, install]) {
+      assert.ok(guide.includes('claude plugin marketplace add Helms-AI/marketplace'));
+      assert.ok(guide.includes('claude plugin install demo-tool@ryanhelms'));
+    }
+    assert.ok(install.includes('codex plugin marketplace add https://github.com/Helms-AI/marketplace'));
+    assert.ok(install.includes('codex plugin add demo-tool@ryanhelms'));
 
     const deployWf = fs.readFileSync(path.join(dir, '.github', 'workflows', 'deploy-site.yml'), 'utf8');
-    assert.ok(!deployWf.includes('ryanhelms/marketplace/.github/workflows/deploy-site.yml'));
+    assert.ok(!deployWf.includes('/marketplace/.github/workflows/deploy-site.yml'));
     assert.ok(deployWf.includes('validate-deploy-config.mjs'));
     assert.equal(deployWf.split('Helms-AI/plugin-site-template').length - 1, 3);
 
