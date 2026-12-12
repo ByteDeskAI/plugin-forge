@@ -4,8 +4,8 @@
   "version": "0.6.0",
   "description": "End-to-end plugin development and deployment toolkit for ryanhelms/marketplace: scaffold multi-harness plugins, versioned React+Vite Cloudflare static websites on @ryanhelms/tokens, @ryanhelms/ui, and @ryanhelms/docs, synced plugin-site-rulebook-hub rules, pre-commit docs-sync hooks, lockstep versioning, and automated deploys.",
   "author": "ryanhelms",
-  "repository": "https://github.com/ryanhelms/plugin-forge",
-  "homepage": "https://github.com/ryanhelms/plugin-forge",
+  "repository": "https://github.com/Helms-AI/plugin-forge",
+  "homepage": "https://github.com/Helms-AI/plugin-forge",
   "skills": [
     "./skills"
   ],

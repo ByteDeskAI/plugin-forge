@@ -9,7 +9,7 @@ Use `forge_init_plugin` when creating a new plugin destined for `ryanhelms/marke
 
 ## Autonomous Configuration & Secret Provisioning Contract
 
-1. Confirm only the essentials not already provided: lowercase kebab-case `name`, target directory (e.g. `~/GitHub/ryanhelms/<name>`), concise description, and optional `<name>.helms.ai` `custom_domain`.
+1. Confirm only the essentials not already provided: lowercase kebab-case `name`, target directory (e.g. `~/GitHub/helms-ai/<name>`), concise description, and optional `<name>.helms.ai` `custom_domain`.
 2. Call `forge_init_plugin` — automatically scaffolds AND configures all repo-specific deployment files with zero remaining placeholders:
    - `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, `vendor.json`, `package.json`, `README.md`, `LICENSE`, starter skill & test.
    - `docs/` canonical OKF 0.2 documentation bundle (`index.md`, `log.md`, `getting-started/`), with protected plugin runtime assets (`skills/`, `commands/`, `references/`, `knowledge/`) mounted read-only via `site/deploy.config.json` `docs.mounts`.

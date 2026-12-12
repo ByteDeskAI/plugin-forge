@@ -6,7 +6,7 @@
   "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, encrypted vault secrets, and synced plugin-site-rulebook-hub rules.",
   "marketplace": "ryanhelms/marketplace",
   "marketplaceAlias": "ryanhelms",
-  "repository": "https://github.com/ryanhelms/plugin-forge",
+  "repository": "https://github.com/Helms-AI/plugin-forge",
   "license": "MIT",
   "customDomain": "plugin-forge.helms.ai",
   "harnesses": [
@@ -64,7 +64,7 @@
   "quickstart": [
     {
       "title": "Scaffold a new multi-harness plugin with site, OKF docs, and pre-commit hook",
-      "command": "node scripts/plugin-forge.mjs init ~/GitHub/ryanhelms/my-plugin --name my-plugin --custom-domain my-plugin.helms.ai"
+      "command": "node scripts/plugin-forge.mjs init ~/GitHub/helms-ai/my-plugin --name my-plugin --custom-domain my-plugin.helms.ai"
     },
     {
       "title": "Attach a Cloudflare site, OKF 0.2 docs, rulebook hub, and hook to an existing plugin",

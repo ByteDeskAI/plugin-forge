@@ -63,10 +63,12 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
     assert.ok(rulesCfg.hubs.some((h) => h.enabled !== false && h.name === 'plugin-site-rulebook-hub'));
     const deployCfg = JSON.parse(fs.readFileSync(path.join(dir, 'site', 'deploy.config.json'), 'utf8'));
     assert.equal(deployCfg.rulebook?.hub, 'plugin-site-rulebook-hub');
+    assert.equal(deployCfg.repository, 'https://github.com/Helms-AI/demo-tool');
 
     const deployWf = fs.readFileSync(path.join(dir, '.github', 'workflows', 'deploy-site.yml'), 'utf8');
     assert.ok(!deployWf.includes('ryanhelms/marketplace/.github/workflows/deploy-site.yml'));
     assert.ok(deployWf.includes('validate-deploy-config.mjs'));
+    assert.equal(deployWf.split('Helms-AI/plugin-site-template').length - 1, 3);
 
     const wrangler = fs.readFileSync(path.join(dir, 'site', 'wrangler.jsonc'), 'utf8');
     assert.ok(wrangler.includes('demo-tool.helms.ai'));
