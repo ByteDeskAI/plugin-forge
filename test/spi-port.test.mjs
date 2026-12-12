@@ -96,7 +96,7 @@ test('zero-provider fallback: wireRulebook, syncRules, setupRepoGithub, and audi
     const ghPlan = setupRepoGithub({ repoDir, dryRun: true, env });
     assert.equal(ghPlan.ok, true);
     assert.equal(ghPlan.mode, 'dispatch');
-    assert.equal(ghPlan.vault.repository, 'ryanhelms/plugin-deploy-vault');
+    assert.equal(ghPlan.vault.repository, 'Helms-AI/plugin-deploy-vault');
 
     const audit = auditPlugin({ repoDir, runValidate: false, env });
     assert.equal(audit.ok, true);

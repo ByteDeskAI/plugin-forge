@@ -6,8 +6,8 @@ status: stable
 tags: [rulebook, pre-commit, hooks, docs-parity, governance]
 generated:
   by: plugin-forge/0.4.1
-  at: "2026-12-10T23:55:00Z"
-stale_after: "2027-06-10T00:00:00Z"
+  at: "2026-12-12T20:25:00Z"
+stale_after: "2027-06-12T20:25:00Z"
 ---
 
 # Rulebook Hub & Pre-Commit Docs Sync
@@ -51,7 +51,7 @@ npm run hooks:install
 The hook locates `scripts/check-docs-precommit.mjs` (at repo root, `site/scripts/`, or `sites/*/scripts/`) and enforces **four fast staged-aware gates** before any commit lands:
 
 1. **Rulebook projection drift:** Whenever `.rules/`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.claude/rules/`, or `.agents/rules/` are staged, runs `node .rules/sync.mjs --check`.
-2. **OKF 0.2 & loose-doc hygiene:** Whenever `docs/`, any `*.md`, `deploy.config.json`, `plugin.site.json`, or `vendor.json` are staged, runs `validate-deploy-config.mjs` (including `@ryanhelms/docs/check` OKF validation and loose-doc checks).
+2. **OKF 0.2 & loose-doc hygiene:** Whenever `docs/`, any `*.md`, `deploy.config.json`, `plugin.site.json`, or `vendor.json` are staged, runs `validate-deploy-config.mjs` (including `@helms-ai/docs/check` OKF validation and loose-doc checks).
 3. **Version parity (`checkVersionParity`):** Whenever `.claude-plugin/plugin.json` or `site/plugin.site.json` is staged, verifies their `version` fields match in lockstep.
 4. **Staged code-to-docs parity (`evaluateStagedDocsParity`):** Whenever public plugin surfaces (`lib/`, `src/`, `cmd/`, `internal/`, `mcp/`, `server/`, `bin/`, `skills/`, `commands/`, `agents/`, `hooks/`, `.claude-plugin/plugin.json`, `vendor.json`, root `package.json`, `go.mod`, `pyproject.toml`, `Cargo.toml`) are staged without any staged change under `docs/` or `plugin.site.json`, the commit is blocked with a concrete remediation checklist. Test-only (`test/`, `tests/`, `*.test.*`, `*.spec.*`, `*_test.go`) and `site/` UI commits do not trigger the plugin-surface gate.
 

@@ -190,7 +190,7 @@ test('addSite discovers existing skills and MCP server into plugin.site.json and
     const ghPlan = setupRepoGithub({ repoDir: dir, dryRun: true, env: { HARNESS_SPI_HOME: path.join(dir, 'spi') } });
     assert.equal(ghPlan.ok, true);
     assert.equal(ghPlan.mode, 'dispatch');
-    assert.equal(ghPlan.vault.repository, 'ryanhelms/plugin-deploy-vault');
+    assert.equal(ghPlan.vault.repository, 'Helms-AI/plugin-deploy-vault');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -399,7 +399,7 @@ test('renderDependabotConfig uses weekly schedule, PR limit 3, grouped dev-toolc
   assert.ok(cfg.includes('directory: /site'));
   assert.ok(cfg.includes('interval: weekly'));
   assert.ok(cfg.includes('open-pull-requests-limit: 3'));
-  assert.ok(cfg.includes('ryanhelms-packages:'));
+  assert.ok(cfg.includes('helms-ai-packages:'));
   assert.ok(cfg.includes('dev-toolchain:'));
   assert.ok(cfg.includes('dependency-type: "development"'));
   assert.ok(cfg.includes('- "minor"'));

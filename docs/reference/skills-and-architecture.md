@@ -6,8 +6,8 @@ status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
   by: plugin-forge/0.5.0
-  at: "2026-12-12T16:24:00Z"
-stale_after: "2027-06-12T00:00:00Z"
+  at: "2026-12-12T20:25:00Z"
+stale_after: "2027-06-12T20:25:00Z"
 ---
 
 # Skills & Architecture Reference
@@ -23,7 +23,7 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 | `forge-new` | `forge_init_plugin`, `forge_validate_deploy`, `forge_audit`, `forge_setup_github` | Scaffold and fully configure a new multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, and `plugin-site-rulebook-hub` |
 | `forge-site` | `forge_add_site`, `forge_configure_deploy`, `forge_setup_github`, `forge_validate_deploy` | Attach, auto-configure, provision vault secrets for, validate, or preview a Cloudflare static plugin website |
 | `forge-audit` | `forge_audit`, `forge_validate_deploy`, `forge_check_docs`, `forge_setup_github` | Audit manifest parity, `vendor.json` hygiene, Rulebook v3 `hubs[]` alignment, pre-commit hook wiring, OKF 0.2 docs, and strict Claude validation |
-| `forge-rules` | `forge_sync_rules`, `forge_sync_deps`, `forge_validate_deploy` | Keep canonical `.rules/` synced across 1-to-many Rulebook v3 hubs (with v1/v2 migration & strict `locked: true` awareness) and update `@ryanhelms/*` dependencies |
+| `forge-rules` | `forge_sync_rules`, `forge_sync_deps`, `forge_validate_deploy` | Keep canonical `.rules/` synced across 1-to-many Rulebook v3 hubs (with v1/v2 migration & strict `locked: true` awareness) and update `@helms-ai/*` dependencies |
 | `forge-release` | `forge_validate_deploy`, `forge_configure_deploy`, `forge_setup_github`, `forge_bump_version`, `forge_audit`, `forge_deploy_plan` | Execute the autonomous pre-deploy gate, lockstep version bump, build verification, and push to `main` through `.githooks/pre-commit` |
 
 ## Runtime Module Map (`lib/` & `scripts/`)
@@ -35,7 +35,7 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 - **`lib/mcp.mjs`:** Zero-dependency JSON-RPC 2.0 stdio server implementing `initialize`, `ping`, `tools/list`, and `tools/call` across all 12 tools.
 - **`lib/scaffold.mjs`:** `initPlugin`, `addSite`, `wireRulebook` (via `rulebook-engine@0.1` SPI with `PATH`/`npx` and portable v3 fallback). Defaults to `DEFAULT_RULEBOOK_HUB = "plugin-site-rulebook-hub"`, copies `templates/site/` into `site/`, installs executable `.githooks/pre-commit` at the repo root (and activates `core.hooksPath` inside Git repos), and wires root `.gitignore`, `package.json` scripts, and workflows.
 - **`lib/deploy.mjs`:** Consults `secret-provider@0.1` (`health`, `provision`, `resolve-env`) before falling back to `templates/site/scripts/{configure-deploy,validate-deploy-config,setup-github-deploy}.mjs` so standalone site repos and plugin repos with `site/` share one validation and provisioning contract.
-- **`lib/docs.mjs`:** `initDocs` (scaffolds OKF 0.2 `docs/`) and `checkDocs` (delegates to `@ryanhelms/docs/check` when installed, with a deterministic stdlib fallback).
+- **`lib/docs.mjs`:** `initDocs` (scaffolds OKF 0.2 `docs/`) and `checkDocs` (delegates to `@helms-ai/docs/check` when installed, with a deterministic stdlib fallback).
 - **`lib/version.mjs`:** Lockstep SemVer reader/bumper across `MANIFEST_PATHS`:
   1. `.claude-plugin/plugin.json`
   2. `.codex-plugin/plugin.json`
@@ -45,13 +45,13 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
   6. `site/package.json`
   7. `site/plugin.site.json`
 - **`lib/audit.mjs`:** `auditPlugin` and `deployPlan` combining version parity, `vendor.json` checks, README install checks, `rulebook-engine@0.1` & `secret-provider@0.1` SPI diagnostics, deploy validation, and optional staged `claude plugin validate --strict`.
-- **`lib/sync.mjs`:** `syncRules` (via `rulebook-engine@0.1` SPI, `PATH`/`npx` fallback, or embedded `.rules/sync.mjs`), `syncDeps` (consulting `secret-provider@0.1` before querying GitHub Packages for `@ryanhelms/*`), and `vendorPlugin`.
+- **`lib/sync.mjs`:** `syncRules` (via `rulebook-engine@0.1` SPI, `PATH`/`npx` fallback, or embedded `.rules/sync.mjs`), `syncDeps` (consulting `secret-provider@0.1` before querying GitHub Packages for `@helms-ai/*`), and `vendorPlugin`.
 
 ## Bundled Template & `vendor.json` Boundary
 
 Plugin Forge's own site and the bundled template use the same `GuideSite` component. By default it renders `PluginSiteTemplate` with the plugin's `plugin.site.json` and the OKF documentation browser. For custom pages, pass a `GuideExtension` to `App` through its `extension` prop with navigation links, search entries, and a page renderer. `Shell` keeps navigation and theme settings consistent across guide and documentation pages. Press ⌘K or Ctrl+K to search both sets of pages.
 
-Both sites use `@ryanhelms/tokens` for the Helms themes and `@ryanhelms/ui` for shared controls and self-hosted fonts. The dependency sync workflow checks both `site/` and `templates/site/` so new scaffolds inherit the same packages. See the [Quickstart](../getting-started/quickstart.md) for how `add-site` handles existing sites.
+Both sites use `@helms-ai/tokens` for the Helms themes and `@helms-ai/ui` for shared controls and self-hosted fonts. The dependency sync workflow checks both `site/` and `templates/site/` so new scaffolds inherit the same packages. See the [Quickstart](../getting-started/quickstart.md) for how `add-site` handles existing sites.
 
 `vendor.json` defines the exact runtime subset vendored into `ryanhelms/marketplace` (`plugins/plugin-forge/`): `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, `.mcp.json`, `mcp_config.json`, `capabilities.json`, `lib`, `scripts`, `skills`, `templates`, `package.json`, `README.md`, and `LICENSE`. Development-only directories (`test/`, `site/`, `docs/`, `.rules/`, `.githooks/`) stay in the source repo and are excluded from the marketplace copy.
 

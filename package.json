@@ -1,6 +1,6 @@
 {
   "name": "plugin-forge",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "type": "module",
   "description": "End-to-end plugin development, website templating, rulebook sync, and deployment toolkit for ryanhelms/marketplace.",

@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 0.6.2 (2026-12-12)
+
+- Scaffold sites with the Helms AI package scope, organization access checks and transferred deployment vault.
+
 ## 0.6.1 (2026-12-12)
 
 - New plugins default to the Helms-AI GitHub owner. The generated deployment workflow skips Cloudflare for the canonical site template.

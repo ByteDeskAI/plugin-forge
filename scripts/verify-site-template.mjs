@@ -19,7 +19,7 @@ function verifyTemplate(args) {
     throw new Error('From the Plugin Forge root, run node scripts/verify-site-template.mjs templates/site');
   }
   const modules = path.join(root, args[0], 'node_modules');
-  for (const name of ['typescript', 'vitest', 'vite', '@ryanhelms/docs']) {
+  for (const name of ['typescript', 'vitest', 'vite', '@helms-ai/docs']) {
     if (!fs.existsSync(path.join(modules, name, 'package.json'))) {
       throw new Error(`Missing ${name}. Install dependencies in templates/site before verification.`);
     }

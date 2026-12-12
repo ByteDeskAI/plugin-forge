@@ -3,7 +3,7 @@
   "displayName": "Plugin Site Template",
   "version": "0.2.0",
   "headline": "Ship versioned plugin sites on Cloudflare",
-  "summary": "React, Vite, @ryanhelms/ui, @ryanhelms/docs OKF 0.2 knowledge browser, and shared rulebook rules wired for automated deploys.",
+  "summary": "React, Vite, @helms-ai/ui, @helms-ai/docs OKF 0.2 knowledge browser, and shared rulebook rules wired for automated deploys.",
   "marketplace": "ryanhelms/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/Helms-AI/plugin-site-template",
@@ -37,12 +37,12 @@
     },
     {
       "kind": "design",
-      "name": "@ryanhelms/ui",
+      "name": "@helms-ai/ui",
       "summary": "Helms tokens and shared atomic components (PluginSiteTemplate, SiteHeader, SiteFooter) synced from GitHub Packages."
     },
     {
       "kind": "docs",
-      "name": "@ryanhelms/docs",
+      "name": "@helms-ai/docs",
       "summary": "OKF 0.2 knowledge browser with /docs/graph, ⌘K BM25 search, SHA-256 provenance, and /llms.txt endpoints."
     },
     {
