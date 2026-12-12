@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Version 0.6.3 ships [Dependabot setup](workflows/autonomous-deploy.md) for plugins created with or without a site.
 - Scoped [Dependabot registry access](workflows/autonomous-deploy.md) to npm directories configured for GitHub Packages.
 - Updated [package sync](workflows/autonomous-deploy.md) and the generated workflow to use the repository owner’s GitHub App and scope its token to one repository.
 - Version 0.6.2 updates [package setup](getting-started/overview.md) to use the `@helms-ai` scope on GitHub Packages. Other dependencies continue to install from npm. Website provisioning now uses `Helms-AI/plugin-deploy-vault`.

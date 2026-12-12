@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
   "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, encrypted vault secrets, and synced plugin-site-rulebook-hub rules.",
   "marketplace": "ryanhelms/marketplace",
@@ -76,6 +76,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.6.3",
+      "date": "2026-12-12",
+      "summary": "Keep root npm updates enabled and use GitHub Packages only in configured directories when generating Dependabot jobs."
+    },
     {
       "version": "0.6.2",
       "date": "2026-12-12",

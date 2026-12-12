@@ -1,5 +1,10 @@
 # Plugin Forge changelog
 
+## 0.6.3 (2026-12-12)
+
+- Keep root npm updates enabled and use GitHub Packages only in configured directories when generating Dependabot jobs.
+- Add the site job when attaching a site to a new plugin. Preserve customized Dependabot files.
+
 ## 0.6.2 (2026-12-12)
 
 - Scaffold sites with the Helms AI package scope, organization access checks and transferred deployment vault.
