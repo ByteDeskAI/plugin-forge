@@ -13,18 +13,21 @@
     {
       "id": "claude",
       "label": "Claude Code",
+      "harnessPrompt": "Install <plugin-name> in Claude Code from Helms-AI/marketplace.",
       "command": "/plugin install <plugin-name> --marketplace Helms-AI/marketplace",
       "note": "Restart Claude Code after install."
     },
     {
       "id": "codex",
       "label": "OpenAI Codex",
+      "harnessPrompt": "Add the Helms-AI marketplace from GitHub to Codex.",
       "command": "codex plugin marketplace add https://github.com/Helms-AI/marketplace",
       "note": "Enable <plugin-name>@ryanhelms in /plugins."
     },
     {
       "id": "antigravity",
       "label": "Google Antigravity",
+      "harnessPrompt": "Copy <plugin-name> from the marketplace checkout into my Gemini plugins directory.",
       "command": "cp -R plugins/<plugin-name> ~/.gemini/config/plugins/<plugin-name>",
       "note": "Ships native Antigravity plugin and MCP manifests."
     }
@@ -59,14 +62,17 @@
   "quickstart": [
     {
       "title": "Install dependencies from GitHub Packages",
+      "harnessPrompt": "Use my GitHub CLI credentials to install the dependencies from GitHub Packages without displaying my token.",
       "command": "NODE_AUTH_TOKEN=$(gh auth token) npm install"
     },
     {
       "title": "Start local development server",
+      "harnessPrompt": "Start the local development server and show me the preview URL.",
       "command": "npm run dev"
     },
     {
       "title": "Verify types, tests, rules, and production build",
+      "harnessPrompt": "Check the types, run the tests, verify Rulebook and build the site. Stop if a step fails.",
       "command": "npm run typecheck && npm test && npm run check:rules && npm run build"
     }
   ],

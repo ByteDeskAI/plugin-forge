@@ -6,13 +6,15 @@ status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
   by: plugin-forge/0.6.0
-  at: "2026-12-12T21:33:00Z"
-stale_after: "2027-06-12T21:33:00Z"
+  at: "2026-12-12T23:20:00Z"
+stale_after: "2027-06-12T23:20:00Z"
 ---
 
 # CLI & MCP Reference
 
 Plugin Forge exposes identical capabilities through its zero-dependency Node.js CLI (`node scripts/plugin-forge.mjs <cmd>`) and JSON-RPC 2.0 stdio MCP server (`node scripts/plugin-forge.mjs mcp`, protocol version `2025-06-18`, server name `plugin-forge`).
+
+New websites open command examples on **Ask your harness**. Set `harnessPrompt` beside each installer and quickstart `command`. Use `command-examples.json` for the corresponding requests in published documentation. Include the exact CLI syntax and verified MCP equivalents.
 
 ## Complete 12-Tool Matrix
 

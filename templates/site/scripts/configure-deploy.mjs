@@ -636,6 +636,7 @@ export function configureDeploy({
       ? existingSiteCfg.harnesses.map((h) => ({
           ...h,
           command: replaceTokens(h.command),
+          harnessPrompt: h.harnessPrompt ? replaceTokens(h.harnessPrompt) : undefined,
           note: h.note ? replaceTokens(h.note) : h.note,
         }))
       : [],
