@@ -5,9 +5,9 @@ description: Install Plugin Forge across Claude Code, Codex, and Antigravity, sc
 status: stable
 tags: [quickstart, install, scaffold, pre-commit]
 generated:
-  by: plugin-forge/0.4.0
-  at: "2026-12-10T22:35:00Z"
-stale_after: "2027-06-10T00:00:00Z"
+  by: plugin-forge/0.5.0
+  at: "2026-12-12T16:08:00Z"
+stale_after: "2027-06-12T00:00:00Z"
 ---
 
 # Quickstart
@@ -57,7 +57,9 @@ node scripts/plugin-forge.mjs add-site \
   --custom-domain existing-plugin.helms.ai
 ```
 
-`add-site` copies the bundled template into `site/`, installs `.githooks/pre-commit` at the repo root (and activates `core.hooksPath=.githooks` when `.git/` exists), initializes `docs/` if missing, auto-detects read-only mounts for `skills/`, `commands/`, `references/`, and `knowledge/`, wires root `.gitignore` and `package.json` scripts, subscribes `.rules/` to `plugin-site-rulebook-hub`, and runs `configure-deploy` automatically.
+On first setup, `add-site` copies the bundled template into `site/`, installs `.githooks/pre-commit` at the repo root, initializes missing `docs/` files, and detects read-only mounts for `skills/`, `commands/`, `references/`, and `knowledge/`. It also adds missing ignore entries and root package scripts, subscribes to `plugin-site-rulebook-hub`, and configures the new site. Existing site files, workflows, and Dependabot settings stay in place.
+
+If `site/deploy.config.json` already exists, `add-site` checks the current deployment settings and leaves the repository unchanged. The same rule applies to `--dry-run`. Your site guide, commands, release history, and custom Worker bindings stay intact. Review any validation errors before making changes. Use `--overwrite` only when you intend to replace the site and regenerate deployment files.
 
 ## Activate Hooks, Provision Secrets & Validate Locally
 

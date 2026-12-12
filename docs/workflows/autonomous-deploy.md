@@ -5,9 +5,9 @@ description: Self-contained local GitHub Actions workflows that validate config,
 status: stable
 tags: [deploy, cloudflare, ci, dependencies, workflows]
 generated:
-  by: plugin-forge/0.4.0
-  at: "2026-12-10T22:35:00Z"
-stale_after: "2027-06-10T00:00:00Z"
+  by: plugin-forge/0.5.0
+  at: "2026-12-12T16:24:00Z"
+stale_after: "2027-06-12T00:00:00Z"
 ---
 
 # Autonomous Cloudflare Deploy
@@ -22,9 +22,28 @@ Every plugin repository owns self-contained local GitHub Actions workflows under
   3. Runs `node .rules/sync.mjs --check` to verify canonical `ryanhelms/plugin-site-rulebook-hub` projections are in sync.
   4. Resolves plugin name and version (`site/scripts/resolve-version.mjs`), runs `npm run typecheck`, `npm test`, and `npm run build`, and verifies generated `dist/version.json`, `dist/docs.json`, `dist/docs-index.json`, `dist/llms.txt`, and `dist/llms-full.txt`.
   5. On push to `main`, deploys version-tagged static assets via `npx wrangler deploy --tag "v${PLUGIN_VERSION}-${SHORT_SHA}"`.
-- **`sync-ryanhelms-deps.yml`:** Runs on `repository_dispatch: ryanhelms-package-published`, daily cron (`0 7 * * *`), and `workflow_dispatch` to upgrade `@ryanhelms/tokens`, `@ryanhelms/ui`, `@ryanhelms/docs`, `@ryanhelms/okf`, and `@ryanhelms/mcp-kit` via `site/scripts/sync-ryanhelms-deps.mjs` (opening/updating `chore/sync-ryanhelms-deps` PR in `commitMode: "pr"`, or committing directly in `commitMode: "direct"`).
+- **`sync-ryanhelms-deps.yml`** checks for newer `@ryanhelms/*` packages on the `ryanhelms-package-published` dispatch, daily at 07:00 UTC, or on manual dispatch.
 - **`ci.yml`:** Verifies 6-file manifest version parity (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, `package.json`, `site/package.json`, `site/plugin.site.json`), `.rules/sync.mjs --check`, `validate-deploy-config.mjs`, `npm test`, and staged `claude plugin validate --strict`.
 - **`vendor.yml`:** Calls `ryanhelms/marketplace/.github/workflows/vendor.yml@main` using `APP_PRIVATE_KEY` to vendor runtime paths declared in `vendor.json` when `.claude-plugin/plugin.json` version changes.
+
+## How dependency updates reach the repository
+
+Plugin Forge sets `orgDeps.dirs` to `["site", "templates/site"]` and `orgDeps.commitMode` to `"direct"` in `site/deploy.config.json`. These settings cover the live site and the template used for new plugins. Reconfiguring the same site preserves its package directories and review policy unless you supply overrides. A newly scaffolded plugin with a root package defaults to `[".", "site"]` and `"pr"`.
+
+`site/scripts/sync-ryanhelms-deps.mjs` looks up every requested package version before writing any package manifest. If a lookup fails, the workflow stops and leaves all manifests unchanged. Check registry access and retry the run.
+
+For available updates, the workflow refreshes lockfiles and runs the affected packages' type checks, tests, and builds. It can push directly to `main` only in `direct` mode after successful verification and with a GitHub App token. Otherwise it opens or updates the `chore/sync-ryanhelms-deps` pull request for review.
+
+### Verify the bundled site
+
+The template receives its OKF docs and repository workflows during scaffolding. From the Plugin Forge root, install the template's dependencies once and run the checks in a temporary plugin.
+
+```bash
+npm --prefix templates/site ci --ignore-scripts --no-fund --no-audit
+node scripts/verify-site-template.mjs templates/site
+```
+
+After a dependency update has already refreshed the template install, run only the second command. It links the template's installed packages into a temporary site, validates deployment settings and docs, runs the typecheck, tests, and build, then removes the temporary plugin. It needs no root install, registry lookup, or deployment credentials.
 
 ## Autonomous Pre-Deploy Gate
 

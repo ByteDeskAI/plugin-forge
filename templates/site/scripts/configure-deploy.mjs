@@ -224,10 +224,15 @@ export function renderLocalSyncDepsWorkflow({
   const siteRel = sitePath === '.' ? '.' : sitePath.replace(/^\/+|\/+$/g, '');
   const scriptPath = siteRel === '.' ? 'scripts/sync-ryanhelms-deps.mjs' : `${siteRel}/scripts/sync-ryanhelms-deps.mjs`;
   const dirsCsv = dirs.join(',');
+  // A bundled site acquires its docs and deployment files when scaffolded.
+  const checkBundle = dirs.includes('templates/site') ? `
+              if [ "$dir" = "templates/site" ]; then
+                cd "$GITHUB_WORKSPACE"
+                exec node scripts/verify-site-template.mjs "$dir"
+              fi` : '';
 
   return `# Self-contained local workflow that automatically updates @ryanhelms/* org packages
-# (@ryanhelms/tokens, @ryanhelms/ui, etc.) when an @ryanhelms/* package repository publishes
-# a new version (repository_dispatch) or on daily schedule.
+# on package notifications, on the daily schedule, or by manual dispatch.
 name: sync-ryanhelms-deps
 
 on:
@@ -250,23 +255,14 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     env:
-      NODE_AUTH_TOKEN: \${{ secrets.PACKAGES_READ_TOKEN || github.token }}
       HAS_APP_KEY: \${{ secrets.APP_PRIVATE_KEY != '' }}
       SYNC_DIRS: "${dirsCsv}"
       COMMIT_MODE: "${commitMode}"
     steps:
-      - name: Mint short-lived GitHub App token
-        id: app
-        if: env.HAS_APP_KEY == 'true'
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: Iv23li2Mun2CoUeFOX45
-          private-key: \${{ secrets.APP_PRIVATE_KEY }}
-
       - uses: actions/checkout@v7
         with:
           ref: main
-          token: \${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -274,6 +270,8 @@ jobs:
 
       - name: Check for newer @ryanhelms/* packages
         id: check
+        env:
+          NODE_AUTH_TOKEN: \${{ secrets.PACKAGES_READ_TOKEN || github.token }}
         run: |
           node "${scriptPath}" --dirs "$SYNC_DIRS" --scope "@ryanhelms" --github-output "$GITHUB_OUTPUT" || {
             echo "::error::Failed querying @ryanhelms/* GitHub Packages. Provision PACKAGES_READ_TOKEN from ryanhelms/plugin-deploy-vault (run: npm run setup:github)."
@@ -285,57 +283,74 @@ jobs:
         if: steps.check.outputs.updated == 'true'
         continue-on-error: true
         env:
+          NODE_AUTH_TOKEN: \${{ secrets.PACKAGES_READ_TOKEN || github.token }}
           TOUCHED_DIRS: \${{ steps.check.outputs.dirs }}
         run: |
           IFS=',' read -ra DIRS <<< "$TOUCHED_DIRS"
           for dir in "\${DIRS[@]}"; do
-            [ -f "$dir/package.json" ] || continue
+            test -f "$dir/package.json"
             echo "::group::install & verify $dir"
             (
-              cd "$dir" &&
-              npm install --no-audit --no-fund &&
-              npm run typecheck --if-present &&
-              npm test --if-present &&
+              cd "$dir"
+              npm install --no-audit --no-fund
+              unset NODE_AUTH_TOKEN${checkBundle}
+              npm run typecheck --if-present
+              npm test --if-present
               npm run build --if-present
-            ) || exit 1
+            )
             echo "::endgroup::"
           done
 
-      - name: Commit directly to main
-        if: steps.check.outputs.updated == 'true' && env.COMMIT_MODE == 'direct' && steps.verify.outcome == 'success'
+      - name: Mint GitHub App token
+        id: app
+        if: steps.check.outputs.updated == 'true' && env.HAS_APP_KEY == 'true'
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: Iv23li2Mun2CoUeFOX45
+          private-key: \${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Commit updated manifests and lockfiles
+        if: steps.check.outputs.updated == 'true'
         env:
           SUMMARY: \${{ steps.check.outputs.summary }}
+          TOUCHED_DIRS: \${{ steps.check.outputs.dirs }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "chore(deps): sync @ryanhelms packages" -m "$SUMMARY"
-          git push origin HEAD:main
+          IFS=',' read -ra DIRS <<< "$TOUCHED_DIRS"
+          FILES=()
+          for dir in "\${DIRS[@]}"; do
+            FILES+=("$dir/package.json")
+            if [ -f "$dir/package-lock.json" ]; then FILES+=("$dir/package-lock.json"); fi
+          done
+          git add -- "\${FILES[@]}"
+          git commit --only -m "chore(deps): sync @ryanhelms packages" -m "$SUMMARY" -- "\${FILES[@]}"
 
-      - name: Open or update pull request
-        if: steps.check.outputs.updated == 'true' && (env.COMMIT_MODE != 'direct' || steps.verify.outcome != 'success')
+      # Pushes with GITHUB_TOKEN skip downstream push workflows, including deploy-site.
+      - name: Push verified App updates or open a pull request
+        if: steps.check.outputs.updated == 'true'
         env:
-          GH_TOKEN: \${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: \${{ steps.app.outputs.token || github.token }}
+          DIRECT: \${{ env.COMMIT_MODE == 'direct' && steps.verify.outcome == 'success' && steps.app.outcome == 'success' && steps.app.outputs.token != '' }}
           SUMMARY: \${{ steps.check.outputs.summary }}
           VERIFY_OUTCOME: \${{ steps.verify.outcome }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BRANCH="chore/sync-ryanhelms-deps"
-          git checkout -B "$BRANCH"
-          git add -A
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "chore(deps): sync @ryanhelms packages" -m "$SUMMARY"
-          git push --force-with-lease origin "$BRANCH"
-          if [ "$VERIFY_OUTCOME" != "success" ]; then
-            REASON="Verification failed (verify outcome: \${VERIFY_OUTCOME}); opened PR instead of committing directly to main."
-          else
-            REASON="Opened PR for review (COMMIT_MODE=\${COMMIT_MODE})."
+          gh auth setup-git
+          if [ "$DIRECT" = "true" ]; then
+            git push origin HEAD:main
+            exit 0
           fi
-          BODY=$(printf "Automatically updates @ryanhelms/* packages to their latest GitHub Packages versions: %s\\n\\n%s" "$SUMMARY" "$REASON")
-          if ! gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -qx '0'; then
-            gh pr edit "$BRANCH" --body "$BODY"
+          if [ "$COMMIT_MODE" = "direct" ]; then
+            echo "::warning::Direct updates require successful verification and a GitHub App token. Opening a pull request for review."
+          fi
+          BRANCH="chore/sync-ryanhelms-deps"
+          PREVIOUS=$(git ls-remote --heads origin "refs/heads/$BRANCH" | cut -f1)
+          git push --force-with-lease="refs/heads/$BRANCH:$PREVIOUS" origin "HEAD:refs/heads/$BRANCH"
+          BODY=$(printf "Automatically updates @ryanhelms/* packages to their latest GitHub Packages versions: %s\\n\\nVerification outcome: \\\`%s\\\`." "$SUMMARY" "$VERIFY_OUTCOME")
+          OPEN_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$OPEN_PR" ]; then
+            gh pr edit "$OPEN_PR" --body "$BODY"
             echo "Existing open PR updated on $BRANCH."
           else
             gh pr create \\
@@ -407,6 +422,10 @@ ${blocks}
 `;
 }
 
+/**
+ * @param {import('./configure-deploy.mjs').ConfigureDeployOptions} options
+ * @returns {import('./configure-deploy.mjs').ConfigureDeployResult}
+ */
 export function configureDeploy({
   siteDir,
   repoRoot: explicitRepoRoot,
@@ -421,6 +440,7 @@ export function configureDeploy({
   orgDepDirs,
   commitMode,
   dryRun = false,
+  canWrite = () => true,
 } = {}) {
   const absSite = path.resolve(siteDir || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
   const existingDeploy = readJson(path.join(absSite, 'deploy.config.json')) || {};
@@ -472,15 +492,20 @@ export function configureDeploy({
       ? String(customDomain).trim()
       : existingDeploy.cloudflare?.customDomain || existingSiteCfg.customDomain || '';
   const hasRootPkg = fs.existsSync(path.join(repoRoot, 'package.json'));
-  const resolvedDirs =
-    Array.isArray(orgDepDirs) && orgDepDirs.length > 0
-      ? orgDepDirs
-      : isSubdirSite
-        ? hasRootPkg
-          ? ['.', sitePathRel]
-          : [sitePathRel]
-        : ['.'];
-  const resolvedCommitMode = commitMode || (isSubdirSite ? 'pr' : 'direct');
+  // Reconfiguring a site should keep its selected packages and review policy.
+  // A copied template receives fresh defaults for its new location.
+  const priorSync = existingDeploy.configured === true &&
+    existingDeploy.pluginName === inferredName && existingDeploy.sitePath === sitePathRel
+    ? existingDeploy.orgDeps : undefined;
+  const defaults = isSubdirSite && hasRootPkg ? ['.', sitePathRel] : [sitePathRel];
+  const resolvedDirs = Array.isArray(orgDepDirs) && orgDepDirs.length > 0
+    ? orgDepDirs : priorSync?.dirs ?? defaults;
+  const resolvedCommitMode = commitMode || priorSync?.commitMode || (isSubdirSite ? 'pr' : 'direct');
+  if (!['direct', 'pr'].includes(resolvedCommitMode) || !Array.isArray(resolvedDirs) ||
+      !resolvedDirs.length || !resolvedDirs.every((dir) => typeof dir === 'string' &&
+        (dir === '.' || dir.split('/').every((part) => /^[\w.-]+$/.test(part) && part !== '..')))) {
+    throw new Error('Expected repository-relative package directories and commit mode pr or direct.');
+  }
 
   const joinRel = (a, b) => (!a || a === '.' ? b : `${a.replace(/\/+$/, '')}/${b}`);
   const detectDocsMounts = () => {
@@ -610,50 +635,45 @@ export function configureDeploy({
     },
   };
 
+  /** @type {string[]} */
   const touched = [];
   if (!dryRun) {
-    fs.writeFileSync(path.join(absSite, 'deploy.config.json'), `${JSON.stringify(nextDeployCfg, null, 2)}\n`, 'utf8');
-    touched.push(path.relative(repoRoot, path.join(absSite, 'deploy.config.json')));
+    /** @type {(file: string, content: string) => void} */
+    const write = (file, content) => {
+      if (!canWrite(file)) return;
+      fs.writeFileSync(file, content, 'utf8');
+      touched.push(path.relative(repoRoot, file));
+    };
 
-    fs.writeFileSync(path.join(absSite, 'wrangler.jsonc'), nextWrangler, 'utf8');
-    touched.push(path.relative(repoRoot, path.join(absSite, 'wrangler.jsonc')));
-
-    fs.writeFileSync(path.join(absSite, 'plugin.site.json'), `${JSON.stringify(nextSiteCfg, null, 2)}\n`, 'utf8');
-    touched.push(path.relative(repoRoot, path.join(absSite, 'plugin.site.json')));
-
-    fs.writeFileSync(path.join(absSite, 'package.json'), `${JSON.stringify(nextPkg, null, 2)}\n`, 'utf8');
-    touched.push(path.relative(repoRoot, path.join(absSite, 'package.json')));
+    write(path.join(absSite, 'deploy.config.json'), `${JSON.stringify(nextDeployCfg, null, 2)}\n`);
+    write(path.join(absSite, 'wrangler.jsonc'), nextWrangler);
+    write(path.join(absSite, 'plugin.site.json'), `${JSON.stringify(nextSiteCfg, null, 2)}\n`);
+    write(path.join(absSite, 'package.json'), `${JSON.stringify(nextPkg, null, 2)}\n`);
 
     const htmlPath = path.join(absSite, 'index.html');
     if (fs.existsSync(htmlPath)) {
       const html = fs.readFileSync(htmlPath, 'utf8').replace(/<title>[^<]*<\/title>/, `<title>${nextSiteCfg.displayName}</title>`);
-      fs.writeFileSync(htmlPath, html, 'utf8');
-      touched.push(path.relative(repoRoot, htmlPath));
+      write(htmlPath, html);
     }
 
     const wfDir = path.join(repoRoot, '.github', 'workflows');
     fs.mkdirSync(wfDir, { recursive: true });
-    fs.writeFileSync(
+    write(
       path.join(wfDir, 'deploy-site.yml'),
       renderLocalDeployWorkflow({ sitePath: sitePathRel, pluginPath: pluginPathRel }),
-      'utf8',
     );
-    touched.push('.github/workflows/deploy-site.yml');
 
-    fs.writeFileSync(
+    write(
       path.join(wfDir, 'sync-ryanhelms-deps.yml'),
       renderLocalSyncDepsWorkflow({
         sitePath: sitePathRel,
         dirs: resolvedDirs,
         commitMode: resolvedCommitMode,
       }),
-      'utf8',
     );
-    touched.push('.github/workflows/sync-ryanhelms-deps.yml');
 
     const dependabotPath = path.join(repoRoot, '.github', 'dependabot.yml');
-    fs.writeFileSync(dependabotPath, renderDependabotConfig({ sitePath: sitePathRel, hasRootPackageJson: hasRootPkg }), 'utf8');
-    touched.push('.github/dependabot.yml');
+    write(dependabotPath, renderDependabotConfig({ sitePath: sitePathRel, hasRootPackageJson: hasRootPkg }));
   }
 
   const validation = dryRun
