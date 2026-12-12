@@ -73,7 +73,25 @@
     {
       "title": "Verify types, tests, rules, and production build",
       "harnessPrompt": "Check the types, run the tests, verify Rulebook and build the site. Stop if a step fails.",
-      "command": "npm run typecheck && npm test && npm run check:rules && npm run build"
+      "command": "npm run typecheck && npm test && npm run check:rules && npm run build",
+      "steps": [
+        {
+          "harnessPrompt": "Check the website’s TypeScript types.",
+          "command": "npm run typecheck"
+        },
+        {
+          "harnessPrompt": "Run the website tests.",
+          "command": "npm test"
+        },
+        {
+          "harnessPrompt": "Verify Rulebook synchronization.",
+          "command": "npm run check:rules"
+        },
+        {
+          "harnessPrompt": "Build the website for production.",
+          "command": "npm run build"
+        }
+      ]
     }
   ],
   "releases": [

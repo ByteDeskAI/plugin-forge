@@ -14,7 +14,7 @@ stale_after: "2027-06-12T23:20:00Z"
 
 Plugin Forge exposes identical capabilities through its zero-dependency Node.js CLI (`node scripts/plugin-forge.mjs <cmd>`) and JSON-RPC 2.0 stdio MCP server (`node scripts/plugin-forge.mjs mcp`, protocol version `2025-06-18`, server name `plugin-forge`).
 
-New websites open command examples on **Ask your harness**. Set `harnessPrompt` beside each installer and quickstart `command`. Use `command-examples.json` for the corresponding requests in published documentation. Include the exact CLI syntax and verified MCP equivalents.
+New websites open command examples on **Ask your harness**. Set `harnessPrompt` beside each installer and quickstart `command`. Use `command-examples.json` for the corresponding requests in published documentation. Include the exact CLI syntax and verified MCP equivalents. For independent commands in one block, provide `steps` with a request and exact command for each operation. Readers can then select one step or copy the whole sequence.
 
 ## Complete 12-Tool Matrix
 

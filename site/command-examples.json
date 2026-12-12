@@ -2,14 +2,134 @@
   "claude plugin marketplace add Helms-AI/marketplace\nclaude plugin install plugin-forge@ryanhelms": "Register Helms-AI/marketplace in Claude Code and install Plugin Forge from the ryanhelms catalog.",
   "node scripts/plugin-forge.mjs init ~/GitHub/helms-ai/my-plugin \\\n  --name my-plugin \\\n  --custom-domain my-plugin.helms.ai": "Scaffold my-plugin under ~/GitHub/helms-ai with a website at my-plugin.helms.ai.",
   "node scripts/plugin-forge.mjs add-site \\\n  --repo ~/GitHub/helms-ai/existing-plugin \\\n  --custom-domain existing-plugin.helms.ai": "Add the existing-plugin.helms.ai site to ~/GitHub/helms-ai/existing-plugin.",
-  "# Activate .githooks/pre-commit (if git init ran after scaffolding)\nnpm --prefix site run hooks:install\n\n# Provision missing GitHub Actions & Dependabot secrets from the encrypted vault\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Validate local deployment config, OKF 0.2 docs, rulebook sync, and GitHub secrets\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets\nnode scripts/plugin-forge.mjs check-docs --repo .\nnode scripts/plugin-forge.mjs audit --repo . --validate\n\n# Install site dependencies from GitHub Packages and verify the site build\nNODE_AUTH_TOKEN=$(gh auth token) npm --prefix site ci --no-audit --no-fund\nnpm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run build": "Install the site hooks and provision missing GitHub secrets from the vault.\nValidate the deployment, check the documentation and run the release audit.\nInstall locked site dependencies from GitHub Packages using my local credentials. Check types, tests and rules, then build the site.",
-  "npm --prefix templates/site ci --ignore-scripts --no-fund --no-audit\nnode scripts/verify-site-template.mjs templates/site": "Install the scaffold’s locked dependencies without running install scripts, then verify the site template in a fresh fixture.",
-  "# Initialize a canonical OKF 0.2 docs/ bundle (non-destructive unless --overwrite is passed)\nnode scripts/plugin-forge.mjs init-docs --repo .\n\n# Validate OKF 0.2 conformance + vendor.json-aware loose-doc hygiene\nnode scripts/plugin-forge.mjs check-docs --repo .": "Initialize OKF documentation here without overwriting existing files. Check the bundle and look for misplaced documentation.",
-  "# Check projection drift from repo root or from inside site/\nnode scripts/plugin-forge.mjs sync-rules --repo . --check\nnpm --prefix site run check:rules\n\n# Pull upstream updates across all subscribed/inherited hubs and recompile projections\nnode scripts/plugin-forge.mjs sync-rules --repo . --fetch\n\n# Upgrade a legacy Rulebook v1/v2 repo (singular \"hub\") to v3 (\"hubs[]\"), refresh .rules/sync.mjs, and sync\nnode scripts/plugin-forge.mjs sync-rules --repo . --migrate --fetch": "Check rule projection drift from the root and from the site. Fetch upstream rules and regenerate the projections. For a legacy installation, migrate the rules and refresh the embedded sync script.",
-  "npm --prefix site run hooks:install\n# Equivalent root convenience script:\nnpm run hooks:install": "Activate the repository’s pre-commit hook using the site script or its root shortcut.",
+  "# Activate .githooks/pre-commit (if git init ran after scaffolding)\nnpm --prefix site run hooks:install\n\n# Provision missing GitHub Actions & Dependabot secrets from the encrypted vault\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Validate local deployment config, OKF 0.2 docs, rulebook sync, and GitHub secrets\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets\nnode scripts/plugin-forge.mjs check-docs --repo .\nnode scripts/plugin-forge.mjs audit --repo . --validate\n\n# Install site dependencies from GitHub Packages and verify the site build\nNODE_AUTH_TOKEN=$(gh auth token) npm --prefix site ci --no-audit --no-fund\nnpm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run build": {
+    "harnessPrompt": "Install the site hooks and provision missing GitHub secrets from the vault.\nValidate the deployment, check the documentation and run the release audit.\nInstall locked site dependencies from GitHub Packages using my local credentials. Check types, tests and rules, then build the site.",
+    "steps": [
+      {
+        "harnessPrompt": "Install this repository’s pre-commit hooks from the site package.",
+        "command": "npm --prefix site run hooks:install"
+      },
+      {
+        "harnessPrompt": "Use the encrypted vault to provision missing GitHub secrets for this plugin. Keep values private.",
+        "command": "node scripts/plugin-forge.mjs setup-github --repo ."
+      },
+      {
+        "harnessPrompt": "Check this plugin’s deployment configuration, documentation and secret availability without revealing values.",
+        "command": "node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets"
+      },
+      {
+        "harnessPrompt": "Validate the OKF documentation for this checkout.",
+        "command": "node scripts/plugin-forge.mjs check-docs --repo ."
+      },
+      {
+        "harnessPrompt": "Run Plugin Forge’s audit of this checkout with deployment validation enabled.",
+        "command": "node scripts/plugin-forge.mjs audit --repo . --validate"
+      },
+      {
+        "harnessPrompt": "Use my GitHub CLI credentials to install the locked site dependencies privately. Skip the audit and funding notices.",
+        "command": "NODE_AUTH_TOKEN=$(gh auth token) npm --prefix site ci --no-audit --no-fund"
+      },
+      {
+        "harnessPrompt": "Type-check and test the site, verify its rules and build it. Stop on the first failure.",
+        "command": "npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run build"
+      }
+    ]
+  },
+  "npm --prefix templates/site ci --ignore-scripts --no-fund --no-audit\nnode scripts/verify-site-template.mjs templates/site": {
+    "harnessPrompt": "Install the scaffold’s locked dependencies without running install scripts, then verify the site template in a fresh fixture.",
+    "steps": [
+      {
+        "harnessPrompt": "Install the site scaffold’s locked dependencies without scripts, funding notices or an audit.",
+        "command": "npm --prefix templates/site ci --ignore-scripts --no-fund --no-audit"
+      },
+      {
+        "harnessPrompt": "Verify the site template by generating and testing a fresh fixture.",
+        "command": "node scripts/verify-site-template.mjs templates/site"
+      }
+    ]
+  },
+  "# Initialize a canonical OKF 0.2 docs/ bundle (non-destructive unless --overwrite is passed)\nnode scripts/plugin-forge.mjs init-docs --repo .\n\n# Validate OKF 0.2 conformance + vendor.json-aware loose-doc hygiene\nnode scripts/plugin-forge.mjs check-docs --repo .": {
+    "harnessPrompt": "Initialize OKF documentation here without overwriting existing files. Check the bundle and look for misplaced documentation.",
+    "steps": [
+      {
+        "harnessPrompt": "Initialize OKF documentation here without overwriting existing files.",
+        "command": "node scripts/plugin-forge.mjs init-docs --repo ."
+      },
+      {
+        "harnessPrompt": "Check this checkout’s documentation for OKF conformance and misplaced files.",
+        "command": "node scripts/plugin-forge.mjs check-docs --repo ."
+      }
+    ]
+  },
+  "# Check projection drift from repo root or from inside site/\nnode scripts/plugin-forge.mjs sync-rules --repo . --check\nnpm --prefix site run check:rules\n\n# Pull upstream updates across all subscribed/inherited hubs and recompile projections\nnode scripts/plugin-forge.mjs sync-rules --repo . --fetch\n\n# Upgrade a legacy Rulebook v1/v2 repo (singular \"hub\") to v3 (\"hubs[]\"), refresh .rules/sync.mjs, and sync\nnode scripts/plugin-forge.mjs sync-rules --repo . --migrate --fetch": {
+    "harnessPrompt": "Check rule projection drift from the root and from the site. Fetch upstream rules and regenerate the projections. For a legacy installation, migrate the rules and refresh the embedded sync script.",
+    "steps": [
+      {
+        "harnessPrompt": "Check rule projections from the repository root without writing changes.",
+        "command": "node scripts/plugin-forge.mjs sync-rules --repo . --check"
+      },
+      {
+        "harnessPrompt": "Check rule projections from the website package without writing changes.",
+        "command": "npm --prefix site run check:rules"
+      },
+      {
+        "harnessPrompt": "Fetch subscribed rules and regenerate the local projections for this repository.",
+        "command": "node scripts/plugin-forge.mjs sync-rules --repo . --fetch"
+      },
+      {
+        "harnessPrompt": "Migrate this repository’s legacy rule configuration, refresh the embedded script and fetch upstream rules.",
+        "command": "node scripts/plugin-forge.mjs sync-rules --repo . --migrate --fetch"
+      }
+    ]
+  },
+  "npm --prefix site run hooks:install\n# Equivalent root convenience script:\nnpm run hooks:install": {
+    "harnessPrompt": "Activate the repository’s pre-commit hook using the site script or its root shortcut.",
+    "steps": [
+      {
+        "harnessPrompt": "Activate this repository’s pre-commit hook through the website package.",
+        "command": "npm --prefix site run hooks:install"
+      },
+      {
+        "harnessPrompt": "Activate this repository’s pre-commit hook using the root script.",
+        "command": "npm run hooks:install"
+      }
+    ]
+  },
   "DOCS_SYNC_OK=1 git commit -m \"refactor: internal helper cleanup\"": "For a verified internal cleanup with no public documentation impact, commit the staged changes as “refactor: internal helper cleanup” with the docs acknowledgment.",
-  "# Fails (exit 1): public plugin file staged without docs/\nnode site/scripts/check-docs-precommit.mjs --staged-files \"lib/docs.mjs\"\n\n# Passes (exit 0): public plugin file paired with docs/ update\nnode site/scripts/check-docs-precommit.mjs --staged-files \"lib/docs.mjs,docs/index.md\"": "Simulate the documentation check first with only lib/docs.mjs staged and then with docs/index.md included. Show why only the second case passes.",
-  "# Preview provisioning plan without mutating GitHub secrets\nnode scripts/plugin-forge.mjs setup-github --repo . --dry-run\n\n# Provision missing Actions & Dependabot secrets automatically\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Force-rotate existing secrets from the vault\nnode scripts/plugin-forge.mjs setup-github --repo . --force\n\n# Verify Actions secrets, Dependabot secrets, and @helms-ai/* package visibility\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets": "Preview GitHub provisioning without changing secrets.\nProvision missing secrets from the vault. Only rotate existing values if I explicitly approve that replacement.\nCheck Actions and Dependabot secret availability and package access without exposing credentials.",
+  "# Fails (exit 1): public plugin file staged without docs/\nnode site/scripts/check-docs-precommit.mjs --staged-files \"lib/docs.mjs\"\n\n# Passes (exit 0): public plugin file paired with docs/ update\nnode site/scripts/check-docs-precommit.mjs --staged-files \"lib/docs.mjs,docs/index.md\"": {
+    "harnessPrompt": "Simulate the documentation check first with only lib/docs.mjs staged and then with docs/index.md included. Show why only the second case passes.",
+    "steps": [
+      {
+        "harnessPrompt": "Simulate the documentation check for a change to lib/docs.mjs alone. Explain why it fails.",
+        "command": "node site/scripts/check-docs-precommit.mjs --staged-files \"lib/docs.mjs\""
+      },
+      {
+        "harnessPrompt": "Simulate the documentation check with lib/docs.mjs and docs/index.md both staged. Verify that it passes.",
+        "command": "node site/scripts/check-docs-precommit.mjs --staged-files \"lib/docs.mjs,docs/index.md\""
+      }
+    ]
+  },
+  "# Preview provisioning plan without mutating GitHub secrets\nnode scripts/plugin-forge.mjs setup-github --repo . --dry-run\n\n# Provision missing Actions & Dependabot secrets automatically\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Force-rotate existing secrets from the vault\nnode scripts/plugin-forge.mjs setup-github --repo . --force\n\n# Verify Actions secrets, Dependabot secrets, and @helms-ai/* package visibility\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets": {
+    "harnessPrompt": "Preview GitHub provisioning without changing secrets.\nProvision missing secrets from the vault. Only rotate existing values if I explicitly approve that replacement.\nCheck Actions and Dependabot secret availability and package access without exposing credentials.",
+    "steps": [
+      {
+        "harnessPrompt": "Preview GitHub provisioning for this repository without changing secrets.",
+        "command": "node scripts/plugin-forge.mjs setup-github --repo . --dry-run"
+      },
+      {
+        "harnessPrompt": "Provision missing GitHub Actions and Dependabot secrets from the vault. Keep existing values intact.",
+        "command": "node scripts/plugin-forge.mjs setup-github --repo ."
+      },
+      {
+        "harnessPrompt": "Only after my explicit approval, rotate existing GitHub secrets from the vault. Do not reveal their values.",
+        "command": "node scripts/plugin-forge.mjs setup-github --repo . --force"
+      },
+      {
+        "harnessPrompt": "Check GitHub Actions and Dependabot secret availability and package access without showing secrets.",
+        "command": "node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets"
+      }
+    ]
+  },
   "forge_init_plugin": {
     "harnessPrompt": "Preview the files for a new plugin named team-notes in ./team-notes, including a website and project rules.",
     "command": "node scripts/plugin-forge.mjs init ./team-notes --name team-notes --dry-run",

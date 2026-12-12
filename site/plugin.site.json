@@ -73,12 +73,36 @@
     {
       "title": "Attach a Cloudflare site, OKF 0.2 docs, rulebook hub, and hook to an existing plugin",
       "harnessPrompt": "Attach a site for my-plugin.helms.ai to this checkout and activate the repository hooks.",
-      "command": "node scripts/plugin-forge.mjs add-site --repo . --custom-domain my-plugin.helms.ai && npm run hooks:install"
+      "command": "node scripts/plugin-forge.mjs add-site --repo . --custom-domain my-plugin.helms.ai && npm run hooks:install",
+      "steps": [
+        {
+          "harnessPrompt": "Add a site for my-plugin.helms.ai to this checkout.",
+          "command": "node scripts/plugin-forge.mjs add-site --repo . --custom-domain my-plugin.helms.ai"
+        },
+        {
+          "harnessPrompt": "Activate this repository’s Git hooks.",
+          "command": "npm run hooks:install"
+        }
+      ]
     },
     {
       "title": "Provision vault secrets, validate docs & deploy config, and audit before release",
       "harnessPrompt": "Provision the missing GitHub secrets from the vault, verify deployment and secret availability without revealing values, and run the release audit.",
-      "command": "node scripts/plugin-forge.mjs setup-github --repo . && node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets && node scripts/plugin-forge.mjs audit --repo . --validate"
+      "command": "node scripts/plugin-forge.mjs setup-github --repo . && node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets && node scripts/plugin-forge.mjs audit --repo . --validate",
+      "steps": [
+        {
+          "harnessPrompt": "Provision the missing GitHub secrets from the vault without showing values.",
+          "command": "node scripts/plugin-forge.mjs setup-github --repo ."
+        },
+        {
+          "harnessPrompt": "Verify deployment settings and secret availability without showing values.",
+          "command": "node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets"
+        },
+        {
+          "harnessPrompt": "Run Plugin Forge’s audit with deployment validation enabled.",
+          "command": "node scripts/plugin-forge.mjs audit --repo . --validate"
+        }
+      ]
     }
   ],
   "releases": [
