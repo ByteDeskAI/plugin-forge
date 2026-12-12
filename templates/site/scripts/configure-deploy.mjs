@@ -453,7 +453,7 @@ export function configureDeploy({
   pluginName,
   displayName,
   repository,
-  marketplace = 'ryanhelms/marketplace',
+  marketplace = 'Helms-AI/marketplace',
   marketplaceAlias = 'ryanhelms',
   workerName,
   customDomain,

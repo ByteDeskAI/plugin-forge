@@ -97,6 +97,7 @@ test('zero-provider fallback: wireRulebook, syncRules, setupRepoGithub, and audi
     assert.equal(ghPlan.ok, true);
     assert.equal(ghPlan.mode, 'dispatch');
     assert.equal(ghPlan.vault.repository, 'Helms-AI/plugin-deploy-vault');
+    assert.equal(ghPlan.includeVendor, false);
 
     const audit = auditPlugin({ repoDir, runValidate: false, env });
     assert.equal(audit.ok, true);
@@ -343,6 +344,9 @@ test('swapped mock providers: secret-provider@0.1 supports provision, resolve-en
     assert.equal(provRes.mode, 'spi-provision');
     assert.equal(provRes.provider, 'sec-prov');
     assert.equal(provRes.backend, 'infisical');
+    assert.equal(provRes.includeVendor, false);
+    assert.ok(!provRes.provisioned.includes('APP_PRIVATE_KEY'));
+    assert.ok(!provRes.provisioned.includes('HELMS_MARKETPLACE_APP_PRIVATE_KEY'));
 
     // Swap to resolve-only provider and ensure dryRun never leaks secret values
     const resolveEnv = { ...baseEnv, HARNESS_SPI_BIND_SECRET_PROVIDER_V0_1: 'sec-resolve' };

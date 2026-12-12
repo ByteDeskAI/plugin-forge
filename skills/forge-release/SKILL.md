@@ -1,6 +1,6 @@
 ---
 name: forge-release
-description: Autonomously configure local deployment settings, provision missing secrets from Helms-AI/plugin-deploy-vault, validate silently on every deploy, bump plugin and website versions in lockstep, run strict validation, and ship to ryanhelms/marketplace and Cloudflare on push to main.
+description: Autonomously configure local deployment settings, provision missing secrets from Helms-AI/plugin-deploy-vault, validate silently on every deploy, bump plugin and website versions in lockstep, run strict validation, and ship to Helms-AI/marketplace and Cloudflare on push to main.
 ---
 
 # Release and Deploy a Plugin (`forge-release`)
@@ -17,4 +17,4 @@ Use `forge_validate_deploy`, `forge_configure_deploy`, `forge_setup_github`, `fo
 2. **Audit, OKF docs & dependency check:** Run `forge_audit(run_validate: true)`, `forge_check_docs`, and `forge_sync_deps(dry_run: true)`.
 3. **Lockstep version bump:** Call `forge_bump_version` with `bump` (`patch`, `minor`, `major`, or `X.Y.Z`) and an optional `release_note` to update all plugin and site manifests together.
 4. **Build & verify:** Run `npm test`, `node .rules/sync.mjs --check`, `npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run validate:deploy && npm --prefix site run build`, and re-run `forge_validate_deploy(check_secrets: true)`.
-5. **Ship:** Commit using Conventional Commits through the active `.githooks/pre-commit` hook (never bypass with `--no-verify`; update affected `docs/` and `docs/log.md` in the same commit) and merge/push to `main`. The repo's local `.github/workflows/deploy-site.yml` validates config, verifies Cloudflare secrets, and deploys version-tagged static assets (`--tag v<version>-<short-sha>`), while `.github/workflows/vendor.yml` opens the versioned PR in `ryanhelms/marketplace`.
+5. **Ship:** Commit using Conventional Commits through the active `.githooks/pre-commit` hook (never bypass with `--no-verify`; update affected `docs/` and `docs/log.md` in the same commit) and merge/push to `main`. The repo's local `.github/workflows/deploy-site.yml` validates config, verifies Cloudflare secrets, and deploys version-tagged static assets (`--tag v<version>-<short-sha>`), while `.github/workflows/vendor.yml` opens the versioned PR in `Helms-AI/marketplace`.

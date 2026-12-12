@@ -1,7 +1,7 @@
 {
   "spiVersion": "0.2",
   "plugin": "plugin-forge",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "provides": [
     {
       "contract": "plugin-lifecycle@0.1",

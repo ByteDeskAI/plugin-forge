@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decryptVault, validateVaultEnvelope } from './vault-crypto.mjs';
-import { resolveRepoSlug, validateDeployConfig } from './validate-deploy-config.mjs';
+import { resolveRepoSlug, resolveVendorSecret, validateDeployConfig } from './validate-deploy-config.mjs';
 
 const DEFAULT_VAULT = {
   repository: 'Helms-AI/plugin-deploy-vault',
@@ -115,8 +115,9 @@ export function setupGithubDeploy({
     file: deployCfg.vault?.file || DEFAULT_VAULT.file,
     workflow: deployCfg.vault?.workflow || DEFAULT_VAULT.workflow,
   };
-  const hasVendorWf = fs.existsSync(path.join(repoRoot, '.github', 'workflows', 'vendor.yml'));
-  const wantVendor = includeVendor !== undefined ? Boolean(includeVendor) : hasVendorWf;
+  const vendorSecret = resolveVendorSecret(repoRoot);
+  // The vault's include_vendor option distributes only the legacy app key.
+  const wantVendor = vendorSecret !== 'HELMS_MARKETPLACE_APP_PRIVATE_KEY' && (includeVendor ?? vendorSecret === 'APP_PRIVATE_KEY');
 
   const initial = validateDeployConfig({
     siteDir: absSite,
@@ -209,7 +210,7 @@ export function setupGithubDeploy({
         vaultInitialized: false,
         error: `Encrypted vault ${vault.repository}:${vault.file} is not initialized yet.`,
         nextSteps: [
-          `Clone ${vault.repository} and run \`npm run vault:init\` with CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, PACKAGES_READ_TOKEN, and APP_PRIVATE_KEY.`,
+          `Clone ${vault.repository} and run \`npm run vault:init\` with CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and PACKAGES_READ_TOKEN${wantVendor ? ' plus APP_PRIVATE_KEY' : ''}.`,
           `Set FORGE_VAULT_KEY and VAULT_PROVISION_TOKEN as Actions secrets on ${vault.repository}.`,
           `Commit and push ${vault.file} to main — GitHub Actions will automatically provision all registered repos (or re-run \`npm run setup:github\`).`,
         ],
@@ -266,6 +267,7 @@ export function setupGithubDeploy({
 
     const actionsSet = [];
     for (const [name, value] of Object.entries(payload.actionsSecrets)) {
+      if (name === 'HELMS_MARKETPLACE_APP_PRIVATE_KEY') continue;
       if (name === 'APP_PRIVATE_KEY' && !wantVendor) continue;
       if (force || initial.missingActionsSecrets.includes(name) || (name === 'APP_PRIVATE_KEY' && wantVendor)) {
         setGitHubSecret(repoSlug, name, value, 'actions');

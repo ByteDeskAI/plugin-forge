@@ -64,9 +64,24 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
     const deployCfg = JSON.parse(fs.readFileSync(path.join(dir, 'site', 'deploy.config.json'), 'utf8'));
     assert.equal(deployCfg.rulebook?.hub, 'plugin-site-rulebook-hub');
     assert.equal(deployCfg.repository, 'https://github.com/Helms-AI/demo-tool');
+    assert.equal(deployCfg.marketplace, 'Helms-AI/marketplace');
+    assert.equal(deployCfg.marketplaceAlias, 'ryanhelms');
+
+    const vendorWf = fs.readFileSync(path.join(dir, '.github', 'workflows', 'vendor.yml'), 'utf8');
+    assert.ok(vendorWf.includes('uses: Helms-AI/marketplace/.github/workflows/vendor.yml@main'));
+    assert.ok(vendorWf.includes('app-private-key: ${{ secrets.HELMS_MARKETPLACE_APP_PRIVATE_KEY }}'));
+    assert.ok(!vendorWf.includes('secrets.APP_PRIVATE_KEY'));
+    const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+    const install = fs.readFileSync(path.join(dir, 'docs', 'getting-started', 'installation.md'), 'utf8');
+    for (const guide of [readme, install]) {
+      assert.ok(guide.includes('claude plugin marketplace add Helms-AI/marketplace'));
+      assert.ok(guide.includes('claude plugin install demo-tool@ryanhelms'));
+    }
+    assert.ok(install.includes('codex plugin marketplace add https://github.com/Helms-AI/marketplace'));
+    assert.ok(install.includes('codex plugin add demo-tool@ryanhelms'));
 
     const deployWf = fs.readFileSync(path.join(dir, '.github', 'workflows', 'deploy-site.yml'), 'utf8');
-    assert.ok(!deployWf.includes('ryanhelms/marketplace/.github/workflows/deploy-site.yml'));
+    assert.ok(!deployWf.includes('/marketplace/.github/workflows/deploy-site.yml'));
     assert.ok(deployWf.includes('validate-deploy-config.mjs'));
     assert.equal(deployWf.split('Helms-AI/plugin-site-template').length - 1, 3);
 
@@ -81,6 +96,18 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
     const audit = auditPlugin({ repoDir: dir, runValidate: false });
     assert.equal(audit.ok, true, `Unexpected audit errors: ${audit.errors.join('; ')}`);
     assert.equal(audit.hasSite, true);
+    assert.ok(audit.requiredSecrets.some(({ name }) => name === 'HELMS_MARKETPLACE_APP_PRIVATE_KEY'));
+    assert.ok(!audit.requiredSecrets.some(({ name }) => name === 'APP_PRIVATE_KEY'));
+
+    // The site vault only supports the legacy app key, even if includeVendor is requested.
+    const plan = setupRepoGithub({ repoDir: dir, mode: 'dispatch', includeVendor: true, dryRun: true });
+    assert.equal(plan.includeVendor, false);
+    assert.ok(plan.command.includes('include_vendor=false'));
+    const legacy = vendorWf.replace('secrets.HELMS_MARKETPLACE_APP_PRIVATE_KEY', 'secrets.APP_PRIVATE_KEY');
+    fs.writeFileSync(path.join(dir, '.github', 'workflows', 'vendor.yml'), legacy);
+    const legacyPlan = setupRepoGithub({ repoDir: dir, mode: 'dispatch', dryRun: true });
+    assert.equal(legacyPlan.includeVendor, true);
+    assert.ok(legacyPlan.command.includes('include_vendor=true'));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

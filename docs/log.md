@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- Version 0.6.4 uses a [dedicated marketplace app](workflows/autonomous-deploy.md). The [site provisioning command](reference/cli-and-mcp.md) preserves [legacy vendor setup](workflows/vault-secrets.md) and leaves the new marketplace key under separate management.
+- Updated [installation commands](getting-started/quickstart.md) and generated [vendor workflows](workflows/autonomous-deploy.md) to use `Helms-AI/marketplace`. Existing plugin identifiers keep the `@ryanhelms` suffix.
 - Version 0.6.3 ships [Dependabot setup](workflows/autonomous-deploy.md) for plugins created with or without a site.
 - Scoped [Dependabot registry access](workflows/autonomous-deploy.md) to npm directories configured for GitHub Packages.
 - Updated [package sync](workflows/autonomous-deploy.md) and the generated workflow to use the repository owner’s GitHub App and scope its token to one repository.

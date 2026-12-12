@@ -1,13 +1,13 @@
 ---
 type: Playbook
 title: Encrypted Vault Secrets
-description: Distribute Cloudflare, GitHub Packages, and marketplace vendoring secrets across all plugin repositories from one AES-256-GCM encrypted vault.
+description: Provision Cloudflare and GitHub Packages secrets and identify the separate GitHub App key used by the Helms AI marketplace.
 status: stable
 tags: [vault, secrets, security, github-actions, dependabot]
 generated:
   by: plugin-forge/0.4.0
-  at: "2026-12-12T20:31:00Z"
-stale_after: "2027-06-12T20:31:00Z"
+  at: "2026-12-12T21:33:00Z"
+stale_after: "2027-06-12T21:33:00Z"
 ---
 
 # Encrypted Vault Secrets
@@ -24,7 +24,9 @@ Instead of re-entering API tokens on every new plugin repository, Plugin Forge r
 
 ## Secrets Distributed
 
-- **GitHub Actions secrets:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `PACKAGES_READ_TOKEN`, and `APP_PRIVATE_KEY` (auto-included whenever `.github/workflows/vendor.yml` is present, or explicitly toggled with `--include-vendor` / `--no-vendor`).
+- Site deployments use `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `PACKAGES_READ_TOKEN` as Actions secrets.
+- [Public marketplace publishing](autonomous-deploy.md) uses a separately managed Actions secret named `HELMS_MARKETPLACE_APP_PRIVATE_KEY`. Forge leaves that key out of site provisioning, including when `--include-vendor` is set.
+- Legacy workflows referencing `secrets.APP_PRIVATE_KEY` still request the legacy key by default. Use `--no-vendor` to skip it.
 - **GitHub Dependabot secrets:** `PACKAGES_READ_TOKEN` (referenced in `.github/dependabot.yml` to resolve `@helms-ai/*` updates from `https://npm.pkg.github.com`).
 
 ## Common Commands

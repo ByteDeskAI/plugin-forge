@@ -1,9 +1,9 @@
 {
   "name": "plugin-forge",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "private": true,
   "type": "module",
-  "description": "End-to-end plugin development, website templating, rulebook sync, and deployment toolkit for ryanhelms/marketplace.",
+  "description": "End-to-end plugin development, website templating, rulebook sync, and deployment toolkit for Helms-AI/marketplace.",
   "engines": {
     "node": ">=22"
   },

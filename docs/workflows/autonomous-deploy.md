@@ -6,8 +6,8 @@ status: stable
 tags: [deploy, cloudflare, ci, dependencies, workflows]
 generated:
   by: plugin-forge/0.5.0
-  at: "2026-12-12T21:02:02Z"
-stale_after: "2027-06-12T21:02:02Z"
+  at: "2026-12-12T21:33:00Z"
+stale_after: "2027-06-12T21:33:00Z"
 ---
 
 # Autonomous Cloudflare Deploy
@@ -24,7 +24,19 @@ Every plugin repository owns self-contained local GitHub Actions workflows under
   5. On push to `main`, deploys version-tagged static assets via `npx wrangler deploy --tag "v${PLUGIN_VERSION}-${SHORT_SHA}"`.
 - **`sync-ryanhelms-deps.yml`** checks for newer `@helms-ai/*` packages on the `ryanhelms-package-published` dispatch, daily at 07:00 UTC, or on manual dispatch.
 - **`ci.yml`:** Verifies 6-file manifest version parity (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, `package.json`, `site/package.json`, `site/plugin.site.json`), `.rules/sync.mjs --check`, `validate-deploy-config.mjs`, `npm test`, and staged `claude plugin validate --strict`.
-- **`vendor.yml`:** Calls `ryanhelms/marketplace/.github/workflows/vendor.yml@main` using `APP_PRIVATE_KEY` to vendor runtime paths declared in `vendor.json` when `.claude-plugin/plugin.json` version changes.
+- **`vendor.yml`** calls `Helms-AI/marketplace/.github/workflows/vendor.yml@main` when the plugin version changes. The shared workflow copies the runtime files listed in `vendor.json` into a marketplace pull request.
+
+Starting in 0.6.4, new public plugins use the dedicated marketplace GitHub App. Its installation is limited to `Helms-AI/marketplace`. Configure `HELMS_MARKETPLACE_APP_PRIVATE_KEY` separately as an Actions secret for the calling repository. Existing projects can update their vendor job with the following settings.
+
+```yaml
+jobs:
+  vendor:
+    uses: Helms-AI/marketplace/.github/workflows/vendor.yml@main
+    with:
+      plugin-path: .
+    secrets:
+      app-private-key: ${{ secrets.HELMS_MARKETPLACE_APP_PRIVATE_KEY }}
+```
 
 ## How dependency updates reach the repository
 

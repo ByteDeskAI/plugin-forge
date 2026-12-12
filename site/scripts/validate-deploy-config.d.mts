@@ -28,6 +28,9 @@ export interface ValidateDeployResult {
 }
 
 export type DeployValidationResult = ValidateDeployResult;
+export type RepositoryRoot = string;
+export type VendorSecret = 'HELMS_MARKETPLACE_APP_PRIVATE_KEY' | 'APP_PRIVATE_KEY' | null;
+export declare function resolveVendorSecret(repoRoot: RepositoryRoot): VendorSecret;
 export declare function extractRepoSlug(repoUrlOrRemote: string): string;
 export declare function resolveRepoSlug(repoRoot: string, deployCfg?: Record<string, unknown>): string;
 export declare function parseDependabotSecretRefs(dependabotPath: string): string[];

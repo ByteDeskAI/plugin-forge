@@ -5,7 +5,7 @@ description: Scaffold a new multi-harness marketplace plugin repository (Claude 
 
 # Create a New Marketplace Plugin (`forge-new`)
 
-Use `forge_init_plugin` when creating a new plugin destined for `ryanhelms/marketplace`.
+Use `forge_init_plugin` when creating a new plugin destined for `Helms-AI/marketplace`.
 
 ## Autonomous Configuration & Secret Provisioning Contract
 
@@ -18,4 +18,4 @@ Use `forge_init_plugin` when creating a new plugin destined for `ryanhelms/marke
    - Self-contained local `.github/workflows/deploy-site.yml`, `sync-ryanhelms-deps.yml`, `ci.yml`, `vendor.yml`, and `.github/dependabot.yml`.
    - `.rules/` preinstalled and subscribed to `ryanhelms/plugin-site-rulebook-hub` (`packs: ["plugin-full"]`) with embedded `.rules/sync.mjs`.
 3. Immediately run `forge_validate_deploy` and `forge_audit(run_validate: true)`. If `needsConfiguration` is ever `true`, automatically invoke `forge_configure_deploy` before finishing — never leave templated placeholders behind.
-4. Once the GitHub repository remote exists, run `forge_validate_deploy(check_secrets: true)`. If any GitHub Actions secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `PACKAGES_READ_TOKEN`), Dependabot secrets (`PACKAGES_READ_TOKEN`), or `APP_PRIVATE_KEY` are missing, automatically invoke `forge_setup_github` to provision them from the private encrypted `Helms-AI/plugin-deploy-vault` — only interrupt the user if the vault itself is not yet initialized or provisioning fails.
+4. Once the GitHub remote exists, run `forge_validate_deploy(check_secrets: true)`. Use `forge_setup_github` for missing site and Dependabot secrets from `Helms-AI/plugin-deploy-vault`. Check that the calling repository has access to the separately managed `HELMS_MARKETPLACE_APP_PRIVATE_KEY` Actions secret before publishing to the public marketplace.

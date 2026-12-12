@@ -2,7 +2,7 @@
   "configured": true,
   "pluginName": "plugin-forge",
   "repository": "https://github.com/Helms-AI/plugin-forge",
-  "marketplace": "ryanhelms/marketplace",
+  "marketplace": "Helms-AI/marketplace",
   "marketplaceAlias": "ryanhelms",
   "sitePath": "site",
   "pluginPath": ".",
