@@ -36,6 +36,8 @@ For available updates, the workflow refreshes lockfiles and runs the affected pa
 
 For a new `Helms-AI` site, grant the private Helms AI Site Sync app access to the repository and provision `HELMS_SITE_APP_PRIVATE_KEY` separately as an Actions secret. The sync workflow requests Contents and Pull requests write access only for the current repository. Only sites owned by `ryanhelms` use `APP_PRIVATE_KEY` for package sync. Without a matching app key, the workflow uses the repository token to request review.
 
+Dependabot uses GitHub Packages only in directories whose `.npmrc` maps `@helms-ai` there. A standalone site keeps registry access at the root. With a nested site, the root package still receives ordinary npm updates.
+
 ### Verify the bundled site
 
 The template receives its OKF docs and repository workflows during scaffolding. From the Plugin Forge root, install the template's dependencies once and run the checks in a temporary plugin.

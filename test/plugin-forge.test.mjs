@@ -166,9 +166,15 @@ test('addSite discovers existing skills and MCP server into plugin.site.json and
   const dir = makeTmpDir('plugin-forge-site-');
   try {
     initPlugin({ targetDir: dir, name: 'existing-demo', withSite: false, withRulebook: false });
+    const rootUpdates = fs.readFileSync(path.join(dir, '.github/dependabot.yml'), 'utf8');
+    assert.ok(rootUpdates.includes('directory: /\n    schedule:'));
+    assert.ok(!rootUpdates.includes('registries:'));
     fs.writeFileSync(path.join(dir, '.mcp.json'), JSON.stringify({ mcpServers: { 'existing-demo': {} } }));
     const res = addSite({ repoDir: dir, withRulebook: false });
     assert.equal(res.ok, true);
+    const updates = fs.readFileSync(path.join(dir, '.github/dependabot.yml'), 'utf8');
+    assert.ok(updates.includes('directory: /\n    schedule:'));
+    assert.ok(updates.includes('directory: /site\n    registries:\n      - github-packages'));
     const siteCfg = JSON.parse(fs.readFileSync(path.join(dir, 'site', 'plugin.site.json'), 'utf8'));
     assert.ok(siteCfg.capabilities.some((c) => c.kind === 'skill' && c.name === 'existing-demo'));
     assert.ok(siteCfg.capabilities.some((c) => c.kind === 'mcp' && c.name === 'existing-demo'));
@@ -402,8 +408,8 @@ test('renderLocalSyncDepsWorkflow defaults to direct commitMode with App token m
 
 test('renderDependabotConfig uses weekly schedule, PR limit 3, grouped dev-toolchain, and ignores noisy major bumps', () => {
   const cfg = renderDependabotConfig({ sitePath: 'site', hasRootPackageJson: true });
-  assert.ok(cfg.includes('directory: /'));
-  assert.ok(cfg.includes('directory: /site'));
+  assert.ok(cfg.includes('directory: /\n    schedule:'));
+  assert.ok(cfg.includes('directory: /site\n    registries:\n      - github-packages'));
   assert.ok(cfg.includes('interval: weekly'));
   assert.ok(cfg.includes('open-pull-requests-limit: 3'));
   assert.ok(cfg.includes('helms-ai-packages:'));

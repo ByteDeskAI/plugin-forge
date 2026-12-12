@@ -376,27 +376,42 @@ const IGNORED_MAJOR_TOOLCHAIN_DEPS = [
   '@types/node',
 ];
 
-export function renderDependabotConfig({ sitePath = '.', hasRootPackageJson = true } = {}) {
+/**
+ * @typedef {object} DependabotOptions
+ * @property {string} [sitePath]
+ * @property {boolean} [hasRootPackageJson]
+ * @property {readonly string[]} [githubPackageDirs] Absolute Dependabot directory names.
+ */
+
+/** @param {string} repoRoot @param {string} sitePath @returns {string[]} */
+function githubPackageDirectories(repoRoot, sitePath) {
+  const dirs = new Set(['/', sitePath === '.' ? '/' : `/${sitePath}`, '/ui']);
+  return [...dirs].filter((dir) => {
+    const base = path.join(repoRoot, dir);
+    const npmrc = path.join(base, '.npmrc');
+    if (!fs.existsSync(path.join(base, 'package.json')) || !fs.existsSync(npmrc)) return false;
+    return /^\s*@helms-ai:registry\s*=\s*https:\/\/npm\.pkg\.github\.com\/?\s*$/m.test(fs.readFileSync(npmrc, 'utf8'));
+  });
+}
+
+/** @param {DependabotOptions} [options] @returns {string} */
+export function renderDependabotConfig({ sitePath = '.', hasRootPackageJson = true, githubPackageDirs } = {}) {
   const siteRel = sitePath === '.' ? '.' : sitePath.replace(/^\/+|\/+$/g, '');
-  const dirs = [];
-  if (siteRel === '.') {
-    dirs.push('/');
-  } else {
-    if (hasRootPackageJson) dirs.push('/');
-    dirs.push(`/${siteRel}`);
-  }
+  const siteDir = siteRel === '.' ? '/' : `/${siteRel}`;
+  const scoped = new Set(githubPackageDirs ?? [siteDir]);
+  const dirs = new Set(hasRootPackageJson ? ['/', siteDir] : [siteDir]);
+  if (scoped.has('/ui')) dirs.add('/ui');
+  const registryBlock = '    registries:\n      - github-packages\n';
   const ignoreBlock = IGNORED_MAJOR_TOOLCHAIN_DEPS.map(
     (dep) => `      - dependency-name: "${dep}"
         update-types:
           - "version-update:semver-major"`,
   ).join('\n');
-  const blocks = dirs
+  const blocks = [...dirs]
     .map(
       (dir) => `  - package-ecosystem: npm
     directory: ${dir}
-    registries:
-      - github-packages
-    schedule:
+${scoped.has(dir) ? registryBlock : ''}    schedule:
       interval: weekly
     open-pull-requests-limit: 3
     groups:
@@ -414,14 +429,15 @@ ${ignoreBlock}
       prefix: "chore(deps)"`,
     )
     .join('\n');
-  return `version: 2
-registries:
+  const registry = [...dirs].some((dir) => scoped.has(dir)) ? `registries:
   github-packages:
     type: npm-registry
     url: https://npm.pkg.github.com
     replaces-base: false
     token: \${{secrets.PACKAGES_READ_TOKEN}}
-updates:
+` : '';
+  return `version: 2
+${registry}updates:
 ${blocks}
 `;
 }
@@ -676,7 +692,11 @@ export function configureDeploy({
     touched.push('.github/workflows/sync-ryanhelms-deps.yml');
 
     const dependabotPath = path.join(repoRoot, '.github', 'dependabot.yml');
-    fs.writeFileSync(dependabotPath, renderDependabotConfig({ sitePath: sitePathRel, hasRootPackageJson: hasRootPkg }), 'utf8');
+    fs.writeFileSync(dependabotPath, renderDependabotConfig({
+      sitePath: sitePathRel,
+      hasRootPackageJson: hasRootPkg,
+      githubPackageDirs: githubPackageDirectories(repoRoot, sitePathRel),
+    }), 'utf8');
     touched.push('.github/dependabot.yml');
   }
 
