@@ -5,9 +5,9 @@ description: Zero-dependency toolkit for scaffolding multi-harness marketplace p
 status: stable
 tags: [overview, plugin-forge, marketplace, okf, rulebook]
 generated:
-  by: plugin-forge/0.4.0
-  at: "2026-12-10T22:35:00Z"
-stale_after: "2027-06-10T00:00:00Z"
+  by: plugin-forge/0.6.0
+  at: "2026-12-12T16:33:00Z"
+stale_after: "2027-06-12T00:00:00Z"
 ---
 
 # Plugin Forge Overview
@@ -18,7 +18,11 @@ stale_after: "2027-06-10T00:00:00Z"
 - **Shared Cloudflare website & OKF 0.2 docs:** Stamps the self-contained React + Vite template (`@ryanhelms/tokens`, `@ryanhelms/ui` `PluginSiteTemplate`, and `@ryanhelms/docs` Web 3.0 Knowledge Browser) into `site/`, initializes canonical OKF 0.2 `docs/`, and mounts protected plugin runtime assets (`skills/`, `commands/`, `references/`, `knowledge/`) read-only without relocating them.
 - **Rulebook alignment & pre-commit docs-sync hooks:** Subscribes every plugin repository to `ryanhelms/plugin-site-rulebook-hub` (`packs: ["plugin-full"]` for plugin + site repos, `plugin-core` for headless plugins) with embedded `.rules/sync.mjs`, and installs a tracked `.githooks/pre-commit` hook enforcing code-to-docs parity, OKF 0.2 validity, version parity, and rulebook projection freshness before every commit.
 - **Autonomous secret distribution & deployment:** Provisions GitHub Actions and Dependabot secrets from the private AES-256-GCM encrypted `ryanhelms/plugin-deploy-vault` via `forge_setup_github` and deploys version-tagged static assets (`--tag v<version>-<short-sha>`) to Cloudflare Workers Static Assets on push to `main`.
-- **Lockstep versioning & pre-release auditing:** Bumps SemVer across all six plugin and website manifests in one atomic command (`forge_bump_version`) and validates staged `vendor.json` output with `claude plugin validate --strict` (`forge_audit`).
+- **Release checks** keep versions aligned across the [plugin and website manifests](../reference/skills-and-architecture.md). Run `forge_bump_version` to update those manifests and `forge_audit` with validation enabled to check the marketplace copy.
+
+## What's new in 0.6.0
+
+New sites use the [shared Helms layout](../reference/skills-and-architecture.md) with self-hosted fonts and optional guide pages. Search guides and docs together with Ctrl+K or ⌘K. Running [`add-site`](quickstart.md) again checks the existing configuration and preserves authored content, Worker bindings, and workflows by default. Plugin Forge also [verifies template dependency updates](../workflows/autonomous-deploy.md#verify-the-bundled-site) in a temporary plugin.
 
 ## Continue Reading
 

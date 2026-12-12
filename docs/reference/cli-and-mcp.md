@@ -5,8 +5,8 @@ description: Complete matrix of all 12 Plugin Forge CLI subcommands, flags, and 
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.5.0
-  at: "2026-12-12T16:08:00Z"
+  by: plugin-forge/0.6.0
+  at: "2026-12-12T16:33:00Z"
 stale_after: "2027-06-12T00:00:00Z"
 ---
 
@@ -23,7 +23,7 @@ Plugin Forge exposes identical capabilities through its zero-dependency Node.js 
 | `forge_configure_deploy` | `configure-deploy [--repo <dir>] [--name <slug>] [--display-name <title>] [--repository <url>] [--domain <host>] [--worker <name>] [--dirs ".,site"] [--commit-mode pr\|direct] [--dry-run]` | Replace all templated placeholders across `deploy.config.json`, `wrangler.jsonc`, `plugin.site.json`, `package.json`, `index.html`, `.github/dependabot.yml`, and local workflows; auto-detect read-only `docs.mounts` |
 | `forge_validate_deploy` | `validate-deploy [--repo <dir>] [--check-secrets] [--allow-template] [--skip-rulebook]` | Validate local deploy config, OKF 0.2 docs conformance, loose-doc hygiene, rulebook projection sync, and optional GitHub Actions secrets, Dependabot secrets, and `@ryanhelms/*` package visibility |
 | `forge_setup_github` | `setup-github [--repo <dir>] [--mode auto\|dispatch\|local\|env] [--force] [--include-vendor\|--no-vendor] [--no-wait] [--vault-file <path>] [--dry-run]` | Provision missing GitHub Actions & Dependabot secrets from `ryanhelms/plugin-deploy-vault` and re-validate |
-| `forge_bump_version` | `bump <patch\|minor\|major\|X.Y.Z> [--repo <dir>] [--note <text>] [--dry-run]` | Bump SemVer in lockstep across all 6 plugin and site manifests and optionally prepend a release note to `site/plugin.site.json` |
+| `forge_bump_version` | `bump <patch\|minor\|major\|X.Y.Z> [--repo <dir>] [--note <text>] [--dry-run]` | Update the [plugin and site manifests](skills-and-architecture.md), including `capabilities.json` when present, and optionally prepend a site release note. Update package lockfiles separately. |
 | `forge_audit` | `audit [--repo <dir>] [--validate] [--check-secrets]` | Audit manifest parity, `vendor.json` hygiene, `README.md` install line, Rulebook v3 `hubs[]` alignment (and legacy v1/v2 detection), local deploy config, and optional staged `claude plugin validate --strict` |
 | `forge_sync_rules` | `sync-rules [--repo <dir>] [--check] [--fetch] [--migrate]` | Check drift (`--check`), migrate legacy v1/v2 `.rules/` configs to v3 `hubs[]` and refresh `.rules/sync.mjs` (`--migrate`), or synchronize `.rules/` projections across subscribed/inherited hubs (`--fetch`) |
 | `forge_sync_deps` | `sync-deps [--repo <dir>] [--dirs ".,site"] [--dry-run]` | Check or update `@ryanhelms/*` packages (`@ryanhelms/tokens`, `@ryanhelms/ui`, `@ryanhelms/docs`, `@ryanhelms/okf`, `@ryanhelms/mcp-kit`) across specified directories |
