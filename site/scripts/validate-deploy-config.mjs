@@ -69,6 +69,20 @@ export function resolveRepoSlug(repoRoot, deployCfg = {}) {
   return extractRepoSlug(deployCfg?.repository);
 }
 
+/**
+ * @typedef {string} RepositoryRoot
+ * @typedef {'HELMS_MARKETPLACE_APP_PRIVATE_KEY' | 'APP_PRIVATE_KEY' | null} VendorSecret
+ * @param {RepositoryRoot} repoRoot
+ * @returns {VendorSecret}
+ */
+export function resolveVendorSecret(repoRoot) {
+  const workflow = path.join(repoRoot, '.github', 'workflows', 'vendor.yml');
+  if (!fs.existsSync(workflow)) return null;
+  const contents = fs.readFileSync(workflow, 'utf8');
+  const key = /^\s*app-private-key:\s*['"]?\$\{\{\s*secrets\.(\w+)\s*\}\}/m.exec(contents)?.[1];
+  return key === 'HELMS_MARKETPLACE_APP_PRIVATE_KEY' || key === 'APP_PRIVATE_KEY' ? key : null;
+}
+
 export function parseDependabotSecretRefs(dependabotPath) {
   if (!fs.existsSync(dependabotPath)) return [];
   const raw = fs.readFileSync(dependabotPath, 'utf8');
@@ -472,9 +486,9 @@ export function validateDeployConfig({
           checks.push({ check: 'github-actions-secrets', ok: true, verified: effectiveActionsRequired });
         }
 
-        const vendorWfPath = path.join(repoRoot, '.github', 'workflows', 'vendor.yml');
-        if (fs.existsSync(vendorWfPath) && !actionsSet.has('APP_PRIVATE_KEY')) {
-          warnings.push(`Actions secret APP_PRIVATE_KEY is missing on ${repoSlug} (needed by .github/workflows/vendor.yml)`);
+        const vendorSecret = resolveVendorSecret(repoRoot);
+        if (vendorSecret && !actionsSet.has(vendorSecret)) {
+          warnings.push(`Actions secret ${vendorSecret} is missing on ${repoSlug} (needed by .github/workflows/vendor.yml)`);
         }
       } catch {
         warnings.push(`Could not verify GitHub Actions secrets for ${repoSlug} via gh CLI`);

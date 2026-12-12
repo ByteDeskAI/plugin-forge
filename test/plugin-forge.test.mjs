@@ -69,7 +69,8 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
 
     const vendorWf = fs.readFileSync(path.join(dir, '.github', 'workflows', 'vendor.yml'), 'utf8');
     assert.ok(vendorWf.includes('uses: Helms-AI/marketplace/.github/workflows/vendor.yml@main'));
-    assert.ok(vendorWf.includes('app-private-key: ${{ secrets.APP_PRIVATE_KEY }}'));
+    assert.ok(vendorWf.includes('app-private-key: ${{ secrets.HELMS_MARKETPLACE_APP_PRIVATE_KEY }}'));
+    assert.ok(!vendorWf.includes('secrets.APP_PRIVATE_KEY'));
     const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
     const install = fs.readFileSync(path.join(dir, 'docs', 'getting-started', 'installation.md'), 'utf8');
     for (const guide of [readme, install]) {
@@ -95,6 +96,18 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
     const audit = auditPlugin({ repoDir: dir, runValidate: false });
     assert.equal(audit.ok, true, `Unexpected audit errors: ${audit.errors.join('; ')}`);
     assert.equal(audit.hasSite, true);
+    assert.ok(audit.requiredSecrets.some(({ name }) => name === 'HELMS_MARKETPLACE_APP_PRIVATE_KEY'));
+    assert.ok(!audit.requiredSecrets.some(({ name }) => name === 'APP_PRIVATE_KEY'));
+
+    // The site vault only supports the legacy app key, even if includeVendor is requested.
+    const plan = setupRepoGithub({ repoDir: dir, mode: 'dispatch', includeVendor: true, dryRun: true });
+    assert.equal(plan.includeVendor, false);
+    assert.ok(plan.command.includes('include_vendor=false'));
+    const legacy = vendorWf.replace('secrets.HELMS_MARKETPLACE_APP_PRIVATE_KEY', 'secrets.APP_PRIVATE_KEY');
+    fs.writeFileSync(path.join(dir, '.github', 'workflows', 'vendor.yml'), legacy);
+    const legacyPlan = setupRepoGithub({ repoDir: dir, mode: 'dispatch', dryRun: true });
+    assert.equal(legacyPlan.includeVendor, true);
+    assert.ok(legacyPlan.command.includes('include_vendor=true'));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

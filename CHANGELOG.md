@@ -1,5 +1,10 @@
 # Plugin Forge changelog
 
+## 0.6.4 (2026-12-12)
+
+- Publish through `Helms-AI/marketplace` with a dedicated GitHub App in Forge and newly generated plugins. Existing catalog identifiers keep the `@ryanhelms` suffix.
+- Check the app key referenced by the vendor workflow. Site provisioning skips the separately managed marketplace key and keeps legacy workflows compatible.
+
 ## 0.6.3 (2026-12-12)
 
 - Keep root npm updates enabled and use GitHub Packages only in configured directories when generating Dependabot jobs.
