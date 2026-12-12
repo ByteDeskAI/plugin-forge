@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
   "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, encrypted vault secrets, and synced plugin-site-rulebook-hub rules.",
   "marketplace": "ryanhelms/marketplace",
@@ -76,6 +76,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.6.1",
+      "date": "2026-12-12",
+      "summary": "New plugins default to the Helms-AI GitHub owner. The generated deployment workflow skips Cloudflare for the canonical site template."
+    },
     {
       "version": "0.6.0",
       "date": "2026-12-12",
