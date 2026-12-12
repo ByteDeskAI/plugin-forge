@@ -5,8 +5,8 @@
   "author": {
     "name": "ryanhelms"
   },
-  "repository": "https://github.com/ryanhelms/plugin-forge",
-  "homepage": "https://github.com/ryanhelms/plugin-forge",
+  "repository": "https://github.com/Helms-AI/plugin-forge",
+  "homepage": "https://github.com/Helms-AI/plugin-forge",
   "license": "MIT",
   "keywords": [
     "plugin-development",

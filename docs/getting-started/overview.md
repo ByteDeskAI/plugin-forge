@@ -6,8 +6,8 @@ status: stable
 tags: [overview, plugin-forge, marketplace, okf, rulebook]
 generated:
   by: plugin-forge/0.6.0
-  at: "2026-12-12T16:33:00Z"
-stale_after: "2027-06-12T00:00:00Z"
+  at: "2026-12-12T18:52:58Z"
+stale_after: "2027-06-12T18:52:58Z"
 ---
 
 # Plugin Forge Overview
@@ -23,6 +23,10 @@ stale_after: "2027-06-12T00:00:00Z"
 ## What's new in 0.6.0
 
 New sites use the [shared Helms layout](../reference/skills-and-architecture.md) with self-hosted fonts and optional guide pages. Search guides and docs together with Ctrl+K or ⌘K. Running [`add-site`](quickstart.md) again checks the existing configuration and preserves authored content, Worker bindings, and workflows by default. Plugin Forge also [verifies template dependency updates](../workflows/autonomous-deploy.md#verify-the-bundled-site) in a temporary plugin.
+
+## Plugin Forge website
+
+Use [Helms-AI/plugin-forge](https://github.com/Helms-AI/plugin-forge) as the repository in both `site/plugin.site.json` and `site/deploy.config.json`. The shared packages still use the `@ryanhelms` scope.
 
 ## Continue Reading
 

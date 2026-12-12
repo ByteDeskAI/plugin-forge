@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- Updated the [website configuration](getting-started/overview.md) to point to `Helms-AI/plugin-forge` after the GitHub transfer.
+- Changed the default owner of [new plugins](getting-started/quickstart.md) to `Helms-AI`. An explicit `--author` still takes precedence.
 - Prepared [Plugin Forge 0.6.0](getting-started/overview.md) with the shared Helms site template, safer repeat runs of `add-site`, and verification of bundled site updates in a temporary plugin.
 - Updated the [Quickstart](getting-started/quickstart.md) and [CLI & MCP Reference](reference/cli-and-mcp.md) to explain how `add-site` preserves authored site content, Worker bindings, and workflows during initial setup and repeat runs.
 - Documented the [shared guide and documentation layout](reference/skills-and-architecture.md) and the Helms theme and font packages used by Plugin Forge and newly scaffolded sites.

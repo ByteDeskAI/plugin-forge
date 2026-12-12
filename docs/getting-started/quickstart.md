@@ -6,8 +6,8 @@ status: stable
 tags: [quickstart, install, scaffold, pre-commit]
 generated:
   by: plugin-forge/0.5.0
-  at: "2026-12-12T16:08:00Z"
-stale_after: "2027-06-12T00:00:00Z"
+  at: "2026-12-12T19:38:47Z"
+stale_after: "2027-06-12T19:38:47Z"
 ---
 
 # Quickstart
@@ -41,8 +41,10 @@ Copy `plugins/plugin-forge` from `ryanhelms/marketplace` into `~/.gemini/config/
 
 ## Scaffold a Brand-New Plugin
 
+New plugins use `Helms-AI` as the GitHub owner and author by default. Pass `--author <owner>` to generate manifests and site links for a different account.
+
 ```bash
-node scripts/plugin-forge.mjs init ~/GitHub/ryanhelms/my-plugin \
+node scripts/plugin-forge.mjs init ~/GitHub/helms-ai/my-plugin \
   --name my-plugin \
   --custom-domain my-plugin.helms.ai
 ```
@@ -53,7 +55,7 @@ This generates multi-harness manifests, `vendor.json`, canonical OKF 0.2 `docs/`
 
 ```bash
 node scripts/plugin-forge.mjs add-site \
-  --repo ~/GitHub/ryanhelms/existing-plugin \
+  --repo ~/GitHub/helms-ai/existing-plugin \
   --custom-domain existing-plugin.helms.ai
 ```
 
