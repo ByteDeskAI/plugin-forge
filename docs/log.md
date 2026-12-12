@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- [Version 0.6.1](getting-started/overview.md) — New plugins default to the Helms-AI GitHub owner. The generated deployment workflow skips Cloudflare for the canonical site template.
 - Updated the [website configuration](getting-started/overview.md) to point to `Helms-AI/plugin-forge` after the GitHub transfer.
 - Changed the default owner of [new plugins](getting-started/quickstart.md) to `Helms-AI`. An explicit `--author` still takes precedence.
 - Prepared [Plugin Forge 0.6.0](getting-started/overview.md) with the shared Helms site template, safer repeat runs of `add-site`, and verification of bundled site updates in a temporary plugin.
