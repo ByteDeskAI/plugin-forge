@@ -6,8 +6,8 @@ status: stable
 tags: [deploy, cloudflare, ci, dependencies, workflows]
 generated:
   by: plugin-forge/0.5.0
-  at: "2026-12-12T20:31:00Z"
-stale_after: "2027-06-12T20:31:00Z"
+  at: "2026-12-12T21:02:02Z"
+stale_after: "2027-06-12T21:02:02Z"
 ---
 
 # Autonomous Cloudflare Deploy
@@ -33,6 +33,8 @@ Plugin Forge sets `orgDeps.dirs` to `["site", "templates/site"]` and `orgDeps.co
 `site/scripts/sync-ryanhelms-deps.mjs` looks up every requested package version before writing any package manifest. If a lookup fails, the workflow stops and leaves all manifests unchanged. Check registry access and retry the run.
 
 For available updates, the workflow refreshes lockfiles and runs the affected packages' type checks, tests, and builds. It can push directly to `main` only in `direct` mode after successful verification and with a GitHub App token. Otherwise it opens or updates the `chore/sync-ryanhelms-deps` pull request for review.
+
+For a new `Helms-AI` site, grant the private Helms AI Site Sync app access to the repository and provision `HELMS_SITE_APP_PRIVATE_KEY` separately as an Actions secret. The sync workflow requests Contents and Pull requests write access only for the current repository. Only sites owned by `ryanhelms` use `APP_PRIVATE_KEY` for package sync. Without a matching app key, the workflow uses the repository token to request review.
 
 ### Verify the bundled site
 

@@ -210,6 +210,7 @@ test('addSite preserves a configured site and reports no writes on repeat runs',
     assert.equal(first.deployConfig.config.cloudflare.customDomain, options.customDomain);
     assert.equal(first.createdFiles.filter((file) => file === 'site/plugin.site.json').length, 1);
     const sync = fs.readFileSync(path.join(dir, '.github/workflows/sync-ryanhelms-deps.yml'), 'utf8');
+    assert.equal(sync, renderLocalSyncDepsWorkflow({ sitePath: 'site', dirs: ['.', 'site'], commitMode: 'pr' }));
     assert.match(sync, /SYNC_DIRS: "\.,site"/);
     assert.match(sync, /site\/scripts\/sync-ryanhelms-deps\.mjs/);
     for (const file of ['src/templates/GuideSite.tsx', 'src/organisms/GuideSearch.tsx', 'src/DesignSystem.spec.ts']) {
@@ -380,9 +381,15 @@ test('auditPlugin accepts multi-hub Rulebook v3 config cleanly and warns on lega
 test('renderLocalSyncDepsWorkflow defaults to direct commitMode with App token minting and verify PR fallback', () => {
   const wf = renderLocalSyncDepsWorkflow({ sitePath: 'site', dirs: ['site'] });
   assert.ok(wf.includes('COMMIT_MODE: "direct"'));
-  assert.ok(wf.includes("HAS_APP_KEY: ${{ secrets.APP_PRIVATE_KEY != '' }}"));
-  assert.ok(wf.includes('uses: actions/create-github-app-token@v3'));
-  assert.ok(wf.includes('client-id: Iv23li2Mun2CoUeFOX45'));
+  assert.ok(wf.includes("HAS_APP_KEY: ${{ (github.repository_owner == 'Helms-AI' && secrets.HELMS_SITE_APP_PRIVATE_KEY != '') || (github.repository_owner == 'ryanhelms' && secrets.APP_PRIVATE_KEY != '') }}"));
+  assert.ok(wf.includes("if: steps.check.outputs.updated == 'true' && env.HAS_APP_KEY == 'true' && github.event.repository.name != ''"));
+  assert.ok(wf.includes('uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3'));
+  assert.ok(wf.includes("client-id: ${{ github.repository_owner == 'Helms-AI' && 'Iv23likTK8TV55XKzwy1' || 'Iv23li2Mun2CoUeFOX45' }}"));
+  assert.ok(wf.includes("private-key: ${{ (github.repository_owner == 'Helms-AI' && secrets.HELMS_SITE_APP_PRIVATE_KEY) || (github.repository_owner == 'ryanhelms' && secrets.APP_PRIVATE_KEY) || '' }}"));
+  assert.ok(wf.includes('owner: ${{ github.repository_owner }}'));
+  assert.ok(wf.includes('repositories: ${{ github.event.repository.name }}'));
+  assert.ok(wf.includes('permission-contents: write'));
+  assert.ok(wf.includes('permission-pull-requests: write'));
   assert.ok(wf.includes('continue-on-error: true'));
   assert.ok(wf.includes("env.COMMIT_MODE == 'direct' && steps.verify.outcome == 'success' && steps.app.outcome == 'success' && steps.app.outputs.token != ''"));
   assert.match(wf, /if \[ "\$DIRECT" = "true" \]; then\s+git push origin HEAD:main\s+exit 0\s+fi/);
