@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
   "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, encrypted vault secrets, and synced plugin-site-rulebook-hub rules.",
   "marketplace": "ryanhelms/marketplace",
@@ -43,7 +43,7 @@
     {
       "kind": "skill",
       "name": "forge-audit",
-      "summary": "Audit 6-manifest SemVer parity, vendor.json hygiene, OKF 0.2 docs, pre-commit hooks, plugin-site-rulebook-hub sync, GitHub secrets, and strict Claude validation."
+      "summary": "Audit version parity across plugin and site manifests, vendor.json hygiene, OKF 0.2 docs, pre-commit hooks, plugin-site-rulebook-hub sync, GitHub secrets, and strict Claude validation."
     },
     {
       "kind": "skill",
@@ -76,6 +76,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.6.0",
+      "date": "2026-12-12",
+      "summary": "Scaffold Helms sites with optional guide pages, shared search, and self-hosted fonts. Repeat add-site runs preserve authored content, Worker bindings, and workflows. Verify dependency updates in a temporary plugin."
+    },
     {
       "version": "0.5.0",
       "date": "2026-12-11",

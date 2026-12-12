@@ -1,0 +1,15 @@
+# Plugin Forge changelog
+
+## 0.6.0 — 2026-12-12
+
+### Added
+
+- New sites use the shared Helms layout with self-hosted fonts, light and dark themes, and optional guide pages. Press Ctrl+K or ⌘K to search guide pages and documentation together.
+- Plugin Forge now tests updates to the bundled site in a temporary plugin with its own documentation and workflows.
+
+### Fixed
+
+- Running `add-site` again validates a configured site without replacing authored content, Worker bindings, or workflows. Use `--overwrite` only when you intend to regenerate the site.
+- The dependency sync workflow stops before writing manifests if a package lookup fails. Direct updates require successful verification and a GitHub App token. Other updates go through a pull request.
+
+See the [documentation log](docs/log.md) for earlier releases.

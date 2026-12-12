@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Prepared [Plugin Forge 0.6.0](getting-started/overview.md) with the shared Helms site template, safer repeat runs of `add-site`, and verification of bundled site updates in a temporary plugin.
 - Updated the [Quickstart](getting-started/quickstart.md) and [CLI & MCP Reference](reference/cli-and-mcp.md) to explain how `add-site` preserves authored site content, Worker bindings, and workflows during initial setup and repeat runs.
 - Documented the [shared guide and documentation layout](reference/skills-and-architecture.md) and the Helms theme and font packages used by Plugin Forge and newly scaffolded sites.
 - Aligned [dependency sync](workflows/autonomous-deploy.md) with Plugin Forge's `site` and `templates/site` directories in `direct` mode. Failed package lookups stop before manifest writes. Only verified changes with a GitHub App token can go straight to `main`. Other updates go through a pull request.
