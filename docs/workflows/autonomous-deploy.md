@@ -5,9 +5,9 @@ description: Self-contained local GitHub Actions workflows that validate config,
 status: stable
 tags: [deploy, cloudflare, ci, dependencies, workflows]
 generated:
-  by: plugin-forge/0.5.0
-  at: "2026-12-12T21:33:00Z"
-stale_after: "2027-06-12T21:33:00Z"
+  by: plugin-forge/0.7.0
+  at: "2026-12-13T01:35:00Z"
+stale_after: "2027-06-13T01:35:00Z"
 ---
 
 # Autonomous Cloudflare Deploy
@@ -17,11 +17,11 @@ Every plugin repository owns self-contained local GitHub Actions workflows under
 ## Local Workflows Owned by Each Repo
 
 - **`deploy-site.yml`:** Runs on pull requests (dry-run validation & build), pushes to `main` (live deploy), and `workflow_dispatch`:
-  1. Installs website dependencies from GitHub Packages (`npm ci` using `PACKAGES_READ_TOKEN || github.token`).
+  1. Installs website dependencies from GitHub Packages (`npm ci` using `github.token` with `packages: read`).
   2. Runs `validate-deploy-config.mjs --site-dir site` to check zero templated placeholders, `deploy.config.json` / `wrangler.jsonc` / `plugin.site.json` alignment, no hardcoded `account_id`, `@helms-ai/docs/check` OKF 0.2 conformance, and loose-doc hygiene.
   3. Runs `node .rules/sync.mjs --check` to verify canonical `ryanhelms/plugin-site-rulebook-hub` projections are in sync.
   4. Resolves plugin name and version (`site/scripts/resolve-version.mjs`), runs `npm run typecheck`, `npm test`, and `npm run build`, and verifies generated `dist/version.json`, `dist/docs.json`, `dist/docs-index.json`, `dist/llms.txt`, and `dist/llms-full.txt`.
-  5. On push to `main`, deploys version-tagged static assets via `npx wrangler deploy --tag "v${PLUGIN_VERSION}-${SHORT_SHA}"`.
+  5. A separate job on `main` checks the build artifact against the release version and commit. Only the Wrangler deployment step receives Cloudflare credentials. Pull requests and the starter template skip publishing.
 - **`sync-ryanhelms-deps.yml`** checks for newer `@helms-ai/*` packages on the `ryanhelms-package-published` dispatch, daily at 07:00 UTC, or on manual dispatch.
 - **`ci.yml`:** Verifies 6-file manifest version parity (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, `package.json`, `site/package.json`, `site/plugin.site.json`), `.rules/sync.mjs --check`, `validate-deploy-config.mjs`, `npm test`, and staged `claude plugin validate --strict`.
 - **`vendor.yml`** calls `Helms-AI/marketplace/.github/workflows/vendor.yml@main` when the plugin version changes. The shared workflow copies the runtime files listed in `vendor.json` into a marketplace pull request.
@@ -50,7 +50,7 @@ For a new `Helms-AI` site, grant the private Helms AI Site Sync app access to th
 
 Starting in 0.6.3, Forge adds a site job when you attach a site to a plugin that still uses the original npm-only scaffold. It preserves custom Dependabot files.
 
-Dependabot uses GitHub Packages only in directories whose `.npmrc` maps `@helms-ai` there. A standalone site keeps registry access at the root. With a nested site, the root package still receives ordinary npm updates.
+Dependabot uses GitHub Packages access directly. A nested site and its root package each keep their own npm update job. Custom third-party registry credentials stay separate.
 
 ### Verify the bundled site
 
@@ -68,7 +68,7 @@ After a dependency update has already refreshed the template install, run only t
 Before shipping, agents run `forge_validate_deploy(check_secrets: true)`:
 
 - If `needsConfiguration: true`, invoke `forge_configure_deploy` immediately to replace templated placeholders across `deploy.config.json`, `wrangler.jsonc`, `plugin.site.json`, `package.json`, `index.html`, `.github/dependabot.yml`, and local workflows.
-- If `missingActionsSecrets` or `missingDependabotSecrets` is non-empty, invoke `forge_setup_github` automatically to pull them from `Helms-AI/plugin-deploy-vault`.
+- If access is missing, run `forge_setup_github` for a read-only diagnosis. Follow [GitHub deployment access](github-access.md) and rerun validation before releasing.
 - When `ok: true` (`needsUserAction: false`), proceed directly to `forge_bump_version`, local test/build verification, and push without prompting the user.
 
 ## SPA Routing & Static Endpoints on Cloudflare Workers Static Assets
@@ -78,6 +78,6 @@ Every site sets `assets.not_found_handling: "single-page-application"` in `site/
 ## Related Documentation
 
 - Return to [Plugin Forge Overview](../getting-started/overview.md).
-- Configure secrets via [Encrypted Vault Secrets](vault-secrets.md).
+- Configure secrets via [GitHub deployment access](github-access.md).
 - Review docs validation in [OKF 0.2 Documentation](okf-docs.md) and pre-commit enforcement in [Rulebook Hub & Pre-Commit Docs Sync](rulebook-and-precommit.md).
 - Inspect deployment commands and skills in [CLI & MCP Reference](../reference/cli-and-mcp.md) and [Skills & Architecture Reference](../reference/skills-and-architecture.md).

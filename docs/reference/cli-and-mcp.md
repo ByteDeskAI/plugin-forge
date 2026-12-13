@@ -5,9 +5,9 @@ description: Complete matrix of all 12 Plugin Forge CLI subcommands, flags, and 
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.6.0
-  at: "2026-12-12T23:20:00Z"
-stale_after: "2027-06-12T23:20:00Z"
+  by: plugin-forge/0.7.0
+  at: "2026-12-13T01:35:00Z"
+stale_after: "2027-06-13T01:35:00Z"
 ---
 
 # CLI & MCP Reference
@@ -23,8 +23,8 @@ New websites open command examples on **Ask your harness**. Set `harnessPrompt` 
 | `forge_init_plugin` | `init <dir> --name <slug> [--display-name <title>] [--description <text>] [--author <owner>] [--custom-domain <host>] [--no-site] [--no-rulebook] [--dry-run]` | Scaffold a complete multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, `.rules/` subscribed to `plugin-site-rulebook-hub`, and local workflows |
 | `forge_add_site` | `add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dirs ".,site"] [--commit-mode pr\|direct] [--dry-run]` | Attach and configure a new site while keeping existing site files and workflows. If `site/deploy.config.json` exists, report validation results and zero writes unless `--overwrite` or MCP `overwrite: true` is set. |
 | `forge_configure_deploy` | `configure-deploy [--repo <dir>] [--name <slug>] [--display-name <title>] [--repository <url>] [--domain <host>] [--worker <name>] [--dirs ".,site"] [--commit-mode pr\|direct] [--dry-run]` | Replace all templated placeholders across `deploy.config.json`, `wrangler.jsonc`, `plugin.site.json`, `package.json`, `index.html`, `.github/dependabot.yml`, and local workflows; auto-detect read-only `docs.mounts` |
-| `forge_validate_deploy` | `validate-deploy [--repo <dir>] [--check-secrets] [--allow-template] [--skip-rulebook]` | Validate local deploy config, OKF 0.2 docs conformance, loose-doc hygiene, rulebook projection sync, and optional GitHub Actions secrets, Dependabot secrets, and `@helms-ai/*` package visibility |
-| `forge_setup_github` | `setup-github [--repo <dir>] [--mode auto\|dispatch\|local\|env] [--force] [--include-vendor\|--no-vendor] [--no-wait] [--vault-file <path>] [--dry-run]` | Provision site and Dependabot secrets from `Helms-AI/plugin-deploy-vault`. The vendor flags apply to legacy app keys. Configure the [marketplace key](../workflows/vault-secrets.md) separately. |
+| `forge_validate_deploy` | `validate-deploy [--repo <dir>] [--check-secrets] [--allow-template] [--skip-rulebook]` | Validate local deploy config, OKF 0.2 docs conformance, loose-doc hygiene, rulebook projection sync, and optional repository and organization Actions secret names |
+| `forge_setup_github` | `setup-github [--repo <dir>] [--dry-run]` | Check [GitHub deployment access](../workflows/github-access.md) without changing credentials. A dry run checks local configuration only. |
 | `forge_bump_version` | `bump <patch\|minor\|major\|X.Y.Z> [--repo <dir>] [--note <text>] [--dry-run]` | Update the [plugin and site manifests](skills-and-architecture.md), including `capabilities.json` when present, and optionally prepend a site release note. Update package lockfiles separately. |
 | `forge_audit` | `audit [--repo <dir>] [--validate] [--check-secrets]` | Audit manifest parity, `vendor.json` hygiene, `README.md` install line, Rulebook v3 `hubs[]` alignment (and legacy v1/v2 detection), local deploy config, and optional staged `claude plugin validate --strict` |
 | `forge_sync_rules` | `sync-rules [--repo <dir>] [--check] [--fetch] [--migrate]` | Check drift (`--check`), migrate legacy v1/v2 `.rules/` configs to v3 `hubs[]` and refresh `.rules/sync.mjs` (`--migrate`), or synchronize `.rules/` projections across subscribed/inherited hubs (`--fetch`) |
@@ -44,13 +44,13 @@ Every scaffolded or upgraded site includes standalone scripts wired into `site/p
 | `npm run check:precommit` | `scripts/check-docs-precommit.mjs` | Staged rulebook drift, OKF 0.2, version parity, and code-to-docs parity gate |
 | `npm run hooks:install` | `scripts/install-hooks.mjs` | Sets `git config core.hooksPath .githooks` and ensures `.githooks/pre-commit` is executable |
 | `npm run validate:deploy` | `scripts/validate-deploy-config.mjs` | Validates local deploy config, OKF docs, loose-doc hygiene, and rulebook sync |
-| `npm run validate:deploy:secrets` | `scripts/validate-deploy-config.mjs --check-secrets` | Adds GitHub Actions/Dependabot secrets & `@helms-ai/*` visibility verification |
+| `npm run validate:deploy:secrets` | `scripts/validate-deploy-config.mjs --check-secrets` | Checks GitHub Actions secret names and any explicit Dependabot secret references |
 | `npm run configure:deploy` | `scripts/configure-deploy.mjs` | Configures repo-specific deploy config, Wrangler config, Dependabot, and local workflows |
-| `npm run setup:github` | `scripts/setup-github-deploy.mjs` | Provisions missing GitHub secrets from `Helms-AI/plugin-deploy-vault` |
+| `npm run setup:github` | `scripts/setup-github-deploy.mjs` | Reports missing or conflicting secret names without writing them |
 | `npm run sync:deps` | `scripts/sync-ryanhelms-deps.mjs` | Checks and updates `@helms-ai/*` dependencies from GitHub Packages |
 
 ## Related Documentation
 
 - Start with [Plugin Forge Overview](../getting-started/overview.md) and [Quickstart](../getting-started/quickstart.md).
 - Explore shipped skills and internal modules in [Skills & Architecture Reference](skills-and-architecture.md).
-- Deep-dive into [OKF 0.2 Documentation](../workflows/okf-docs.md), [Rulebook Hub & Pre-Commit Docs Sync](../workflows/rulebook-and-precommit.md), [Encrypted Vault Secrets](../workflows/vault-secrets.md), and [Autonomous Cloudflare Deploy](../workflows/autonomous-deploy.md).
+- Deep-dive into [OKF 0.2 Documentation](../workflows/okf-docs.md), [Rulebook Hub & Pre-Commit Docs Sync](../workflows/rulebook-and-precommit.md), [GitHub deployment access](../workflows/github-access.md), and [Autonomous Cloudflare Deploy](../workflows/autonomous-deploy.md).

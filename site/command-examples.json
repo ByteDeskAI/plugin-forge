@@ -2,15 +2,15 @@
   "claude plugin marketplace add Helms-AI/marketplace\nclaude plugin install plugin-forge@ryanhelms": "Register Helms-AI/marketplace in Claude Code and install Plugin Forge from the ryanhelms catalog.",
   "node scripts/plugin-forge.mjs init ~/GitHub/helms-ai/my-plugin \\\n  --name my-plugin \\\n  --custom-domain my-plugin.helms.ai": "Scaffold my-plugin under ~/GitHub/helms-ai with a website at my-plugin.helms.ai.",
   "node scripts/plugin-forge.mjs add-site \\\n  --repo ~/GitHub/helms-ai/existing-plugin \\\n  --custom-domain existing-plugin.helms.ai": "Add the existing-plugin.helms.ai site to ~/GitHub/helms-ai/existing-plugin.",
-  "# Activate .githooks/pre-commit (if git init ran after scaffolding)\nnpm --prefix site run hooks:install\n\n# Provision missing GitHub Actions & Dependabot secrets from the encrypted vault\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Validate local deployment config, OKF 0.2 docs, rulebook sync, and GitHub secrets\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets\nnode scripts/plugin-forge.mjs check-docs --repo .\nnode scripts/plugin-forge.mjs audit --repo . --validate\n\n# Install site dependencies from GitHub Packages and verify the site build\nNODE_AUTH_TOKEN=$(gh auth token) npm --prefix site ci --no-audit --no-fund\nnpm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run build": {
-    "harnessPrompt": "Install the site hooks and provision missing GitHub secrets from the vault.\nValidate the deployment, check the documentation and run the release audit.\nInstall locked site dependencies from GitHub Packages using my local credentials. Check types, tests and rules, then build the site.",
+  "# Activate .githooks/pre-commit (if git init ran after scaffolding)\nnpm --prefix site run hooks:install\n\n# Check deployment access without changing GitHub secrets\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Validate local deployment config, OKF 0.2 docs, rulebook sync, and GitHub secrets\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets\nnode scripts/plugin-forge.mjs check-docs --repo .\nnode scripts/plugin-forge.mjs audit --repo . --validate\n\n# Install site dependencies from GitHub Packages and verify the site build\nNODE_AUTH_TOKEN=$(gh auth token) npm --prefix site ci --no-audit --no-fund\nnpm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run build": {
+    "harnessPrompt": "Install the site hooks and check the GitHub Actions secret names available to this repository without changing anything on GitHub.\nValidate the deployment, check the documentation and run the release audit.\nInstall locked site dependencies from GitHub Packages using my local credentials. Check types, tests and rules, then build the site.",
     "steps": [
       {
         "harnessPrompt": "Install this repository’s pre-commit hooks from the site package.",
         "command": "npm --prefix site run hooks:install"
       },
       {
-        "harnessPrompt": "Use the encrypted vault to provision missing GitHub secrets for this plugin. Keep values private.",
+        "harnessPrompt": "Check which deployment secrets are available to this repository without changing or displaying values.",
         "command": "node scripts/plugin-forge.mjs setup-github --repo ."
       },
       {
@@ -109,23 +109,19 @@
       }
     ]
   },
-  "# Preview provisioning plan without mutating GitHub secrets\nnode scripts/plugin-forge.mjs setup-github --repo . --dry-run\n\n# Provision missing Actions & Dependabot secrets automatically\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Force-rotate existing secrets from the vault\nnode scripts/plugin-forge.mjs setup-github --repo . --force\n\n# Verify Actions secrets, Dependabot secrets, and @helms-ai/* package visibility\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets": {
-    "harnessPrompt": "Preview GitHub provisioning without changing secrets.\nProvision missing secrets from the vault. Only rotate existing values if I explicitly approve that replacement.\nCheck Actions and Dependabot secret availability and package access without exposing credentials.",
+  "# Preview local checks without contacting GitHub\nnode scripts/plugin-forge.mjs setup-github --repo . --dry-run\n\n# Check access without changing secret values or grants\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Verify deployment configuration and available secret names\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets": {
+    "harnessPrompt": "Check the local site configuration for this checkout without contacting GitHub.\nCheck which GitHub deployment secrets this repository can use without changing grants or showing values.\nVerify deployment settings and report missing or conflicting GitHub secret names.",
     "steps": [
       {
-        "harnessPrompt": "Preview GitHub provisioning for this repository without changing secrets.",
+        "harnessPrompt": "Check the local site configuration for this checkout without contacting GitHub.",
         "command": "node scripts/plugin-forge.mjs setup-github --repo . --dry-run"
       },
       {
-        "harnessPrompt": "Provision missing GitHub Actions and Dependabot secrets from the vault. Keep existing values intact.",
+        "harnessPrompt": "Check which GitHub deployment secrets this repository can use without changing grants or showing values.",
         "command": "node scripts/plugin-forge.mjs setup-github --repo ."
       },
       {
-        "harnessPrompt": "Only after my explicit approval, rotate existing GitHub secrets from the vault. Do not reveal their values.",
-        "command": "node scripts/plugin-forge.mjs setup-github --repo . --force"
-      },
-      {
-        "harnessPrompt": "Check GitHub Actions and Dependabot secret availability and package access without showing secrets.",
+        "harnessPrompt": "Verify deployment settings and report missing or conflicting GitHub secret names.",
         "command": "node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets"
       }
     ]
@@ -151,7 +147,7 @@
     "mcp": "{\"name\":\"forge_validate_deploy\",\"arguments\":{\"repo_dir\":\".\"}}"
   },
   "forge_setup_github": {
-    "harnessPrompt": "Preview which GitHub Actions and Dependabot secrets need to be provisioned for this checkout. Leave their values unchanged and private.",
+    "harnessPrompt": "Check the local site configuration for this checkout without contacting GitHub.",
     "command": "node scripts/plugin-forge.mjs setup-github --repo . --dry-run",
     "mcp": "{\"name\":\"forge_setup_github\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
   },
@@ -212,7 +208,7 @@
   "npm run check:rules": "Check that the generated rules match their canonical sources.",
   "npm run configure:deploy": "Configure the website deployment using the repository metadata.",
   "npm run hooks:install": "Activate the Git hooks in this checkout.",
-  "npm run setup:github": "Set up the required GitHub deployment secrets without showing their values.",
+  "npm run setup:github": "Check this site’s GitHub access without changing or displaying any secret values.",
   "npm run sync:deps": "Synchronize the site’s shared package versions and lockfile.",
   "npm run typecheck": "Check this project’s TypeScript types and show me any errors.",
   "npm run validate:deploy": "Validate the deployment settings and documentation locally.",
@@ -268,7 +264,7 @@
     "mcp": "{\"name\":\"forge_deploy_plan\",\"arguments\":{\"repo_dir\":\".\"}}"
   },
   "forge_validate_deploy(check_secrets: true)": {
-    "harnessPrompt": "Validate deployment settings and check GitHub Actions secrets, Dependabot secrets and package visibility without showing secret values.",
+    "harnessPrompt": "Validate deployment settings and check available GitHub Actions secret names without showing values.",
     "command": "node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets",
     "mcp": "{\"name\":\"forge_validate_deploy\",\"arguments\":{\"repo_dir\":\".\",\"check_secrets\":true}}"
   },
@@ -322,8 +318,8 @@
     "command": "node scripts/plugin-forge.mjs configure-deploy --repo . --commit-mode pr --dry-run",
     "mcp": "{\"name\":\"forge_configure_deploy\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true,\"commit_mode\":\"pr\"}}"
   },
-  "setup-github [--repo <dir>] [--mode auto|dispatch|local|env] [--force] [--include-vendor|--no-vendor] [--no-wait] [--vault-file <path>] [--dry-run]": {
-    "harnessPrompt": "Preview which GitHub Actions and Dependabot secrets need to be provisioned for this checkout. Leave their values unchanged and private.",
+  "setup-github [--repo <dir>] [--dry-run]": {
+    "harnessPrompt": "Check the local site configuration for this checkout without contacting GitHub.",
     "command": "node scripts/plugin-forge.mjs setup-github --repo . --dry-run",
     "mcp": "{\"name\":\"forge_setup_github\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
   },

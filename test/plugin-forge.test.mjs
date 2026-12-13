@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -83,7 +84,17 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
     const deployWf = fs.readFileSync(path.join(dir, '.github', 'workflows', 'deploy-site.yml'), 'utf8');
     assert.ok(!deployWf.includes('/marketplace/.github/workflows/deploy-site.yml'));
     assert.ok(deployWf.includes('validate-deploy-config.mjs'));
-    assert.equal(deployWf.split('Helms-AI/plugin-site-template').length - 1, 3);
+    const [build, deploy] = deployWf.split('\n  deploy:\n');
+    assert.ok(deploy);
+    assert.doesNotMatch(build, /secrets\.CLOUDFLARE_/);
+    assert.match(build, /NODE_AUTH_TOKEN: \$\{\{ github.token \}\}/);
+    assert.ok(deploy.includes("github.ref == 'refs/heads/main'"));
+    assert.ok(deploy.includes("github.repository != 'Helms-AI/plugin-site-template'"));
+    assert.ok(deploy.includes("github.event_name != 'pull_request'"));
+    assert.ok(deploy.includes('secrets.CLOUDFLARE_API_TOKEN'));
+    assert.ok(deploy.includes('secrets.CLOUDFLARE_ACCOUNT_ID'));
+    assert.ok(!fs.existsSync(path.join(dir, 'site/scripts/vault-crypto.mjs')));
+    assert.doesNotMatch(JSON.stringify(res.requiredSecrets), /PACKAGES_READ_TOKEN|vault/);
 
     const wrangler = fs.readFileSync(path.join(dir, 'site', 'wrangler.jsonc'), 'utf8');
     assert.ok(wrangler.includes('demo-tool.helms.ai'));
@@ -99,15 +110,17 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
     assert.ok(audit.requiredSecrets.some(({ name }) => name === 'HELMS_MARKETPLACE_APP_PRIVATE_KEY'));
     assert.ok(!audit.requiredSecrets.some(({ name }) => name === 'APP_PRIVATE_KEY'));
 
-    // The site vault only supports the legacy app key, even if includeVendor is requested.
-    const plan = setupRepoGithub({ repoDir: dir, mode: 'dispatch', includeVendor: true, dryRun: true });
-    assert.equal(plan.includeVendor, false);
-    assert.ok(plan.command.includes('include_vendor=false'));
+    const plan = setupRepoGithub({ repoDir: dir, dryRun: true });
+    assert.equal(plan.mode, 'github');
+    assert.equal(plan.repoSlug, 'Helms-AI/demo-tool');
+    assert.equal(plan.settingsUrl, 'https://github.com/Helms-AI/demo-tool/settings/secrets/actions');
+    assert.doesNotMatch(JSON.stringify(audit.requiredSecrets), /PACKAGES_READ_TOKEN/);
+    assert.ok(!('vault' in plan));
     const legacy = vendorWf.replace('secrets.HELMS_MARKETPLACE_APP_PRIVATE_KEY', 'secrets.APP_PRIVATE_KEY');
     fs.writeFileSync(path.join(dir, '.github', 'workflows', 'vendor.yml'), legacy);
-    const legacyPlan = setupRepoGithub({ repoDir: dir, mode: 'dispatch', dryRun: true });
-    assert.equal(legacyPlan.includeVendor, true);
-    assert.ok(legacyPlan.command.includes('include_vendor=true'));
+    const legacyAudit = auditPlugin({ repoDir: dir });
+    assert.ok(legacyAudit.requiredSecrets.some(({ name }) => name === 'APP_PRIVATE_KEY'));
+    assert.ok(!legacyAudit.requiredSecrets.some(({ name }) => name === 'HELMS_MARKETPLACE_APP_PRIVATE_KEY'));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -117,7 +130,10 @@ test('validateRepoDeploy rejects unconfigured templated site until configureRepo
   const dir = makeTmpDir('plugin-forge-cfg-');
   try {
     // Simulate a fresh clone of plugin-site-template with templated placeholders
-    fs.cpSync(path.resolve('templates/site'), dir, { recursive: true });
+    fs.cpSync(path.resolve('templates/site'), dir, {
+      recursive: true,
+      filter: source => !['node_modules', 'dist', '.wrangler'].includes(path.basename(source)),
+    });
 
     const before = validateRepoDeploy({ repoDir: dir, skipRulebook: true });
     assert.equal(before.ok, false);
@@ -201,7 +217,7 @@ test('addSite discovers existing skills and MCP server into plugin.site.json and
     assert.equal(res.ok, true);
     const updates = fs.readFileSync(path.join(dir, '.github/dependabot.yml'), 'utf8');
     assert.ok(updates.includes('directory: /\n    schedule:'));
-    assert.ok(updates.includes('directory: /site\n    registries:\n      - github-packages'));
+    assert.ok(updates.includes('directory: /site\n    schedule:'));
     const siteCfg = JSON.parse(fs.readFileSync(path.join(dir, 'site', 'plugin.site.json'), 'utf8'));
     assert.ok(siteCfg.capabilities.some((c) => c.kind === 'skill' && c.name === 'existing-demo'));
     assert.ok(siteCfg.capabilities.some((c) => c.kind === 'mcp' && c.name === 'existing-demo'));
@@ -220,10 +236,10 @@ test('addSite discovers existing skills and MCP server into plugin.site.json and
     assert.ok(pkg.scripts['check:precommit']);
     assert.ok(fs.existsSync(path.join(dir, '.githooks', 'pre-commit')));
 
-    const ghPlan = setupRepoGithub({ repoDir: dir, dryRun: true, env: { HARNESS_SPI_HOME: path.join(dir, 'spi') } });
+    const ghPlan = setupRepoGithub({ repoDir: dir, dryRun: true });
     assert.equal(ghPlan.ok, true);
-    assert.equal(ghPlan.mode, 'dispatch');
-    assert.equal(ghPlan.vault.repository, 'Helms-AI/plugin-deploy-vault');
+    assert.equal(ghPlan.mode, 'github');
+    assert.deepEqual(ghPlan.validation.missingDependabotSecrets, []);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -343,7 +359,19 @@ test('MCP JSON-RPC handler supports initialize, 12 tools, and forge_deploy_plan'
   const names = new Set(listRes.result.tools.map((t) => t.name));
   assert.ok(names.has('forge_configure_deploy'));
   assert.ok(names.has('forge_validate_deploy'));
-  assert.ok(names.has('forge_setup_github'));
+  const setup = listRes.result.tools.find(tool => tool.name === 'forge_setup_github');
+  assert.deepEqual(Object.keys(setup.inputSchema.properties), ['repo_dir', 'dry_run']);
+  assert.equal(setup.inputSchema.additionalProperties, false);
+  const invalid = handleJsonRpcMessage({
+    jsonrpc: '2.0', id: 3, method: 'tools/call',
+    params: { name: 'forge_setup_github', arguments: { force: true } },
+  });
+  assert.equal(invalid.result.isError, true);
+  for (const args of [['--mode', 'dispatch'], ['--force'], ['--include-vendor'], ['--mode', 'env']]) {
+    const cli = spawnSync(process.execPath, ['scripts/plugin-forge.mjs', 'setup-github', ...args], { encoding: 'utf8' });
+    assert.equal(cli.status, 1);
+    assert.match(JSON.parse(cli.stdout).error, /read-only/);
+  }
   assert.ok(names.has('forge_init_docs'));
   assert.ok(names.has('forge_check_docs'));
 
@@ -436,7 +464,8 @@ test('renderLocalSyncDepsWorkflow defaults to direct commitMode with App token m
 test('renderDependabotConfig uses weekly schedule, PR limit 3, grouped dev-toolchain, and ignores noisy major bumps', () => {
   const cfg = renderDependabotConfig({ sitePath: 'site', hasRootPackageJson: true });
   assert.ok(cfg.includes('directory: /\n    schedule:'));
-  assert.ok(cfg.includes('directory: /site\n    registries:\n      - github-packages'));
+  assert.ok(cfg.includes('directory: /site\n    schedule:'));
+  assert.doesNotMatch(cfg, /registries:|PACKAGES_READ_TOKEN/);
   assert.ok(cfg.includes('interval: weekly'));
   assert.ok(cfg.includes('open-pull-requests-limit: 3'));
   assert.ok(cfg.includes('helms-ai-packages:'));

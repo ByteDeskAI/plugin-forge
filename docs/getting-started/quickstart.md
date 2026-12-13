@@ -5,9 +5,9 @@ description: Install Plugin Forge across Claude Code, Codex, and Antigravity, sc
 status: stable
 tags: [quickstart, install, scaffold, pre-commit]
 generated:
-  by: plugin-forge/0.5.0
-  at: "2026-12-12T21:28:00Z"
-stale_after: "2027-06-12T21:28:00Z"
+  by: plugin-forge/0.7.0
+  at: "2026-12-13T01:35:00Z"
+stale_after: "2027-06-13T01:35:00Z"
 ---
 
 # Quickstart
@@ -65,13 +65,13 @@ On first setup, `add-site` copies the bundled template into `site/`, installs `.
 
 If `site/deploy.config.json` already exists, `add-site` checks the current deployment settings and leaves the repository unchanged. The same rule applies to `--dry-run`. Your site guide, commands, release history, and custom Worker bindings stay intact. Review any validation errors before making changes. Use `--overwrite` only when you intend to replace the site and regenerate deployment files.
 
-## Activate Hooks, Provision Secrets & Validate Locally
+## Activate hooks, check access and validate locally
 
 ```bash
 # Activate .githooks/pre-commit (if git init ran after scaffolding)
 npm --prefix site run hooks:install
 
-# Provision missing GitHub Actions & Dependabot secrets from the encrypted vault
+# Check deployment access without changing GitHub secrets
 node scripts/plugin-forge.mjs setup-github --repo .
 
 # Validate local deployment config, OKF 0.2 docs, rulebook sync, and GitHub secrets
@@ -87,5 +87,5 @@ npm --prefix site run typecheck && npm --prefix site test && npm --prefix site r
 ## Continue Reading
 
 - Return to [Plugin Forge Overview](overview.md).
-- Dive into [OKF 0.2 Documentation](../workflows/okf-docs.md), [Rulebook Hub & Pre-Commit Docs Sync](../workflows/rulebook-and-precommit.md), and [Encrypted Vault Secrets](../workflows/vault-secrets.md).
+- Dive into [OKF 0.2 Documentation](../workflows/okf-docs.md), [Rulebook Hub & Pre-Commit Docs Sync](../workflows/rulebook-and-precommit.md), and [GitHub deployment access](../workflows/github-access.md).
 - Look up every flag and MCP schema in [CLI & MCP Reference](../reference/cli-and-mcp.md).

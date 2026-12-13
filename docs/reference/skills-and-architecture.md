@@ -5,14 +5,14 @@ description: Overview of the five shipped Plugin Forge skills, zero-dependency l
 status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
-  by: plugin-forge/0.5.0
-  at: "2026-12-12T21:28:00Z"
-stale_after: "2027-06-12T21:28:00Z"
+  by: plugin-forge/0.7.0
+  at: "2026-12-13T01:35:00Z"
+stale_after: "2027-06-13T01:35:00Z"
 ---
 
 # Skills & Architecture Reference
 
-Plugin Forge runs with zero external npm runtime dependencies in its plugin root (`node >=22` standard library only), while bundling the self-contained React + Vite website template under `templates/site/`.
+Plugin Forge runs with zero external npm runtime dependencies in its plugin root (`node 22.18+ or 24+` standard library only), while bundling the self-contained React + Vite website template under `templates/site/`.
 
 ## Shipped Agent Skills (`skills/`)
 
@@ -21,7 +21,7 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 | Skill | Primary MCP Tools | Responsibility |
 | :--- | :--- | :--- |
 | `forge-new` | `forge_init_plugin`, `forge_validate_deploy`, `forge_audit`, `forge_setup_github` | Scaffold and fully configure a new multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, and `plugin-site-rulebook-hub` |
-| `forge-site` | `forge_add_site`, `forge_configure_deploy`, `forge_setup_github`, `forge_validate_deploy` | Attach, auto-configure, provision vault secrets for, validate, or preview a Cloudflare static plugin website |
+| `forge-site` | `forge_add_site`, `forge_configure_deploy`, `forge_setup_github`, `forge_validate_deploy` | Attach, configure, validate or preview a plugin website and check GitHub deployment access |
 | `forge-audit` | `forge_audit`, `forge_validate_deploy`, `forge_check_docs`, `forge_setup_github` | Audit manifest parity, `vendor.json` hygiene, Rulebook v3 `hubs[]` alignment, pre-commit hook wiring, OKF 0.2 docs, and strict Claude validation |
 | `forge-rules` | `forge_sync_rules`, `forge_sync_deps`, `forge_validate_deploy` | Keep canonical `.rules/` synced across 1-to-many Rulebook v3 hubs (with v1/v2 migration & strict `locked: true` awareness) and update `@helms-ai/*` dependencies |
 | `forge-release` | `forge_validate_deploy`, `forge_configure_deploy`, `forge_setup_github`, `forge_bump_version`, `forge_audit`, `forge_deploy_plan` | Execute the autonomous pre-deploy gate, lockstep version bump, build verification, and push to `main` through `.githooks/pre-commit` |
@@ -33,8 +33,8 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 - **`scripts/verify-site-template.mjs`** checks the bundled site in a disposable plugin using the dependencies installed in `templates/site/`. See [template verification](../workflows/autonomous-deploy.md#verify-the-bundled-site).
 - **`lib/spi-port.mjs` & `lib/spi-port.d.mts`:** Zero-dependency Harness SPI v0.2 IoC consumer (`rulebook-engine@0.1`, `secret-provider@0.1`) and guarded `plugin-lifecycle@0.1` provider registration.
 - **`lib/mcp.mjs`:** Zero-dependency JSON-RPC 2.0 stdio server implementing `initialize`, `ping`, `tools/list`, and `tools/call` across all 12 tools.
-- **`lib/scaffold.mjs`:** `initPlugin`, `addSite`, `wireRulebook` (via `rulebook-engine@0.1` SPI with `PATH`/`npx` and portable v3 fallback). Defaults to `DEFAULT_RULEBOOK_HUB = "plugin-site-rulebook-hub"`, copies `templates/site/` into `site/`, installs executable `.githooks/pre-commit` at the repo root (and activates `core.hooksPath` inside Git repos), and wires root `.gitignore`, `package.json` scripts, and workflows.
-- **`lib/deploy.mjs`:** Consults `secret-provider@0.1` (`health`, `provision`, `resolve-env`) before falling back to `templates/site/scripts/{configure-deploy,validate-deploy-config,setup-github-deploy}.mjs` so standalone site repos and plugin repos with `site/` share one validation and provisioning contract.
+- **`lib/scaffold.mjs`:** `initPlugin`, `addSite`, `wireRulebook` (via `rulebook-engine@0.1` SPI with `PATH`/`npx` and portable v3 fallback). Defaults to `DEFAULT_RULEBOOK_HUB = "plugin-site-rulebook-hub"`, copies `templates/site/` into `site/`, seeds native deployment rules from `templates/rules/` without replacing local rules, installs executable `.githooks/pre-commit` at the repo root (and activates `core.hooksPath` inside Git repos), and wires root `.gitignore`, `package.json` scripts, and workflows.
+- **`lib/deploy.mjs`** delegates to the template’s local scripts. Both standalone sites and nested sites use the same read-only GitHub access checks.
 - **`lib/docs.mjs`:** `initDocs` (scaffolds OKF 0.2 `docs/`) and `checkDocs` (delegates to `@helms-ai/docs/check` when installed, with a deterministic stdlib fallback).
 - **`lib/version.mjs`:** Lockstep SemVer reader/bumper across `MANIFEST_PATHS`:
   1. `.claude-plugin/plugin.json`
@@ -44,8 +44,8 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
   5. `package.json`
   6. `site/package.json`
   7. `site/plugin.site.json`
-- **`lib/audit.mjs`:** `auditPlugin` and `deployPlan` combining version parity, `vendor.json` checks, README install checks, `rulebook-engine@0.1` & `secret-provider@0.1` SPI diagnostics, deploy validation, and optional staged `claude plugin validate --strict`.
-- **`lib/sync.mjs`:** `syncRules` (via `rulebook-engine@0.1` SPI, `PATH`/`npx` fallback, or embedded `.rules/sync.mjs`), `syncDeps` (consulting `secret-provider@0.1` before querying GitHub Packages for `@helms-ai/*`), and `vendorPlugin`.
+- **`lib/audit.mjs`:** `auditPlugin` and `deployPlan` combining version parity, `vendor.json` checks, README install checks, `rulebook-engine@0.1` SPI diagnostics and optional explicit provider diagnostics, deploy validation, and optional staged `claude plugin validate --strict`.
+- **`lib/sync.mjs`:** `syncRules` (via `rulebook-engine@0.1` SPI, `PATH`/`npx` fallback, or embedded `.rules/sync.mjs`), `syncDeps` (using the local npm token or built-in GitHub token for GitHub Packages), and `vendorPlugin`.
 
 ## Bundled Template & `vendor.json` Boundary
 

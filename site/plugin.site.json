@@ -1,9 +1,9 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.6.4",
+  "version": "0.7.0",
   "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
-  "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, encrypted vault secrets, and synced plugin-site-rulebook-hub rules.",
+  "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, read-only GitHub deployment checks, and synced plugin-site-rulebook-hub rules.",
   "marketplace": "Helms-AI/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/Helms-AI/plugin-forge",
@@ -61,7 +61,7 @@
     {
       "kind": "mcp",
       "name": "plugin-forge",
-      "summary": "Zero-dependency JSON-RPC 2.0 stdio MCP server exposing 12 forge_* tools for scaffolding, OKF docs, vault secrets, rulebook sync, auditing, and release automation."
+      "summary": "Zero-dependency JSON-RPC 2.0 stdio MCP server exposing 12 forge_* tools for scaffolding, OKF docs, GitHub access checks, rulebook sync, auditing, and release automation."
     }
   ],
   "quickstart": [
@@ -86,12 +86,12 @@
       ]
     },
     {
-      "title": "Provision vault secrets, validate docs & deploy config, and audit before release",
-      "harnessPrompt": "Provision the missing GitHub secrets from the vault, verify deployment and secret availability without revealing values, and run the release audit.",
+      "title": "Check GitHub access and audit the release",
+      "harnessPrompt": "Check GitHub Actions secret availability for this site without changing or displaying values. Validate deployment settings and run the strict release audit.",
       "command": "node scripts/plugin-forge.mjs setup-github --repo . && node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets && node scripts/plugin-forge.mjs audit --repo . --validate",
       "steps": [
         {
-          "harnessPrompt": "Provision the missing GitHub secrets from the vault without showing values.",
+          "harnessPrompt": "Check which deployment secrets are available to this repository. Leave credentials and access unchanged.",
           "command": "node scripts/plugin-forge.mjs setup-github --repo ."
         },
         {
@@ -106,6 +106,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.7.0",
+      "date": "2026-12-12",
+      "summary": "Check shared and repository Actions secrets without writing credentials. New sites use native GitHub Packages access and limit Cloudflare credentials to the deployment step on main."
+    },
     {
       "version": "0.6.4",
       "date": "2026-12-12",

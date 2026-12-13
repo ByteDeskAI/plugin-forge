@@ -1,5 +1,10 @@
 # Plugin Forge changelog
 
+## 0.7.0 (2026-12-12)
+
+- Check GitHub deployment access without changing secrets. Retire the old setup modes and rotation flags.
+- Generate a separate main-only deployment job and use native GitHub Packages access for Actions and Dependabot.
+
 ## 0.6.4 (2026-12-12)
 
 - Publish through `Helms-AI/marketplace` with a dedicated GitHub App in Forge and newly generated plugins. Existing catalog identifiers keep the `@ryanhelms` suffix.

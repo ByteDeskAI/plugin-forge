@@ -82,6 +82,12 @@ test('zero-provider fallback: wireRulebook, syncRules, setupRepoGithub, and audi
     assert.equal(initRes.rulebook.synced, false);
     assert.ok(fs.existsSync(path.join(repoDir, '.rules', 'config.json')));
 
+    for (const rule of ['global/security-no-secrets.md', 'workflows/cloudflare-static-deploy.md']) {
+      const current = fs.readFileSync(path.join(repoDir, '.rules', rule), 'utf8');
+      assert.equal(current, fs.readFileSync(path.resolve('.rules', rule), 'utf8'));
+      assert.doesNotMatch(current, /plugin-deploy-vault|PACKAGES_READ_TOKEN/);
+    }
+
     // Add a mock embedded .rules/sync.mjs to verify syncRules zero-provider fallback
     fs.writeFileSync(
       path.join(repoDir, '.rules', 'sync.mjs'),
@@ -95,14 +101,13 @@ test('zero-provider fallback: wireRulebook, syncRules, setupRepoGithub, and audi
 
     const ghPlan = setupRepoGithub({ repoDir, dryRun: true, env });
     assert.equal(ghPlan.ok, true);
-    assert.equal(ghPlan.mode, 'dispatch');
-    assert.equal(ghPlan.vault.repository, 'Helms-AI/plugin-deploy-vault');
-    assert.equal(ghPlan.includeVendor, false);
+    assert.equal(ghPlan.mode, 'github');
+    assert.equal(ghPlan.repoSlug, 'Helms-AI/zero-spi-demo');
 
     const audit = auditPlugin({ repoDir, runValidate: false, env });
     assert.equal(audit.ok, true);
     assert.equal(audit.secretProvider.available, false);
-    assert.equal(audit.secretProvider.fallback, 'local-vault-defaults');
+    assert.equal(audit.secretProvider.fallback, 'github');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -252,7 +257,7 @@ test('swapped mock providers: rulebook-engine@0.1 selects highest priority exec 
   }
 });
 
-test('swapped mock providers: secret-provider@0.1 supports provision, resolve-env fallback, and fail-closed on locked backend', () => {
+test('GitHub checks never invoke installed secret providers, including locked or write-capable providers', () => {
   const root = makeTmpDir('pf-swap-secret-');
   const spiHome = path.join(root, 'spi-home');
   const repoDir = path.join(root, 'secret-demo');
@@ -301,8 +306,8 @@ test('swapped mock providers: secret-provider@0.1 supports provision, resolve-en
       root,
       'sec-locked.mjs',
       `
-      if (op === 'health') return reply({ provider: 'sec-locked', ok: true, result: { ok: false, status: 'locked', backend: 'vault', detail: 'Unlock required' } });
-      return reply({ provider: 'sec-locked', ok: false, error: { code: 'PERMISSION_DENIED', message: 'Vault is locked' } });
+      if (op === 'health') return reply({ provider: 'sec-locked', ok: true, result: { ok: false, status: 'locked', backend: 'mock', detail: 'Unlock required' } });
+      return reply({ provider: 'sec-locked', ok: false, error: { code: 'PERMISSION_DENIED', message: 'Provider is locked' } });
       `,
     );
 
@@ -339,37 +344,21 @@ test('swapped mock providers: secret-provider@0.1 supports provision, resolve-en
 
     const baseEnv = { ...process.env, HOME: root, HARNESS_SPI_HOME: spiHome };
 
-    const provRes = setupRepoGithub({ repoDir, dryRun: true, env: baseEnv });
-    assert.equal(provRes.ok, true);
-    assert.equal(provRes.mode, 'spi-provision');
-    assert.equal(provRes.provider, 'sec-prov');
-    assert.equal(provRes.backend, 'infisical');
-    assert.equal(provRes.includeVendor, false);
-    assert.ok(!provRes.provisioned.includes('APP_PRIVATE_KEY'));
-    assert.ok(!provRes.provisioned.includes('HELMS_MARKETPLACE_APP_PRIVATE_KEY'));
-
-    // Swap to resolve-only provider and ensure dryRun never leaks secret values
-    const resolveEnv = { ...baseEnv, HARNESS_SPI_BIND_SECRET_PROVIDER_V0_1: 'sec-resolve' };
-    const resEnvPlan = setupRepoGithub({ repoDir, dryRun: true, env: resolveEnv });
-    assert.equal(resEnvPlan.ok, true);
-    assert.equal(resEnvPlan.mode, 'spi-resolve-env');
-    assert.equal(resEnvPlan.provider, 'sec-resolve');
-    assert.equal(resEnvPlan.backend, 'os-keychain');
-    assert.ok(resEnvPlan.resolvedNames.includes('CLOUDFLARE_API_TOKEN'));
-    assert.equal(JSON.stringify(resEnvPlan).includes('mock-secret-value'), false);
-
-    // Swap to locked provider and verify fail-closed
-    const lockedEnv = { ...baseEnv, HARNESS_SPI_BIND_SECRET_PROVIDER_V0_1: 'sec-locked' };
-    const lockedRes = setupRepoGithub({ repoDir, dryRun: true, env: lockedEnv });
-    assert.equal(lockedRes.ok, false);
-    assert.equal(lockedRes.failClosed, true);
-    assert.equal(lockedRes.provider, 'sec-locked');
-
-    const auditLocked = auditPlugin({ repoDir, checkSecrets: true, env: lockedEnv });
-    assert.equal(auditLocked.ok, false);
-    assert.equal(auditLocked.secretProvider.available, true);
-    assert.equal(auditLocked.secretProvider.ok, false);
-    assert.equal(auditLocked.secretProvider.status, 'locked');
+    for (const id of ['sec-prov', 'sec-resolve', 'sec-locked']) {
+      const env = { ...baseEnv, HARNESS_SPI_BIND_SECRET_PROVIDER_V0_1: id };
+      const checked = setupRepoGithub({ repoDir, dryRun: true, env });
+      assert.equal(checked.ok, true);
+      assert.equal(checked.mode, 'github');
+      assert.equal(JSON.stringify(checked).includes('mock-secret-value'), false);
+      const native = auditPlugin({ repoDir, env });
+      assert.equal(native.secretProvider.available, false);
+      assert.equal(native.secretProvider.fallback, 'github');
+      const diagnostics = auditPlugin({ repoDir, env, secretProvider: id });
+      assert.equal(diagnostics.secretProvider.provider, id);
+      assert.equal(diagnostics.secretProvider.ok, id !== 'sec-locked');
+    }
+    const explicit = new SecretProviderPort({ env: baseEnv, workspaceRoot: repoDir, provider: 'sec-prov' });
+    assert.equal(explicit.health({ namespace: 'plugin-deploy' }).result.status, 'healthy');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
