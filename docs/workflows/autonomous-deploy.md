@@ -5,9 +5,9 @@ description: Self-contained local GitHub Actions workflows that validate config,
 status: stable
 tags: [deploy, cloudflare, ci, dependencies, workflows]
 generated:
-  by: plugin-forge/0.7.0
-  at: "2026-12-13T01:35:00Z"
-stale_after: "2027-06-13T01:35:00Z"
+  by: plugin-forge/0.7.2
+  at: "2026-12-13T05:52:00Z"
+stale_after: "2027-06-13T05:52:00Z"
 ---
 
 # Autonomous Cloudflare Deploy
@@ -19,7 +19,7 @@ Every plugin repository owns self-contained local GitHub Actions workflows under
 - **`deploy-site.yml`:** Runs on pull requests (dry-run validation & build), pushes to `main` (live deploy), and `workflow_dispatch`:
   1. Installs website dependencies from GitHub Packages (`npm ci` using `github.token` with `packages: read`).
   2. Runs `validate-deploy-config.mjs --site-dir site` to check zero templated placeholders, `deploy.config.json` / `wrangler.jsonc` / `plugin.site.json` alignment, no hardcoded `account_id`, `@helms-ai/docs/check` OKF 0.2 conformance, and loose-doc hygiene.
-  3. Runs `node .rules/sync.mjs --check` to verify canonical `ryanhelms/plugin-site-rulebook-hub` projections are in sync.
+  3. Runs `node .rules/sync.mjs --check` to verify canonical `ryanhelms/rulebook-global-hub` projections are in sync.
   4. Resolves plugin name and version (`site/scripts/resolve-version.mjs`), runs `npm run typecheck`, `npm test`, and `npm run build`, and verifies generated `dist/version.json`, `dist/docs.json`, `dist/docs-index.json`, `dist/llms.txt`, and `dist/llms-full.txt`.
   5. A separate job on `main` checks the build artifact against the release version and commit. Only the Wrangler deployment step receives Cloudflare credentials. Pull requests and the starter template skip publishing.
 - **`sync-ryanhelms-deps.yml`** checks for newer `@helms-ai/*` packages on the `ryanhelms-package-published` dispatch, daily at 07:00 UTC, or on manual dispatch.

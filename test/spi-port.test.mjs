@@ -137,7 +137,7 @@ if (args[0] === 'init') {
   fs.writeFileSync(path.join(repo, '.rules', 'sync.mjs'), 'process.stdout.write(JSON.stringify({ ok: true }));\\n');
 }
 if (args[0] === 'hub' && args[1] === 'subscribe') {
-  fs.writeFileSync(path.join(repo, '.rules', 'config.json'), JSON.stringify({ version: 3, hubs: [{ enabled: true, name: 'plugin-site-rulebook-hub' }] }));
+  fs.writeFileSync(path.join(repo, '.rules', 'config.json'), JSON.stringify({ version: 3, hubs: [{ enabled: true, name: 'rulebook-global-hub' }] }));
 }
 process.stdout.write(JSON.stringify({ ok: true }));
 `,
@@ -160,7 +160,10 @@ process.stdout.write(JSON.stringify({ ok: true }));
     assert.equal(wired.cli, fakeBin);
     const logged = fs.readFileSync(logFile, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
     assert.equal(logged[0][0], 'init');
-    assert.equal(logged[1][0], 'hub');
+    assert.deepEqual(logged[1], [
+      'hub', 'subscribe', '--repo', repoDir, '--hub', 'rulebook-global-hub',
+      '--remote', 'https://github.com/ryanhelms/rulebook-global-hub.git', '--packs', 'plugin-full',
+    ]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

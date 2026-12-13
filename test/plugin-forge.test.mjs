@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,6 +11,59 @@ import { auditPlugin, deployPlan } from '../lib/audit.mjs';
 import { syncRules } from '../lib/sync.mjs';
 import { configureRepoDeploy, renderDependabotConfig, renderLocalSyncDepsWorkflow, setupRepoGithub, validateRepoDeploy } from '../lib/deploy.mjs';
 import { handleJsonRpcMessage } from '../lib/mcp.mjs';
+
+const publicHub = 'rulebook-global-hub';
+const publicRemote = 'https://github.com/ryanhelms/rulebook-global-hub.git';
+const publicPacks = ['plugin-full'];
+const publicSubscription = {
+  enabled: true, name: publicHub, remote: publicRemote, packs: publicPacks, include: [], exclude: [],
+};
+const publicSite = { hub: publicHub, remote: publicRemote, packs: publicPacks, checkInCi: true };
+
+test('Forge and its bundled site use only the locked public plugin-full subscription', () => {
+  const config = JSON.parse(fs.readFileSync('.rules/config.json', 'utf8'));
+  const lock = JSON.parse(fs.readFileSync('.rules/hub-lock.json', 'utf8'));
+  assert.deepEqual(config.hubs, [publicSubscription]);
+  assert.equal(config.claudeShim, 'rules');
+  assert.ok(fs.existsSync('.claude/rules/rulebook-agent-instructions.md'));
+  assert.equal(fs.existsSync('CLAUDE.md'), false);
+  for (const site of ['site', 'templates/site']) {
+    const deploy = JSON.parse(fs.readFileSync(path.join(site, 'deploy.config.json'), 'utf8'));
+    assert.deepEqual(deploy.rulebook, publicSite);
+  }
+  assert.deepEqual(Object.keys(lock.hubs), [publicHub]);
+  assert.deepEqual(lock.resolvedOrder, [publicHub]);
+  assert.equal(lock.hubs[publicHub].remote, publicRemote);
+  assert.deepEqual(lock.hubs[publicHub].packs, publicPacks);
+  assert.deepEqual(lock.hubs[publicHub].parents, []);
+  assert.match(lock.hubs[publicHub].commit, /^[a-f0-9]{40}$/);
+  const files = fs.readdirSync('.rules/hub', { recursive: true, withFileTypes: true })
+    .filter((file) => !file.isDirectory())
+    .map((file) => path.relative('.rules', path.join(file.parentPath, file.name)).split(path.sep).join('/'));
+  assert.ok(files.length > 0);
+  assert.deepEqual(files.sort(), Object.keys(lock.files).sort());
+  for (const [rel, file] of Object.entries(lock.files)) {
+    assert.equal(file.hub, publicHub);
+    assert.deepEqual(file.viaHubs, []);
+    assert.match(file.source, /^(rules\/(global|stacks|workflows)\/[\w-]+\.md|policies\/git-guardrails\.json)$/);
+    assert.equal(rel, `hub/${publicHub}/${file.source.replace(/^rules\//, '')}`);
+    const bytes = fs.readFileSync(path.join('.rules', rel));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256, rel);
+  }
+});
+
+test('new headless plugins use the same portable subscription as the site starter', () => {
+  const dir = makeTmpDir('plugin-forge-headless-');
+  try {
+    const env = { HOME: dir, HARNESS_SPI_HOME: path.join(dir, 'empty'), PATH: '', PLUGIN_FORGE_DISABLE_NPX_FALLBACK: '1' };
+    const result = initPlugin({ targetDir: dir, name: 'headless', withSite: false, env });
+    assert.equal(result.rulebook.mode, 'portable-fallback');
+    const cfg = JSON.parse(fs.readFileSync(path.join(dir, '.rules', 'config.json'), 'utf8'));
+    assert.deepEqual(cfg.hubs, [publicSubscription]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 function makeTmpDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -60,10 +114,13 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
 
     const rulesCfg = JSON.parse(fs.readFileSync(path.join(dir, '.rules', 'config.json'), 'utf8'));
     assert.equal(rulesCfg.version, 3);
-    assert.ok(Array.isArray(rulesCfg.hubs));
-    assert.ok(rulesCfg.hubs.some((h) => h.enabled !== false && h.name === 'plugin-site-rulebook-hub'));
+    assert.deepEqual(rulesCfg.hubs, [publicSubscription]);
     const deployCfg = JSON.parse(fs.readFileSync(path.join(dir, 'site', 'deploy.config.json'), 'utf8'));
-    assert.equal(deployCfg.rulebook?.hub, 'plugin-site-rulebook-hub');
+    assert.deepEqual(deployCfg.rulebook, publicSite);
+    for (const rel of ['global/security-no-secrets.md', 'workflows/cloudflare-static-deploy.md']) {
+      const override = fs.readFileSync(path.join(dir, '.rules', rel), 'utf8');
+      assert.ok(override.includes(`overrides: "hub/${publicHub}/${rel}"`));
+    }
     assert.equal(deployCfg.repository, 'https://github.com/Helms-AI/demo-tool');
     assert.equal(deployCfg.marketplace, 'Helms-AI/marketplace');
     assert.equal(deployCfg.marketplaceAlias, 'ryanhelms');
@@ -394,7 +451,7 @@ test('auditPlugin accepts multi-hub Rulebook v3 config cleanly and warns on lega
           harnesses: ['claude', 'codex', 'antigravity'],
           hubs: [
             { enabled: true, name: 'org-base-hub', packs: ['base'], include: [], exclude: [] },
-            { enabled: true, name: 'plugin-site-rulebook-hub', packs: ['plugin-full'], include: [], exclude: [] },
+            { enabled: true, name: 'rulebook-global-hub', packs: ['plugin-full'], include: [], exclude: [] },
           ],
         },
         null,
@@ -415,7 +472,7 @@ test('auditPlugin accepts multi-hub Rulebook v3 config cleanly and warns on lega
           initialized: true,
           scope: 'project',
           harnesses: ['claude', 'codex', 'antigravity'],
-          hub: { enabled: true, name: 'plugin-site-rulebook-hub', packs: ['plugin-full'] },
+          hub: { enabled: true, name: 'rulebook-global-hub', packs: ['plugin-full'] },
         },
         null,
         2,
@@ -432,7 +489,7 @@ test('auditPlugin accepts multi-hub Rulebook v3 config cleanly and warns on lega
       const afterCfg = JSON.parse(fs.readFileSync(path.join(dir, '.rules', 'config.json'), 'utf8'));
       assert.equal(afterCfg.version, 3);
       assert.ok(Array.isArray(afterCfg.hubs));
-      assert.equal(afterCfg.hubs[0].name, 'plugin-site-rulebook-hub');
+      assert.equal(afterCfg.hubs[0].name, 'rulebook-global-hub');
     }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

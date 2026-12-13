@@ -70,6 +70,12 @@ describe('Local deployment configuration and validation', () => {
       expect(res.config.cloudflare.workerName).toBe('my-cool-plugin-site');
       expect(res.config.cloudflare.customDomain).toBe('my-cool-plugin.helms.ai');
       expect(res.config).not.toHaveProperty('vault');
+      expect(res.config.rulebook).toEqual({
+        hub: 'rulebook-global-hub',
+        remote: 'https://github.com/ryanhelms/rulebook-global-hub.git',
+        packs: ['plugin-full'],
+        checkInCi: true,
+      });
       expect(res.config.requiredSecrets).toEqual(['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']);
 
       const dependabotRefs = parseDependabotSecretRefs(path.join(tmp, '.github', 'dependabot.yml'));
@@ -112,7 +118,7 @@ describe('Local deployment configuration and validation', () => {
             harnesses: ['claude', 'codex', 'antigravity'],
             hubs: [
               { enabled: true, name: 'org-base-hub', packs: ['base'], include: [], exclude: [] },
-              { enabled: true, name: 'plugin-site-rulebook-hub', packs: ['plugin-full'], include: [], exclude: [] },
+              { enabled: true, name: 'rulebook-global-hub', packs: ['plugin-full'], include: [], exclude: [] },
             ],
           },
           null,
@@ -131,7 +137,7 @@ describe('Local deployment configuration and validation', () => {
             version: 2,
             initialized: true,
             scope: 'project',
-            hub: { enabled: true, name: 'plugin-site-rulebook-hub', packs: ['plugin-full'] },
+            hub: { enabled: true, name: 'rulebook-global-hub', packs: ['plugin-full'] },
           },
           null,
           2,

@@ -50,8 +50,8 @@
     },
     {
       "kind": "rules",
-      "name": "plugin-site-rulebook-hub",
-      "summary": "Preinstalled .rules/ synced to shared docs-parity, pre-commit, UI, and deploy rules."
+      "name": "rulebook-global-hub",
+      "summary": "The public plugin-full pack covers documentation, pre-commit checks, UI, and deployment."
     },
     {
       "kind": "deploy",
@@ -103,7 +103,7 @@
     {
       "version": "0.1.0",
       "date": "2026-12-10",
-      "summary": "Initial React + Vite plugin website template built on @ryanhelms/tokens, @ryanhelms/ui, Cloudflare Workers Static Assets, and synced plugin-rulebook-hub rules."
+      "summary": "Initial React + Vite plugin website template built on @ryanhelms/tokens, @ryanhelms/ui, Cloudflare Workers Static Assets, and shared Rulebook rules."
     }
   ]
 }

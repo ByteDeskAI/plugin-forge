@@ -38,7 +38,7 @@ Copy `plugins/plugin-forge` from `Helms-AI/marketplace` into `~/.gemini/config/p
 3. **Canonical OKF 0.2 documentation & pre-commit parity (`forge_init_docs`, `forge_check_docs`):** Initializes canonical OKF 0.2 `docs/` bundles, mounts protected runtime plugin assets (`skills/`, `commands/`, `references/`, `knowledge/`) read-only, enforces loose-doc hygiene, and guards commits via `.githooks/pre-commit` (`site/scripts/check-docs-precommit.mjs`).
 4. **Autonomous pre-first-deploy configuration (`forge_configure_deploy`):** Automatically converts every templated placeholder across `deploy.config.json`, `wrangler.jsonc`, `plugin.site.json`, `package.json`, `index.html`, and local `.github/workflows/*.yml` to exact repo-specific values before first deployment.
 5. **GitHub deployment checks** (`forge_validate_deploy`, `forge_setup_github`) verify site configuration, documentation, rule projections and access to Cloudflare secrets. The checks report missing or conflicting names without changing grants or displaying credentials.
-6. **Shared Rulebook v3 multi-hub & `@helms-ai/*` package sync (`forge_sync_rules`, `forge_sync_deps`):** Subscribes `.rules/` (config v3 `hubs[]`) to [`ryanhelms/plugin-site-rulebook-hub`](https://github.com/ryanhelms/plugin-site-rulebook-hub), supports migrating legacy v1/v2 repos (`--migrate`), and tracks latest `@helms-ai/tokens`, `@helms-ai/ui`, `@helms-ai/docs`, `@helms-ai/okf`, and `@helms-ai/mcp-kit` packages.
+6. **Shared Rulebook v3 multi-hub & `@helms-ai/*` package sync (`forge_sync_rules`, `forge_sync_deps`):** Subscribes `.rules/` (config v3 `hubs[]`) to the public `plugin-full` pack from [`ryanhelms/rulebook-global-hub`](https://github.com/ryanhelms/rulebook-global-hub), supports migrating legacy v1/v2 repos (`--migrate`), and tracks latest `@helms-ai/tokens`, `@helms-ai/ui`, `@helms-ai/docs`, `@helms-ai/okf`, and `@helms-ai/mcp-kit` packages.
 7. **Lockstep versioning & pre-release audit (`forge_bump_version`, `forge_audit`, `forge_deploy_plan`):** Keeps all plugin + site manifests version-aligned and runs staged `claude plugin validate --strict`.
 
 ## Skills
@@ -48,7 +48,7 @@ Copy `plugins/plugin-forge` from `Helms-AI/marketplace` into `~/.gemini/config/p
 | `forge-new` | Scaffold a new multi-harness plugin with self-contained Cloudflare site + synced rulebook hub |
 | `forge-site` | Add, auto-configure, validate, or preview a self-contained React+Vite Cloudflare website |
 | `forge-release` | Auto-configure/validate deploy config, bump versions in lockstep, and ship to marketplace + Cloudflare |
-| `forge-rules` | Sync shared Rulebook v3 hubs (`plugin-site-rulebook-hub` + layered/inherited hubs), migrate legacy configs, and update `@helms-ai/*` dependencies |
+| `forge-rules` | Sync shared Rulebook v3 hubs (`rulebook-global-hub` + layered/inherited hubs), migrate legacy configs, and update `@helms-ai/*` dependencies |
 | `forge-audit` | Run full cross-harness, local deploy config, vendoring, and strict Claude validation checks |
 
 ## MCP Tools & CLI

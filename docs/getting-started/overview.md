@@ -1,13 +1,13 @@
 ---
 type: Overview
 title: Plugin Forge Overview
-description: Zero-dependency toolkit for scaffolding multi-harness marketplace plugins, versioned Cloudflare static websites, canonical OKF 0.2 docs, pre-commit docs-sync hooks, GitHub deployment checks, and synced plugin-site-rulebook-hub rules.
+description: Zero-dependency toolkit for scaffolding multi-harness marketplace plugins, versioned Cloudflare static websites, canonical OKF 0.2 docs, pre-commit docs-sync hooks, GitHub deployment checks, and synced rulebook-global-hub rules.
 status: stable
 tags: [overview, plugin-forge, marketplace, okf, rulebook]
 generated:
-  by: plugin-forge/0.7.0
-  at: "2026-12-13T01:35:00Z"
-stale_after: "2027-06-13T01:35:00Z"
+  by: plugin-forge/0.7.2
+  at: "2026-12-13T05:52:00Z"
+stale_after: "2027-06-13T05:52:00Z"
 ---
 
 # Plugin Forge Overview
@@ -16,7 +16,7 @@ stale_after: "2027-06-13T01:35:00Z"
 
 - **Cross-harness scaffolding:** Generates `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, `vendor.json`, starter skill and lockstep SemVer tests, and local GitHub Actions workflows (`ci.yml`, `vendor.yml`, `deploy-site.yml`, `sync-ryanhelms-deps.yml`, `dependabot.yml`).
 - **Shared Cloudflare website & OKF 0.2 docs:** Stamps the self-contained React + Vite template (`@helms-ai/tokens`, `@helms-ai/ui` `PluginSiteTemplate`, and `@helms-ai/docs` Web 3.0 Knowledge Browser) into `site/`, initializes canonical OKF 0.2 `docs/`, and mounts protected plugin runtime assets (`skills/`, `commands/`, `references/`, `knowledge/`) read-only without relocating them.
-- **Rulebook alignment & pre-commit docs-sync hooks:** Subscribes every plugin repository to `ryanhelms/plugin-site-rulebook-hub` (`packs: ["plugin-full"]` for plugin + site repos, `plugin-core` for headless plugins) with embedded `.rules/sync.mjs`, and installs a tracked `.githooks/pre-commit` hook enforcing code-to-docs parity, OKF 0.2 validity, version parity, and rulebook projection freshness before every commit.
+- **Rulebook alignment & pre-commit docs-sync hooks:** Subscribes every plugin repository to `ryanhelms/rulebook-global-hub` (`packs: ["plugin-full"]` with or without a website) with embedded `.rules/sync.mjs`, and installs a tracked `.githooks/pre-commit` hook enforcing code-to-docs parity, OKF 0.2 validity, version parity, and rulebook projection freshness before every commit.
 - **Deployment access** uses read-only GitHub checks. The generated workflow builds without Cloudflare credentials and exposes them only during deployment from `main`.
 - **Release checks** keep versions aligned across the [plugin and website manifests](../reference/skills-and-architecture.md). Run `forge_bump_version` to update those manifests and `forge_audit` with validation enabled to check the marketplace copy.
 

@@ -5,9 +5,9 @@ description: Install Plugin Forge across Claude Code, Codex, and Antigravity, sc
 status: stable
 tags: [quickstart, install, scaffold, pre-commit]
 generated:
-  by: plugin-forge/0.7.0
-  at: "2026-12-13T01:35:00Z"
-stale_after: "2027-06-13T01:35:00Z"
+  by: plugin-forge/0.7.2
+  at: "2026-12-13T05:52:00Z"
+stale_after: "2027-06-13T05:52:00Z"
 ---
 
 # Quickstart
@@ -51,7 +51,7 @@ node scripts/plugin-forge.mjs init ~/GitHub/helms-ai/my-plugin \
   --custom-domain my-plugin.helms.ai
 ```
 
-This generates multi-harness manifests, `vendor.json`, canonical OKF 0.2 `docs/`, `site/`, tracked `.githooks/pre-commit`, `.rules/` subscribed to `ryanhelms/plugin-site-rulebook-hub`, and self-contained `.github/workflows/`. Pass `--no-site` for a headless plugin (`plugin-core` pack) or `--dry-run` to preview files without writing.
+This generates multi-harness manifests, `vendor.json`, canonical OKF 0.2 `docs/`, `site/`, tracked `.githooks/pre-commit`, `.rules/` subscribed to the public `plugin-full` pack from `ryanhelms/rulebook-global-hub`, and self-contained `.github/workflows/`. Pass `--no-site` for a headless plugin with the same pack or `--dry-run` to preview files without writing.
 
 ## Add a Site, OKF Docs & Pre-Commit Hook to an Existing Plugin
 
@@ -61,7 +61,7 @@ node scripts/plugin-forge.mjs add-site \
   --custom-domain existing-plugin.helms.ai
 ```
 
-On first setup, `add-site` copies the bundled template into `site/`, installs `.githooks/pre-commit` at the repo root, initializes missing `docs/` files, and detects read-only mounts for `skills/`, `commands/`, `references/`, and `knowledge/`. It also adds missing ignore entries and root package scripts, subscribes to `plugin-site-rulebook-hub`, and configures the new site. Existing site files, workflows, and Dependabot settings stay in place.
+On first setup, `add-site` copies the bundled template into `site/`, installs `.githooks/pre-commit` at the repo root, initializes missing `docs/` files, and detects read-only mounts for `skills/`, `commands/`, `references/`, and `knowledge/`. It also adds missing ignore entries and root package scripts, subscribes to `rulebook-global-hub`, and configures the new site. Existing site files, workflows, and Dependabot settings stay in place.
 
 If `site/deploy.config.json` already exists, `add-site` checks the current deployment settings and leaves the repository unchanged. The same rule applies to `--dry-run`. Your site guide, commands, release history, and custom Worker bindings stay intact. Review any validation errors before making changes. Use `--overwrite` only when you intend to replace the site and regenerate deployment files.
 

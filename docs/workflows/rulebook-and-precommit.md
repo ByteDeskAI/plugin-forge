@@ -1,28 +1,30 @@
 ---
 type: Playbook
 title: Rulebook Hub & Pre-Commit Docs Sync
-description: Synchronize shared rules from ryanhelms/plugin-site-rulebook-hub and enforce staged docs-code parity, OKF 0.2 validity, version parity, and rulebook freshness via .githooks/pre-commit.
+description: Synchronize shared rules from ryanhelms/rulebook-global-hub and enforce staged docs-code parity, OKF 0.2 validity, version parity, and rulebook freshness via .githooks/pre-commit.
 status: stable
 tags: [rulebook, pre-commit, hooks, docs-parity, governance]
 generated:
-  by: plugin-forge/0.4.1
-  at: "2026-12-12T20:25:00Z"
-stale_after: "2027-06-12T20:25:00Z"
+  by: plugin-forge/0.7.2
+  at: "2026-12-13T05:52:00Z"
+stale_after: "2027-06-13T05:52:00Z"
 ---
 
 # Rulebook Hub & Pre-Commit Docs Sync
 
-Every plugin repository scaffolded or upgraded by Plugin Forge aligns its multi-harness rules with **`ryanhelms/plugin-site-rulebook-hub`** and protects code-to-docs accuracy locally with a tracked Git pre-commit hook.
+Plugin Forge uses the public [ryanhelms/rulebook-global-hub](https://github.com/ryanhelms/rulebook-global-hub) for shared plugin rules. A tracked pre-commit hook checks documentation and projections locally.
 
-## Canonical Rulebook Hub (`ryanhelms/plugin-site-rulebook-hub`)
+## Public subscription
 
-`forge_init_plugin` and `forge_add_site` initialize `.rules/` with **Rulebook v3** (`version: 3`, ordered `hubs: [...]` array), an embedded `.rules/sync.mjs` compiler, and a subscription to `https://github.com/ryanhelms/plugin-site-rulebook-hub.git`:
+New plugins use the `plugin-full` pack with or without a website. The `.rules/config.json` subscription in `hubs[]` and the website’s `site/deploy.config.json` entry in `rulebook` both identify `rulebook-global-hub`, the remote `https://github.com/ryanhelms/rulebook-global-hub.git`, and `packs: ["plugin-full"]`.
 
-- **Plugin + site repositories:** subscribe to `packs: ["plugin-full"]` (14 rules covering core engineering, security, OKF 0.2 documentation standard, code-to-docs parity, pre-commit docs-sync, git branching, release/versioning, plugin authoring, marketplace vendoring, Helms UI, React+Vite sites, Cloudflare static deploy, and rulebook CI sync).
-- **Headless plugin repositories (`--no-site`):** subscribe to `packs: ["plugin-core"]`.
-- **1-to-many hubs, inheritance, and policy locks:** Repositories can layer additional hubs in `.rules/config.json` `hubs[]` (via `rulebook hub subscribe --hub <name> --packs <packs>`), inherit parent hubs transitively through `rulebook-hub.json` v2 `extends` and `requiredPacks`, and inspect effective provenance and `budgetByOrigin` with `rulebook explain`. Hub rules marked `locked: true` enforce strict policy locks (blocking downstream exclusion, override, or local edits).
+When upgrading a public plugin, replace the old subscription in both files. Update local `overrides` paths to use `hub/rulebook-global-hub/` and refresh the lockfile and projections. If only a portable configuration was written, install Rulebook and complete the sync before publishing.
 
-Never hand-edit compiled projections (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.agents/rules/`) or `.rules/hub/<origin-hub>/` directly. Instead:
+Check `.rules/hub-lock.json` against the public commit and review generated files for unexpected sources. Keep private overlays and local machine settings out of public repositories and distribution packages. Rulebook supports inherited hubs and locked rules. Review their origins before adding a subscription.
+
+Plugin Forge sets `claudeShim` to `rules` so Claude loads `AGENTS.md` through `.claude/rules/rulebook-agent-instructions.md`. The marketplace package excludes these project instructions. Generated projects follow their installed Rulebook configuration.
+
+Edit local rules under `.rules/` and use Rulebook to rebuild the hub snapshot, harness instructions and Git policies.
 
 ```bash
 # Check projection drift from repo root or from inside site/

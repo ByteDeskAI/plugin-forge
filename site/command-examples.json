@@ -355,9 +355,9 @@
     "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"subscribe\",\"scope\":\"project\",\"repo_path\":\".\",\"hub_name\":\"team-rules\",\"packs\":[\"base\"],\"pull\":false}}"
   },
   "rules_explain": {
-    "harnessPrompt": "Explain how hub/plugin-rulebook-hub/global/core.md reaches this project, which hub provides it and whether local overrides affect it.",
-    "command": "node \"$RULEBOOK_DIR/scripts/rulebook.mjs\" explain --rule hub/plugin-rulebook-hub/global/core.md --repo .",
-    "mcp": "{\"name\":\"rules_explain\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"rule\":\"hub/plugin-rulebook-hub/global/core.md\"}}"
+    "harnessPrompt": "Explain how hub/rulebook-global-hub/global/core.md reaches this project, which hub provides it and whether local overrides affect it.",
+    "command": "node \"$RULEBOOK_DIR/scripts/rulebook.mjs\" explain --rule hub/rulebook-global-hub/global/core.md --repo .",
+    "mcp": "{\"name\":\"rules_explain\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"rule\":\"hub/rulebook-global-hub/global/core.md\"}}"
   },
   "hub_store": {
     "harnessPrompt": "Preview adding this project’s review-tests rule to the base pack in ../team-rules as workflows/review-tests. Leave the project and hub files unchanged.",

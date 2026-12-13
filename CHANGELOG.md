@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 0.7.2 (2026-12-13)
+
+- Use the public `plugin-full` pack from `ryanhelms/rulebook-global-hub` for Plugin Forge and new plugins. Preserve selected packs when reconfiguring a site.
+
 ## 0.7.1 (2026-12-12)
 
 - Let new plugin site headers use the full viewport width. Keep the mobile navigation and the content frame unchanged.

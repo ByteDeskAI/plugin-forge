@@ -1,9 +1,9 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
-  "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, read-only GitHub deployment checks, and synced plugin-site-rulebook-hub rules.",
+  "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, read-only GitHub deployment checks, and synced rulebook-global-hub rules.",
   "marketplace": "Helms-AI/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/Helms-AI/plugin-forge",
@@ -36,7 +36,7 @@
     {
       "kind": "skill",
       "name": "forge-new",
-      "summary": "Scaffold a multi-harness plugin with canonical OKF 0.2 docs, React+Vite Cloudflare site, tracked .githooks/pre-commit hook, and plugin-site-rulebook-hub rules."
+      "summary": "Scaffold a multi-harness plugin with canonical OKF 0.2 docs, React+Vite Cloudflare site, tracked .githooks/pre-commit hook, and rulebook-global-hub rules."
     },
     {
       "kind": "skill",
@@ -46,12 +46,12 @@
     {
       "kind": "skill",
       "name": "forge-audit",
-      "summary": "Audit version parity across plugin and site manifests, vendor.json hygiene, OKF 0.2 docs, pre-commit hooks, plugin-site-rulebook-hub sync, GitHub secrets, and strict Claude validation."
+      "summary": "Audit version parity across plugin and site manifests, vendor.json hygiene, OKF 0.2 docs, pre-commit hooks, rulebook-global-hub sync, GitHub secrets, and strict Claude validation."
     },
     {
       "kind": "skill",
       "name": "forge-rules",
-      "summary": "Sync canonical .rules/ projections across 1-to-many Rulebook v3 hubs (including plugin-site-rulebook-hub & inherited parents), migrate legacy v1/v2 configs, and update @helms-ai/* GitHub Packages dependencies."
+      "summary": "Sync canonical .rules/ projections across 1-to-many Rulebook v3 hubs (including rulebook-global-hub & inherited parents), migrate legacy v1/v2 configs, and update @helms-ai/* GitHub Packages dependencies."
     },
     {
       "kind": "skill",
@@ -107,6 +107,11 @@
   ],
   "releases": [
     {
+      "version": "0.7.2",
+      "date": "2026-12-13",
+      "summary": "New plugins use the public plugin-full pack from ryanhelms/rulebook-global-hub. Site reconfiguration preserves the selected packs."
+    },
+    {
       "version": "0.7.1",
       "date": "2026-12-12",
       "summary": "Give the navigation in new plugin sites the full browser width while keeping page content centered."
@@ -154,7 +159,7 @@
     {
       "version": "0.4.0",
       "date": "2026-12-10",
-      "summary": "Add canonical OKF 0.2 docs tooling (forge_init_docs, forge_check_docs), @ryanhelms/ui@0.16.0 shared atomic template, @ryanhelms/docs@0.2.1 knowledge browser with interactive force graph, plugin-site-rulebook-hub alignment, and tracked .githooks/pre-commit docs-sync hooks."
+      "summary": "Add canonical OKF 0.2 docs tooling (forge_init_docs, forge_check_docs), @ryanhelms/ui@0.16.0 shared atomic template, @ryanhelms/docs@0.2.1 knowledge browser with interactive force graph, shared Rulebook alignment, and tracked .githooks/pre-commit docs-sync hooks."
     },
     {
       "version": "0.3.1",
