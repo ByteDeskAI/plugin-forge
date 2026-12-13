@@ -16,4 +16,5 @@ paths:
 - Include `name`, `version`, `description`, `author`, `repository`, `homepage`, `license`, and `keywords` in `.claude-plugin/plugin.json`.
 - Prefix MCP server names with the plugin name to avoid global collisions across harnesses.
 - Keep `vendor.json` explicit: list only runtime paths in `output`, never include `bin/` (rejected by claude.ai), tests, or `site/`.
-- Run `claude plugin validate --strict .` in CI and ensure `README.md` includes the one-step marketplace install command (`/plugin install <name> --marketplace ryanhelms/marketplace`).
+- In CI, run `claude plugin validate --strict` against the staged runtime output. Document `/plugin install <name> --marketplace Helms-AI/marketplace` in the README. Keep the catalog alias in CLI installs such as `claude plugin install <name>@ryanhelms`.
+- For plugins managed by Plugin Forge, use `forge-new` for scaffolding, `forge-site` for site setup, `forge-rules` for Rulebook and dependency sync, `forge-audit` for preflight checks and `forge-release` for releases. Preserve repository-specific workflows for other plugins.

@@ -442,7 +442,7 @@ test('plugin-lifecycle@0.1 provider passes all operations and harness-spi TCK in
       { env },
     );
     assert.equal(vendored.ok, true);
-    assert.ok(vendored.result.vendoredCount > 0);
+    assert.deepEqual(vendored.result, { ok: true, vendoredCount: 0, updatedFiles: [] });
 
     // Run official harness-spi TCK against isolated HARNESS_SPI_HOME if harness-spi repo is present locally
     const harnessSpiCli = path.resolve(process.cwd(), '..', 'harness-spi', 'scripts', 'harness-spi.mts');

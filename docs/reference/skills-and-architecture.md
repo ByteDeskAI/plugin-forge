@@ -5,9 +5,9 @@ description: Overview of the five shipped Plugin Forge skills, zero-dependency l
 status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
-  by: plugin-forge/0.7.2
-  at: "2026-12-13T05:52:00Z"
-stale_after: "2027-06-13T05:52:00Z"
+  by: plugin-forge/0.7.3
+  at: "2026-12-13T20:40:00Z"
+stale_after: "2027-06-13T20:40:00Z"
 ---
 
 # Skills & Architecture Reference
@@ -24,7 +24,7 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 | `forge-site` | `forge_add_site`, `forge_configure_deploy`, `forge_setup_github`, `forge_validate_deploy` | Attach, configure, validate or preview a plugin website and check GitHub deployment access |
 | `forge-audit` | `forge_audit`, `forge_validate_deploy`, `forge_check_docs`, `forge_setup_github` | Audit manifest parity, `vendor.json` hygiene, Rulebook v3 `hubs[]` alignment, pre-commit hook wiring, OKF 0.2 docs, and strict Claude validation |
 | `forge-rules` | `forge_sync_rules`, `forge_sync_deps`, `forge_validate_deploy` | Keep canonical `.rules/` synced across 1-to-many Rulebook v3 hubs (with v1/v2 migration & strict `locked: true` awareness) and update `@helms-ai/*` dependencies |
-| `forge-release` | `forge_validate_deploy`, `forge_configure_deploy`, `forge_setup_github`, `forge_bump_version`, `forge_audit`, `forge_deploy_plan` | Execute the autonomous pre-deploy gate, lockstep version bump, build verification, and push to `main` through `.githooks/pre-commit` |
+| `forge-release` | `forge_validate_deploy`, `forge_configure_deploy`, `forge_setup_github`, `forge_bump_version`, `forge_audit`, `forge_deploy_plan` | Execute the autonomous pre-deploy gate, lockstep version bump, build verification, and squash merge after required checks and reviews |
 
 ## Runtime Module Map (`lib/` & `scripts/`)
 
@@ -44,8 +44,11 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
   5. `package.json`
   6. `site/package.json`
   7. `site/plugin.site.json`
+
+  Forge also checks and updates the package version in existing `package-lock.json` and `npm-shrinkwrap.json` files in the repository root and `site/`. Site configuration aligns the generated lockfile name and version with the site package.
+
 - **`lib/audit.mjs`:** `auditPlugin` and `deployPlan` combining version parity, `vendor.json` checks, README install checks, `rulebook-engine@0.1` SPI diagnostics and optional explicit provider diagnostics, deploy validation, and optional staged `claude plugin validate --strict`.
-- **`lib/sync.mjs`:** `syncRules` (via `rulebook-engine@0.1` SPI, `PATH`/`npx` fallback, or embedded `.rules/sync.mjs`), `syncDeps` (using the local npm token or built-in GitHub token for GitHub Packages), and `vendorPlugin`.
+- **`lib/sync.mjs`:** `syncRules` (via `rulebook-engine@0.1` SPI, `PATH`/`npx` fallback, or embedded `.rules/sync.mjs`), `syncDeps` (using the local npm token or built-in GitHub token for GitHub Packages), and `vendorPlugin`. Build any generated outputs before the audit. The SPI `vendor` operation requires `checkOnly: true` to validate declared outputs. It reports zero copied assets. Requests to publish through this operation return `UNSUPPORTED_OP`. Use the [marketplace workflow](../workflows/autonomous-deploy.md) for publication.
 
 ## Bundled Template & `vendor.json` Boundary
 

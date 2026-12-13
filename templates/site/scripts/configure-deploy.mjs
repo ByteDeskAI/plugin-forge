@@ -667,6 +667,27 @@ export function configureDeploy({
     },
   };
 
+  // Lock the site identity without changing any resolved dependency.
+  /** @type {Map<string, string>} */
+  const lockUpdates = new Map();
+  for (const name of ['package-lock.json', 'npm-shrinkwrap.json']) {
+    const file = path.join(absSite, name);
+    if (!fs.existsSync(file) || !canWrite(file)) continue;
+    if (!fs.lstatSync(file).isFile()) throw new Error('Expected a regular npm lockfile at ' + file);
+    /** @type {unknown} */
+    const lock = readJson(file);
+    if (!lock || typeof lock !== 'object' || Array.isArray(lock)) throw new Error('Invalid npm lock at ' + file);
+    const identity = { name: nextPkg.name, version: nextPkg.version };
+    if ('packages' in lock || ('lockfileVersion' in lock && lock.lockfileVersion !== 1)) {
+      const packages = 'packages' in lock ? lock.packages : undefined;
+      const root = packages && typeof packages === 'object' && '' in packages ? packages[''] : undefined;
+      if (!root || typeof root !== 'object' || Array.isArray(root)) throw new Error('Invalid npm root package at ' + file);
+      Object.assign(root, identity);
+    }
+    Object.assign(lock, identity);
+    lockUpdates.set(file, JSON.stringify(lock, null, 2) + '\n');
+  }
+
   /** @type {string[]} */
   const touched = [];
   if (!dryRun) {
@@ -681,6 +702,8 @@ export function configureDeploy({
     write(path.join(absSite, 'wrangler.jsonc'), nextWrangler);
     write(path.join(absSite, 'plugin.site.json'), `${JSON.stringify(nextSiteCfg, null, 2)}\n`);
     write(path.join(absSite, 'package.json'), `${JSON.stringify(nextPkg, null, 2)}\n`);
+
+    for (const [file, content] of lockUpdates) write(file, content);
 
     const htmlPath = path.join(absSite, 'index.html');
     if (fs.existsSync(htmlPath)) {

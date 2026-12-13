@@ -661,6 +661,27 @@ export function configureDeploy({
     },
   };
 
+  // Lock the site identity without changing any resolved dependency.
+  /** @type {Map<string, string>} */
+  const lockUpdates = new Map();
+  for (const name of ['package-lock.json', 'npm-shrinkwrap.json']) {
+    const file = path.join(absSite, name);
+    if (!fs.existsSync(file)) continue;
+    if (!fs.lstatSync(file).isFile()) throw new Error('Expected a regular npm lockfile at ' + file);
+    /** @type {unknown} */
+    const lock = readJson(file);
+    if (!lock || typeof lock !== 'object' || Array.isArray(lock)) throw new Error('Invalid npm lock at ' + file);
+    const identity = { name: nextPkg.name, version: nextPkg.version };
+    if ('packages' in lock || ('lockfileVersion' in lock && lock.lockfileVersion !== 1)) {
+      const packages = 'packages' in lock ? lock.packages : undefined;
+      const root = packages && typeof packages === 'object' && '' in packages ? packages[''] : undefined;
+      if (!root || typeof root !== 'object' || Array.isArray(root)) throw new Error('Invalid npm root package at ' + file);
+      Object.assign(root, identity);
+    }
+    Object.assign(lock, identity);
+    lockUpdates.set(file, JSON.stringify(lock, null, 2) + '\n');
+  }
+
   const touched = [];
   if (!dryRun) {
     fs.writeFileSync(path.join(absSite, 'deploy.config.json'), `${JSON.stringify(nextDeployCfg, null, 2)}\n`, 'utf8');
@@ -674,6 +695,11 @@ export function configureDeploy({
 
     fs.writeFileSync(path.join(absSite, 'package.json'), `${JSON.stringify(nextPkg, null, 2)}\n`, 'utf8');
     touched.push(path.relative(repoRoot, path.join(absSite, 'package.json')));
+
+    for (const [file, content] of lockUpdates) {
+      fs.writeFileSync(file, content, 'utf8');
+      touched.push(path.relative(repoRoot, file));
+    }
 
     const htmlPath = path.join(absSite, 'index.html');
     if (fs.existsSync(htmlPath)) {

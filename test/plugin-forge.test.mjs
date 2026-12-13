@@ -219,6 +219,11 @@ test('bumpVersion updates all plugin and site manifests in lockstep and records 
   const dir = makeTmpDir('plugin-forge-bump-');
   try {
     initPlugin({ targetDir: dir, name: 'bump-demo', withSite: true, withRulebook: false });
+    const lockPath = path.join(dir, 'site', 'package-lock.json');
+    const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+    assert.equal(lock.name, 'bump-demo-site');
+    assert.equal(lock.packages[''].name, lock.name);
+    assert.equal(readVersionState(dir).inSync, true);
     const bumped = bumpVersion({
       repoDir: dir,
       bump: 'minor',
@@ -227,7 +232,8 @@ test('bumpVersion updates all plugin and site manifests in lockstep and records 
     assert.equal(bumped.ok, true);
     assert.equal(bumped.from, '0.1.0');
     assert.equal(bumped.to, '0.2.0');
-    assert.equal(bumped.updated.length, 6);
+    assert.equal(bumped.updated.length, 7);
+    assert.ok(bumped.updated.some(({ file }) => file === 'site/package-lock.json'));
 
     const state = readVersionState(dir);
     assert.equal(state.inSync, true);
@@ -434,6 +440,22 @@ test('MCP JSON-RPC handler supports initialize, 12 tools, and forge_deploy_plan'
 
   const plan = deployPlan({ repoDir: process.cwd() });
   assert.equal(plan.plugin, 'plugin-forge');
+  assert.match(plan.nextSteps.join(' '), /pull request.*required checks and reviews/);
+  assert.doesNotMatch(plan.nextSteps.join(' '), /push to origin main/i);
+});
+
+test('release planning on main starts a branch and skips site publication for headless plugins', () => {
+  const dir = makeTmpDir('forge-release-');
+  try {
+    initPlugin({ targetDir: dir, name: 'headless', withSite: false, withRulebook: false });
+    assert.equal(spawnSync('git', ['init', '-b', 'main'], { cwd: dir }).status, 0);
+    const plan = deployPlan({ repoDir: dir });
+    assert.equal(plan.branch, 'main');
+    assert.match(plan.nextSteps.join(' '), /Create a short-lived release branch.*pull request/);
+    assert.doesNotMatch(plan.nextSteps.join(' '), /push to origin main|Verify the site deployment/i);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('auditPlugin accepts multi-hub Rulebook v3 config cleanly and warns on legacy v2 config', () => {

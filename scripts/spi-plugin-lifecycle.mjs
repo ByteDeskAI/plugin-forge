@@ -172,15 +172,17 @@ export function handlePluginLifecycleRequest(req, { env = process.env } = {}) {
     if (!repoRoot) {
       return { id: reqId, ok: false, error: { code: 'INVALID_PARAMS', message: 'Missing non-empty string param "repoRoot"', retryable: false } };
     }
-    const res = vendorPlugin({ repoDir: repoRoot, checkOnly: Boolean(params.checkOnly) });
+    if (params.checkOnly !== undefined && typeof params.checkOnly !== 'boolean') {
+      return { id: reqId, ok: false, error: { code: 'INVALID_PARAMS', message: 'checkOnly must be a boolean', retryable: false } };
+    }
+    const res = vendorPlugin({ repoDir: repoRoot, checkOnly: params.checkOnly === true });
+    if (!res.checkOnly) {
+      return { id: reqId, ok: false, error: { code: 'UNSUPPORTED_OP', message: res.error, retryable: false } };
+    }
     return {
       id: reqId,
       ok: true,
-      result: {
-        ok: Boolean(res.ok),
-        vendoredCount: Number(res.vendoredCount || 0),
-        updatedFiles: Array.isArray(res.updatedFiles) ? res.updatedFiles : [],
-      },
+      result: { ok: res.ok, vendoredCount: res.vendoredCount, updatedFiles: res.updatedFiles },
     };
   }
 

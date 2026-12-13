@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 0.7.3 (2026-12-13)
+
+- Distinguish vendor checks from publication, plan releases through reviewed pull requests and keep npm lockfiles aligned with package versions.
+
 ## 0.7.2 (2026-12-13)
 
 - Use the public `plugin-full` pack from `ryanhelms/rulebook-global-hub` for Plugin Forge and new plugins. Preserve selected packs when reconfiguring a site.

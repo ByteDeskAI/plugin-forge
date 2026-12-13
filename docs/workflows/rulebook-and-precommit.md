@@ -5,12 +5,14 @@ description: Synchronize shared rules from ryanhelms/rulebook-global-hub and enf
 status: stable
 tags: [rulebook, pre-commit, hooks, docs-parity, governance]
 generated:
-  by: plugin-forge/0.7.2
-  at: "2026-12-13T05:52:00Z"
-stale_after: "2027-06-13T05:52:00Z"
+  by: plugin-forge/0.7.3
+  at: "2026-12-13T20:42:00Z"
+stale_after: "2027-06-13T20:42:00Z"
 ---
 
 # Rulebook Hub & Pre-Commit Docs Sync
+
+For Forge-managed plugins, the public pack directs release work through `forge-release` and a reviewed pull request. The repository publishes through `Helms-AI/marketplace` and keeps the `@ryanhelms` catalog alias. See [release verification](autonomous-deploy.md).
 
 Plugin Forge uses the public [ryanhelms/rulebook-global-hub](https://github.com/ryanhelms/rulebook-global-hub) for shared plugin rules. A tracked pre-commit hook checks documentation and projections locally.
 
