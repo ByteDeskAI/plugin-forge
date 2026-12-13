@@ -10,7 +10,7 @@ okf_version: "0.2"
 
 ## Workflows
 
-- [Workflows](workflows/index.md) — OKF 0.2 docs, rulebook hub & pre-commit hooks, encrypted vault secrets, and autonomous Cloudflare deploys
+- [Workflows](workflows/index.md) — OKF 0.2 docs, rulebook hub & pre-commit hooks, GitHub deployment checks, and autonomous Cloudflare deploys
 
 ## Reference
 

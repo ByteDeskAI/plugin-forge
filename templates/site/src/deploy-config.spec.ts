@@ -2,11 +2,41 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { configureDeploy, renderDependabotConfig, renderLocalSyncDepsWorkflow } from '../scripts/configure-deploy.mjs';
+import {
+  configureDeploy,
+  renderDependabotConfig,
+  renderLocalDeployWorkflow,
+  renderLocalSyncDepsWorkflow,
+} from '../scripts/configure-deploy.mjs';
 import { setupGithubDeploy } from '../scripts/setup-github-deploy.mjs';
 import { parseDependabotSecretRefs, validateDeployConfig } from '../scripts/validate-deploy-config.mjs';
 
 describe('Local deployment configuration and validation', () => {
+  it.each(['.', 'site'])('isolates deployment secrets from builds and guards main for %s', (sitePath: string) => {
+    const lines = renderLocalDeployWorkflow({ sitePath }).split('\n').map((line) => line.trim());
+    const validator = sitePath === '.'
+      ? 'node scripts/validate-deploy-config.mjs'
+      : 'node site/scripts/validate-deploy-config.mjs --site-dir site';
+    const guard = lines.indexOf('if [ "$GITHUB_REPOSITORY" = "Helms-AI/plugin-site-template" ]; then');
+    expect(guard).toBeGreaterThan(-1);
+    expect(lines.slice(guard + 1, guard + 5)).toEqual([`${validator} --allow-template`, 'else', validator, 'fi']);
+    const deploy = lines.indexOf('deploy:');
+    const publish = lines.indexOf('- name: Deploy to Cloudflare Workers Static Assets');
+    expect(deploy).toBeGreaterThan(guard);
+    expect(publish).toBeGreaterThan(deploy);
+    expect(lines.slice(deploy + 1, deploy + 3)).toEqual([
+      'needs: build',
+      "if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository != 'Helms-AI/plugin-site-template'",
+    ]);
+    expect(lines.slice(0, publish).join('\n')).not.toMatch(/secrets\.|CLOUDFLARE/);
+    expect(lines.slice(publish)).toContain('CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}');
+    expect(lines.slice(publish)).toContain('CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}');
+    expect(lines).toContain('NODE_AUTH_TOKEN: ${{ github.token }}');
+    expect(lines).toContain('uses: actions/upload-artifact@v4');
+    expect(lines).toContain('- uses: actions/download-artifact@v4');
+    expect(lines.slice(publish).join('\n')).not.toMatch(/npm (ci|install)|npx /);
+  });
+
   it('blocks unconfigured templated placeholders unless --allow-template is set', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'site-unconfigured-'));
     try {
@@ -19,7 +49,7 @@ describe('Local deployment configuration and validation', () => {
           {
             configured: false,
             pluginName: '__PLUGIN_NAME__',
-            repository: 'https://github.com/ryanhelms/__PLUGIN_NAME__',
+            repository: 'https://github.com/Helms-AI/__PLUGIN_NAME__',
             marketplace: 'Helms-AI/marketplace',
             cloudflare: { workerName: '__WORKER_NAME__', customDomain: '' },
           },
@@ -49,10 +79,10 @@ describe('Local deployment configuration and validation', () => {
       skipRulebook: true,
     });
     expect(res.ok).toBe(true);
-    expect(res.vault?.repository).toBe('Helms-AI/plugin-deploy-vault');
+    expect(res).not.toHaveProperty('vault');
   });
 
-  it('configures templated files to repo-specific values, writes vault + dependabot config, and passes strict validation', () => {
+  it('configures templated files to repo-specific values, writes native GitHub settings, and passes strict validation', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'site-template-cfg-'));
     try {
       for (const f of ['deploy.config.json', 'wrangler.jsonc', 'plugin.site.json', 'package.json', '.npmrc', 'index.html']) {
@@ -69,19 +99,22 @@ describe('Local deployment configuration and validation', () => {
       expect(res.config.configured).toBe(true);
       expect(res.config.cloudflare.workerName).toBe('my-cool-plugin-site');
       expect(res.config.cloudflare.customDomain).toBe('my-cool-plugin.helms.ai');
-      expect(res.config.vault.repository).toBe('Helms-AI/plugin-deploy-vault');
-      expect(res.config.requiredDependabotSecrets).toContain('PACKAGES_READ_TOKEN');
+      expect(res.config).not.toHaveProperty('vault');
+      expect(res.config.requiredSecrets).toEqual(['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']);
 
       const dependabotRefs = parseDependabotSecretRefs(path.join(tmp, '.github', 'dependabot.yml'));
-      expect(dependabotRefs).toEqual(['PACKAGES_READ_TOKEN']);
+      expect(dependabotRefs).toEqual([]);
 
       const validated = validateDeployConfig({ siteDir: tmp, allowTemplate: false, skipRulebook: true });
       expect(validated.ok).toBe(true);
       expect(validated.needsUserAction).toBe(false);
 
-      const plan = setupGithubDeploy({ siteDir: tmp, dryRun: true, env: {} });
+      const plan = setupGithubDeploy({ siteDir: tmp, dryRun: true });
       expect(plan.ok).toBe(true);
-      expect(plan.mode).toBe('dispatch');
+      expect(plan.mode).toBe('github');
+      expect(plan.settingsUrl).toBe('https://github.com/ryanhelms/my-cool-plugin/settings/secrets/actions');
+      const retiredOption = { siteDir: tmp, mode: 'dispatch' };
+      expect(() => setupGithubDeploy(retiredOption)).toThrow('read-only');
       expect(plan.repoSlug).toBe('ryanhelms/my-cool-plugin');
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
@@ -148,6 +181,8 @@ describe('Local deployment configuration and validation', () => {
   it('renders sync-ryanhelms-deps workflow with direct commitMode default, App token minting, and verify PR fallback', () => {
     const wf = renderLocalSyncDepsWorkflow();
     expect(wf).toContain('COMMIT_MODE: "direct"');
+    expect(wf).toContain('NODE_AUTH_TOKEN: ${{ github.token }}');
+    expect(wf).not.toMatch(/PACKAGES_READ_TOKEN|plugin-deploy-vault/);
     expect(wf).toContain("HAS_APP_KEY: ${{ (github.repository_owner == 'Helms-AI' && secrets.HELMS_SITE_APP_PRIVATE_KEY != '') || (github.repository_owner == 'ryanhelms' && secrets.APP_PRIVATE_KEY != '') }}");
     expect(wf).toContain("if: steps.check.outputs.updated == 'true' && env.HAS_APP_KEY == 'true' && github.event.repository.name != ''");
     expect(wf).toContain('uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3');
@@ -199,12 +234,12 @@ describe('Dependabot registry scope', () => {
   it('keeps ordinary root updates independent of a nested site', () => {
     const cfg = renderDependabotConfig({ sitePath: '/site/' });
     expect(cfg).toContain('directory: /\n    schedule:');
-    expect(cfg).toContain('directory: /site\n    registries:\n      - github-packages');
-    expect(renderDependabotConfig()).toContain('directory: /\n    registries:\n      - github-packages');
+    expect(cfg).toContain('directory: /site\n    schedule:');
+    expect(renderDependabotConfig()).toContain('directory: /\n    schedule:');
     expect(renderDependabotConfig({ githubPackageDirs: [] })).not.toContain('registries:');
   });
 
-  it('uses the registry mapping in each package directory during setup', () => {
+  it('keeps weekly UI package checks without an explicit registry credential', () => {
     const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'dependabot-scope-'));
     try {
       const siteDir = path.join(repoRoot, 'site');
@@ -222,12 +257,13 @@ describe('Dependabot registry scope', () => {
       configureDeploy(options);
       const cfg = fs.readFileSync(configPath, 'utf8');
       expect(cfg).toContain('directory: /\n    schedule:');
-      expect(cfg).toContain('directory: /site\n    registries:\n      - github-packages');
-      expect(cfg).toContain('directory: /ui\n    registries:\n      - github-packages');
+      expect(cfg).toContain('directory: /site\n    schedule:');
+      expect(cfg).not.toMatch(/registries:|secrets\./);
+      expect(cfg).toContain('directory: /ui\n    schedule:');
 
       fs.copyFileSync(path.join(siteDir, '.npmrc'), path.join(repoRoot, '.npmrc'));
       configureDeploy(options);
-      expect(fs.readFileSync(configPath, 'utf8')).toContain('directory: /\n    registries:\n      - github-packages');
+      expect(fs.readFileSync(configPath, 'utf8')).toContain('directory: /\n    schedule:');
     } finally {
       fs.rmSync(repoRoot, { recursive: true, force: true });
     }

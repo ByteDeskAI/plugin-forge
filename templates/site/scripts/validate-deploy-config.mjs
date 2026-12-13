@@ -2,7 +2,7 @@
 // Validates local deployment configuration across deploy.config.json, wrangler.jsonc,
 // plugin.site.json, package.json, .npmrc, parent .claude-plugin/plugin.json (if present),
 // local GitHub Actions workflows, .github/dependabot.yml, rulebook sync, and (optionally)
-// GitHub Actions secrets, Dependabot secrets, and @helms-ai/* GitHub Packages visibility.
+// GitHub Actions and Dependabot secret metadata.
 //
 // Exits 0 cleanly when valid; exits 1 with exact diagnostics and remediation commands when
 // anything is still templated, missing, or out of sync.
@@ -12,13 +12,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { checkGithubSecrets, cloudflareSecrets } from './github-secrets.mts';
+
 const PLACEHOLDER_RE = /__[A-Z0-9_]+__|<plugin-name>|<worker>/;
 const DEPENDABOT_SECRET_RE = /\$\{\{\s*secrets\.([A-Z0-9_]+)\s*\}\}/g;
-const DEFAULT_VAULT = {
-  repository: 'Helms-AI/plugin-deploy-vault',
-  file: 'vault/deploy-secrets.enc.json',
-  workflow: 'provision-repo.yml',
-};
 
 function stripJsonc(raw) {
   return raw
@@ -114,40 +111,6 @@ function parseCliArgs(argv) {
   return opts;
 }
 
-/**
- * @typedef {{ checked: boolean, privatePackages: string[] }} PackageVisibility
- * @param {string} owner
- * @param {readonly string[]} orgDepNames
- * @returns {PackageVisibility}
- */
-function checkPrivateOrgPackages(owner, orgDepNames) {
-  if (!owner || orgDepNames.length === 0) return { checked: false, privatePackages: [] };
-  try {
-    const out = execFileSync(
-      'gh',
-      ['api', `orgs/${owner}/packages?package_type=npm&per_page=100`, '--paginate', '--jq', '.[] | [.name, .visibility] | @tsv'],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-    );
-    const visibilityByName = new Map();
-    for (const line of out.trim().split(/\r?\n/).filter(Boolean)) {
-      const [name, vis] = line.split('\t');
-      if (name && vis) visibilityByName.set(name, vis);
-    }
-    const privatePackages = [];
-    let checked = true;
-    for (const fullName of orgDepNames) {
-      const pkgName = fullName.replace(/^@[^/]+\//, '');
-      if (!visibilityByName.has(pkgName)) checked = false;
-      if (visibilityByName.get(pkgName) === 'private') {
-        privatePackages.push(fullName);
-      }
-    }
-    return { checked, privatePackages };
-  } catch {
-    return { checked: false, privatePackages: [] };
-  }
-}
-
 export function validateDeployConfig({
   siteDir,
   allowTemplate = false,
@@ -188,11 +151,11 @@ export function validateDeployConfig({
       repoRoot,
       siteDir: absSite,
       repoSlug: resolveRepoSlug(repoRoot, {}),
-      vault: DEFAULT_VAULT,
       missingSecrets: [],
       missingActionsSecrets: [],
       missingDependabotSecrets: [],
-      privateOrgPackages: [],
+      inheritedActionsSecrets: [],
+      shadowedActionsSecrets: [],
       remediationCommands,
       errors,
       warnings,
@@ -200,11 +163,6 @@ export function validateDeployConfig({
     };
   }
 
-  const vault = {
-    repository: deployCfg.vault?.repository || DEFAULT_VAULT.repository,
-    file: deployCfg.vault?.file || DEFAULT_VAULT.file,
-    workflow: deployCfg.vault?.workflow || DEFAULT_VAULT.workflow,
-  };
   const repoSlug = resolveRepoSlug(repoRoot, deployCfg);
 
   const rawDeployText = fs.readFileSync(deployCfgPath, 'utf8');
@@ -221,7 +179,6 @@ export function validateDeployConfig({
       ok: true,
       configured: deployCfg.configured === true,
       templateMode: Boolean(needsConfiguration && allowTemplate),
-      vault: vault.repository,
     });
   }
 
@@ -435,95 +392,41 @@ export function validateDeployConfig({
     }
   }
 
-  // Optional GitHub Actions secrets, Dependabot secrets, and @helms-ai/* package visibility checks
+  // GitHub grants package access to the workflow token separately from deployment secrets.
   let missingActionsSecrets = [];
   let missingDependabotSecrets = [];
-  let privateOrgPackages = [];
-  if (checkSecrets && !allowTemplate) {
-    const owner = orgScope.replace(/^@/, '');
-    const pkgCheck = checkPrivateOrgPackages(owner, orgDepNames);
-    privateOrgPackages = pkgCheck.privatePackages;
-
-    const configuredActionsRequired = Array.isArray(deployCfg.requiredSecrets)
-      ? deployCfg.requiredSecrets
-      : ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'];
-    // Only require PACKAGES_READ_TOKEN in Actions if private @helms-ai/* packages are detected
-    // (or package visibility could not be verified)
-    const effectiveActionsRequired = configuredActionsRequired.filter(
-      (s) => s !== 'PACKAGES_READ_TOKEN' || !pkgCheck.checked || privateOrgPackages.length > 0,
-    );
-    if (privateOrgPackages.length > 0 && !effectiveActionsRequired.includes('PACKAGES_READ_TOKEN')) {
-      effectiveActionsRequired.push('PACKAGES_READ_TOKEN');
-    }
-
-    const configuredDependabotRequired = Array.isArray(deployCfg.requiredDependabotSecrets)
-      ? deployCfg.requiredDependabotSecrets
-      : [];
-    const effectiveDependabotRequired = [...new Set([...configuredDependabotRequired, ...dependabotSecretRefs])].sort();
-
-    if (!repoSlug) {
-      warnings.push('Could not determine GitHub owner/repo slug to verify secrets (ensure git remote origin is set)');
+  let inheritedActionsSecrets = [];
+  let shadowedActionsSecrets = [];
+  if (checkSecrets && !allowTemplate && !needsConfiguration) {
+    const configuredSlug = extractRepoSlug(deployCfg.repository);
+    if (!repoSlug || configuredSlug.toLowerCase() !== repoSlug.toLowerCase()) {
+      errors.push('Check that the GitHub origin matches deploy.config.json before checking secrets.');
     } else {
+      const actions = [...new Set([...cloudflareSecrets, ...(deployCfg.requiredSecrets ?? [])])];
+      const dependabot = [...new Set([...dependabotSecretRefs, ...(deployCfg.requiredDependabotSecrets ?? [])])];
+      const vendor = resolveVendorSecret(repoRoot);
       try {
-        const actionsListed = execFileSync(
-          'gh',
-          ['secret', 'list', '-R', repoSlug, '--json', 'name', '--jq', '.[].name'],
-          { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-        )
-          .trim()
-          .split(/\r?\n/)
-          .filter(Boolean);
-        const actionsSet = new Set(actionsListed);
-        missingActionsSecrets = effectiveActionsRequired.filter((s) => !actionsSet.has(s));
-
-        if (missingActionsSecrets.length > 0) {
-          const pkgNote =
-            missingActionsSecrets.includes('PACKAGES_READ_TOKEN') && privateOrgPackages.length > 0
-              ? ` (private GitHub Packages: ${privateOrgPackages.join(', ')})`
-              : '';
-          errors.push(`Missing required GitHub Actions secrets on ${repoSlug}: ${missingActionsSecrets.join(', ')}${pkgNote}`);
-        } else {
-          checks.push({ check: 'github-actions-secrets', ok: true, verified: effectiveActionsRequired });
+        const result = checkGithubSecrets({ repoRoot, repoSlug, actions, dependabot, vendor });
+        missingActionsSecrets = result.missingActions;
+        missingDependabotSecrets = result.missingDependabot;
+        inheritedActionsSecrets = result.inherited;
+        shadowedActionsSecrets = result.shadowed;
+        if (missingActionsSecrets.length) {
+          errors.push(`Missing GitHub Actions secrets for ${repoSlug}: ${missingActionsSecrets.join(', ')}. Check selected repositories and repository secrets.`);
         }
-
-        const vendorSecret = resolveVendorSecret(repoRoot);
-        if (vendorSecret && !actionsSet.has(vendorSecret)) {
-          warnings.push(`Actions secret ${vendorSecret} is missing on ${repoSlug} (needed by .github/workflows/vendor.yml)`);
+        if (shadowedActionsSecrets.length) {
+          errors.push(`Repository secrets shadow shared Actions secrets on ${repoSlug}: ${shadowedActionsSecrets.join(', ')}. Review which scope should own them.`);
         }
+        if (missingDependabotSecrets.length) {
+          errors.push(`Missing repository Dependabot secrets on ${repoSlug}: ${missingDependabotSecrets.join(', ')}.`);
+        }
+        if (result.vendorMissing) warnings.push(`Check ${vendor} on ${repoSlug} for marketplace publishing.`);
+        checks.push({ check: 'github-actions-secrets', ok: !missingActionsSecrets.length && !shadowedActionsSecrets.length });
+        if (dependabot.length) checks.push({ check: 'github-dependabot-secrets', ok: !missingDependabotSecrets.length });
       } catch {
-        warnings.push(`Could not verify GitHub Actions secrets for ${repoSlug} via gh CLI`);
+        errors.push(`Unable to verify GitHub secret metadata for ${repoSlug}. Check GitHub CLI access and retry.`);
       }
-
-      if (effectiveDependabotRequired.length > 0) {
-        try {
-          const depListed = execFileSync(
-            'gh',
-            ['secret', 'list', '--app', 'dependabot', '-R', repoSlug, '--json', 'name', '--jq', '.[].name'],
-            { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-          )
-            .trim()
-            .split(/\r?\n/)
-            .filter(Boolean);
-          const depSet = new Set(depListed);
-          missingDependabotSecrets = effectiveDependabotRequired.filter((s) => !depSet.has(s));
-          if (missingDependabotSecrets.length > 0) {
-            errors.push(
-              `Missing required GitHub Dependabot secrets on ${repoSlug}: ${missingDependabotSecrets.join(', ')} (referenced by .github/dependabot.yml)`,
-            );
-          } else {
-            checks.push({ check: 'github-dependabot-secrets', ok: true, verified: effectiveDependabotRequired });
-          }
-        } catch {
-          warnings.push(`Could not verify GitHub Dependabot secrets for ${repoSlug} via gh CLI`);
-        }
-      }
-
-      if (missingActionsSecrets.length > 0 || missingDependabotSecrets.length > 0) {
-        remediationCommands.push(
-          isSubdirSite ? 'npm run setup:github' : 'npm run setup:github',
-          `gh workflow run ${vault.workflow} -R ${vault.repository} -f target_repo=${repoSlug}`,
-        );
-      }
+      if (errors.length) remediationCommands.push('npm run setup:github');
     }
   }
 
@@ -538,11 +441,11 @@ export function validateDeployConfig({
     pluginName: deployCfg.pluginName,
     workerName: deployCfg.cloudflare?.workerName ?? null,
     customDomain: deployCfg.cloudflare?.customDomain || null,
-    vault,
     missingSecrets: missingActionsSecrets,
     missingActionsSecrets,
     missingDependabotSecrets,
-    privateOrgPackages,
+    inheritedActionsSecrets,
+    shadowedActionsSecrets,
     remediationCommands,
     errors,
     warnings,

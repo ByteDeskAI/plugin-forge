@@ -1,7 +1,7 @@
 {
   "spiVersion": "0.2",
   "plugin": "plugin-forge",
-  "version": "0.6.4",
+  "version": "0.7.0",
   "provides": [
     {
       "contract": "plugin-lifecycle@0.1",
@@ -48,10 +48,9 @@
         "health"
       ],
       "optionalFeatures": [
-        "provision",
         "list-names"
       ],
-      "fallback": "local-vault-or-env-defaults"
+      "fallback": "github"
     }
   ],
   "subscribes": []

@@ -56,7 +56,7 @@ function usage() {
       '  plugin-forge add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dry-run]',
       '  plugin-forge configure-deploy [--repo <dir>] [--name <slug>] [--domain <host>] [--worker <name>] [--dirs ".,site"] [--commit-mode pr|direct] [--dry-run]',
       '  plugin-forge validate-deploy [--repo <dir>] [--check-secrets] [--allow-template]',
-      '  plugin-forge setup-github [--repo <dir>] [--mode auto|dispatch|local|env] [--force] [--include-vendor|--no-vendor] [--no-wait] [--dry-run]',
+      '  plugin-forge setup-github [--repo <dir>] [--dry-run]',
       '  plugin-forge bump <patch|minor|major|X.Y.Z> [--repo <dir>] [--note <text>] [--dry-run]',
       '  plugin-forge audit [--repo <dir>] [--validate] [--check-secrets]',
       '  plugin-forge sync-rules [--repo <dir>] [--check] [--fetch] [--migrate]',
@@ -133,18 +133,11 @@ if (!cmd || cmd === 'help' || cmd === '--help') {
     }),
   );
 } else if (cmd === 'setup-github') {
-  const includeVendor = flags['no-vendor'] ? false : flags['include-vendor'] ? true : undefined;
-  out(
-    setupRepoGithub({
-      repoDir: flags.repo || positionals[0] || process.cwd(),
-      mode: flags.mode || 'auto',
-      force: Boolean(flags.force),
-      includeVendor,
-      wait: !flags['no-wait'],
-      dryRun: Boolean(flags['dry-run']),
-      vaultFile: flags['vault-file'],
-    }),
-  );
+  if (Object.keys(flags).some((key) => !['repo', 'dry-run'].includes(key))) {
+    out({ ok: false, error: 'setup-github is read-only. Use --repo and optional --dry-run.' });
+  } else {
+    out(setupRepoGithub({ repoDir: flags.repo || positionals[0] || process.cwd(), dryRun: Boolean(flags['dry-run']) }));
+  }
 } else if (cmd === 'bump') {
   const bump = positionals[0] || flags.bump;
   if (!bump) {
