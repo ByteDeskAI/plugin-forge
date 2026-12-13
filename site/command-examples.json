@@ -331,5 +331,14 @@
     "harnessPrompt": "Preview the next patch version for this plugin and its site without changing any files.",
     "command": "node scripts/plugin-forge.mjs bump patch --repo . --dry-run",
     "mcp": "{\"name\":\"forge_bump_version\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true,\"bump\":\"patch\"}}"
+  },
+  "node scripts/verify-site-template.mjs templates/site": "Verify the site scaffold in templates/site from the Plugin Forge checkout.",
+  "npx --no-install": {
+    "harnessPrompt": "Run the locally available executable I name without installing packages.",
+    "command": "npx --no-install \"<executable>\""
+  },
+  "plugin-forge spi <register|unregister|status|explain>": {
+    "harnessPrompt": "Show the Harness SPI registration status for the plugin in this checkout.",
+    "command": "node scripts/plugin-forge.mjs spi status --repo ."
   }
 }
