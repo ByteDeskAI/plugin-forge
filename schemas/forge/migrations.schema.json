@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plugin Forge migration history",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "applied"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "applied": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,127}$" },
+      "uniqueItems": true
+    }
+  }
+}

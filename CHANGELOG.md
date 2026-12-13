@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 0.9.0 (2026-12-13)
+
+- Preview and apply repository adoption, then compare offline changes against a versioned baseline.
+
 ## 0.8.0 (2026-12-13)
 
 - Inspect plugin capabilities offline, validate MCP arguments and roll back version writes after caught errors.

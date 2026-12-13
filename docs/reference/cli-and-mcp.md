@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: CLI & MCP Reference
-description: Complete matrix of all 13 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
+description: Complete matrix of all 16 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.8.0
-  at: "2026-12-13T20:46:15Z"
-stale_after: "2027-06-11T20:46:15Z"
+  by: plugin-forge/0.9.0
+  at: "2026-12-13T20:50:22Z"
+stale_after: "2027-06-11T20:50:22Z"
 ---
 
 # CLI & MCP Reference
@@ -16,10 +16,13 @@ Plugin Forge exposes identical capabilities through its zero-dependency Node.js 
 
 New websites open command examples on **Ask your harness**. Set `harnessPrompt` beside each installer and quickstart `command`. Use `command-examples.json` for the corresponding requests in published documentation. Include the exact CLI syntax and verified MCP equivalents. For independent commands in one block, provide `steps` with a request and exact command for each operation. Readers can then select one step or copy the whole sequence.
 
-## Complete 13-Tool Matrix
+## Complete 16-Tool Matrix
 
 | MCP Tool | CLI Command & Key Flags | Purpose |
 | :--- | :--- | :--- |
+| `forge_status` | `status [--repo <dir>]` | Show adoption status, capabilities and a summary of changes in this repository. |
+| `forge_diff` | `diff [--repo <dir>]` | Compare selected local files to the adopted baseline without network access. |
+| `forge_adopt` | `adopt [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]` | Preview the four adoption files and flag conflicts without writing anything. |
 | `forge_inspect` | `inspect [--repo <dir>]` | Read identity, harness and workflow files, ownership suggestions, SHA-256 hashes and structured findings offline. |
 | `forge_init_plugin` | `init <dir> --name <slug> [--display-name <title>] [--description <text>] [--author <owner>] [--custom-domain <host>] [--no-site] [--no-rulebook] [--dry-run]` | Scaffold a complete multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, `.rules/` subscribed to `rulebook-global-hub`, and local workflows |
 | `forge_add_site` | `add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dirs ".,site"] [--commit-mode pr\|direct] [--dry-run]` | Attach and configure a new site while keeping existing site files and workflows. If `site/deploy.config.json` exists, report validation results and zero writes unless `--overwrite` or MCP `overwrite: true` is set. |
@@ -61,3 +64,13 @@ Every scaffolded or upgraded site includes standalone scripts wired into `site/p
 Run `node scripts/plugin-forge.mjs inspect --repo .` or ask your harness to inspect this plugin with `forge_inspect`. The report distinguishes errors from warnings and includes a suggested remedy and path for each finding. Capability flags report file presence only. No repository code runs. Unknown layouts need review before adoption.
 
 MCP calls must use the declared property names and types. Unknown arguments, missing required values and incorrectly typed flags fail before execution.
+
+## Adopt an existing plugin
+
+1. Inspect the plugin, then run the adoption preview in the table above. Check the plugin identity, ownership suggestions, findings and four proposed destinations. Resolve errors before applying.
+2. Repeat the command with `--apply` and `--plan-digest` followed by the returned `planDigest`. In MCP, set `apply` to true and `plan_digest` to the same digest. A moved checkout, changed input or stale digest requires a new preview.
+3. Commit the four metadata files together. Review drift with the status and diff commands. An unadopted repository reports unknown drift. Repeat adoption preserves existing changes.
+
+The version 1 schemas live in `schemas/forge/`. The manifest records identity, detected capabilities and the Forge version taking the snapshot. The template revision stays null when provenance is unknown. The baseline records SHA-256 hashes of selected files. The migrations ledger starts empty.
+
+For partial adoption, edit `.forge/policy.json`. Add exact selected paths to `excluded` or set a path in `owners` to `plugin`, `shared`, `rulebook`, `template` or `forge`. Keep overrides and exclusions disjoint. Other paths remain outside management. Invalid or partial metadata requires review. See the [fleet baseline](../architecture/fleet-baseline.md) for ownership guidance.

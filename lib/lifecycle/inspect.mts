@@ -77,6 +77,8 @@ const selected: Readonly<Record<FileOwner, readonly string[]>> = {
   forge: [],
 };
 
+export const inspectionPaths: readonly string[] = owners.flatMap(owner => selected[owner]);
+
 type Report = (id: InspectionId, path: string, message: string, remediation: string, severity?: InspectionFinding['severity']) => void;
 
 function readSelected(repo: string, path: string, report: Report): Buffer | undefined {

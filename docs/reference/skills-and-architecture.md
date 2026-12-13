@@ -5,9 +5,9 @@ description: Overview of the five shipped Plugin Forge skills, zero-dependency l
 status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
-  by: plugin-forge/0.8.0
-  at: "2026-12-13T20:46:15Z"
-stale_after: "2027-06-11T20:46:15Z"
+  by: plugin-forge/0.9.0
+  at: "2026-12-13T20:50:22Z"
+stale_after: "2027-06-11T20:50:22Z"
 ---
 
 # Skills & Architecture Reference
@@ -28,11 +28,11 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 
 ## Runtime Module Map (`lib/` & `scripts/`)
 
-- **`scripts/plugin-forge.mjs`:** Unified CLI argument parser (`inspect`, `init`, `add-site`, `configure-deploy`, `validate-deploy`, `setup-github`, `bump`, `audit`, `sync-rules`, `sync-deps`, `init-docs`, `check-docs`, `deploy-plan`, `spi`, `mcp`).
+- **`scripts/plugin-forge.mjs`:** Unified CLI argument parser (`status`, `diff`, `adopt`, `inspect`, `init`, `add-site`, `configure-deploy`, `validate-deploy`, `setup-github`, `bump`, `audit`, `sync-rules`, `sync-deps`, `init-docs`, `check-docs`, `deploy-plan`, `spi`, `mcp`).
 - **`scripts/spi-plugin-lifecycle.mjs`:** Harness SPI v0.2 `exec` wire handler providing `plugin-lifecycle@0.1` (`audit`, `validate-deploy`, `scaffold`, `configure-deploy`, `bump-version`, `vendor`, `spi.ping`).
 - **`scripts/verify-site-template.mjs`** checks the bundled site in a disposable plugin using the dependencies installed in `templates/site/`. See [template verification](../workflows/autonomous-deploy.md#verify-the-bundled-site).
 - **`lib/spi-port.mjs` & `lib/spi-port.d.mts`:** Zero-dependency Harness SPI v0.2 IoC consumer (`rulebook-engine@0.1`, `secret-provider@0.1`) and guarded `plugin-lifecycle@0.1` provider registration.
-- **`lib/mcp.mjs`:** Zero-dependency JSON-RPC 2.0 stdio server implementing `initialize`, `ping`, `tools/list`, and `tools/call` across all 13 tools.
+- **`lib/mcp.mjs`:** Zero-dependency JSON-RPC 2.0 stdio server implementing `initialize`, `ping`, `tools/list`, and `tools/call` across all 16 tools.
 - **`lib/scaffold.mjs`:** `initPlugin`, `addSite`, `wireRulebook` (via `rulebook-engine@0.1` SPI with `PATH`/`npx` and portable v3 fallback). Defaults to `DEFAULT_RULEBOOK_HUB = "rulebook-global-hub"`, copies `templates/site/` into `site/`, seeds native deployment rules from `templates/rules/` without replacing local rules, installs executable `.githooks/pre-commit` at the repo root (and activates `core.hooksPath` inside Git repos), and wires root `.gitignore`, `package.json` scripts, and workflows.
 - **`lib/deploy.mjs`** delegates to the template’s local scripts. Both standalone sites and nested sites use the same read-only GitHub access checks.
 - **`lib/docs.mjs`:** `initDocs` (scaffolds OKF 0.2 `docs/`) and `checkDocs` (delegates to `@helms-ai/docs/check` when installed, with a deterministic stdlib fallback).
@@ -64,10 +64,10 @@ In a new plugin, the sticky header spans the full viewport. The main content kee
 
 Both sites use `@helms-ai/tokens` for the Helms themes and `@helms-ai/ui` for shared controls and self-hosted fonts. The dependency sync workflow checks both `site/` and `templates/site/` so new scaffolds inherit the same packages. See the [Quickstart](../getting-started/quickstart.md) for how `add-site` handles existing sites.
 
-`vendor.json` defines the exact runtime subset vendored into `Helms-AI/marketplace` (`plugins/plugin-forge/`): `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, `.mcp.json`, `mcp_config.json`, `capabilities.json`, `lib`, `scripts`, `skills`, `templates`, `package.json`, `README.md`, and `LICENSE`. Development-only directories (`test/`, `site/`, `docs/`, `.rules/`, `.githooks/`) stay in the source repo and are excluded from the marketplace copy.
+`vendor.json` defines the exact runtime subset vendored into `Helms-AI/marketplace` (`plugins/plugin-forge/`): `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, `.mcp.json`, `mcp_config.json`, `capabilities.json`, `lib`, `scripts`, `schemas`, `skills`, `templates`, `package.json`, `README.md`, and `LICENSE`. Development-only directories (`test/`, `site/`, `docs/`, `.rules/`, `.githooks/`) stay in the source repo and are excluded from the marketplace copy.
 
 ## Related Documentation
 
 - Return to [Plugin Forge Overview](../getting-started/overview.md).
-- Inspect all 13 commands and flags in [CLI & MCP Reference](cli-and-mcp.md).
+- Inspect all 16 commands and flags in [CLI & MCP Reference](cli-and-mcp.md).
 - Review operational workflows: [OKF 0.2 Documentation](../workflows/okf-docs.md), [Rulebook Hub & Pre-Commit Docs Sync](../workflows/rulebook-and-precommit.md), and [Autonomous Cloudflare Deploy](../workflows/autonomous-deploy.md).

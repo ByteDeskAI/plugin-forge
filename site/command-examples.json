@@ -373,5 +373,35 @@
     "harnessPrompt": "Inspect the plugin locally and report capabilities, file ownership suggestions and problems without writing files.",
     "command": "node scripts/plugin-forge.mjs inspect --repo .",
     "mcp": "{\"name\":\"forge_inspect\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_status": {
+    "harnessPrompt": "Show adoption status, capabilities and a summary of changes in this repository.",
+    "command": "node scripts/plugin-forge.mjs status --repo .",
+    "mcp": "{\"name\":\"forge_status\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "status [--repo <dir>]": {
+    "harnessPrompt": "Show adoption status, capabilities and a summary of changes in this repository.",
+    "command": "node scripts/plugin-forge.mjs status --repo .",
+    "mcp": "{\"name\":\"forge_status\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_diff": {
+    "harnessPrompt": "Compare selected local files to the adopted baseline without network access.",
+    "command": "node scripts/plugin-forge.mjs diff --repo .",
+    "mcp": "{\"name\":\"forge_diff\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "diff [--repo <dir>]": {
+    "harnessPrompt": "Compare selected local files to the adopted baseline without network access.",
+    "command": "node scripts/plugin-forge.mjs diff --repo .",
+    "mcp": "{\"name\":\"forge_diff\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_adopt": {
+    "harnessPrompt": "Preview the four adoption files and flag conflicts without writing anything.",
+    "command": "node scripts/plugin-forge.mjs adopt --repo .",
+    "mcp": "{\"name\":\"forge_adopt\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "adopt [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]": {
+    "harnessPrompt": "Preview the four adoption files and flag conflicts without writing anything.",
+    "command": "node scripts/plugin-forge.mjs adopt --repo .",
+    "mcp": "{\"name\":\"forge_adopt\",\"arguments\":{\"repo_dir\":\".\"}}"
   }
 }

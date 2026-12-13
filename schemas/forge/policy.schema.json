@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plugin Forge ownership policy",
+  "description": "Only exact paths from the inspection inventory are accepted. An excluded path cannot also have an override.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "unknown", "excluded", "owners"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "unknown": { "const": "preserve" },
+    "excluded": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "baseline.schema.json#/$defs/path" }
+    },
+    "owners": {
+      "type": "object",
+      "propertyNames": { "$ref": "baseline.schema.json#/$defs/path" },
+      "additionalProperties": { "$ref": "baseline.schema.json#/$defs/owner" }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plugin Forge file baseline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "files"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "files": {
+      "description": "One entry per selected path. Forge also checks path uniqueness and recorded harness coverage.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "owner", "sha256"],
+        "properties": {
+          "path": { "$ref": "#/$defs/path" },
+          "owner": { "$ref": "#/$defs/owner" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "owner": { "enum": ["shared", "plugin", "rulebook", "template", "forge"] },
+    "path": {
+      "enum": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".antigravity-plugin/plugin.json",
+        ".cursor-plugin/plugin.json",
+        "capabilities.json",
+        "package.json",
+        "site/package.json",
+        "package-lock.json",
+        "site/package-lock.json",
+        "npm-shrinkwrap.json",
+        "site/npm-shrinkwrap.json",
+        "vendor.json",
+        ".githooks/pre-commit",
+        ".github/dependabot.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/ci.yaml",
+        ".github/workflows/deploy-site.yml",
+        ".github/workflows/deploy-site.yaml",
+        ".github/workflows/vendor.yml",
+        ".github/workflows/vendor.yaml",
+        ".github/workflows/release.yml",
+        ".github/workflows/release.yaml",
+        ".github/workflows/sync-ryanhelms-deps.yml",
+        ".github/workflows/sync-ryanhelms-deps.yaml",
+        "site/deploy.config.json",
+        "site/plugin.site.json",
+        "deploy.config.json",
+        "plugin.site.json",
+        "docs/index.md",
+        ".rules/config.json",
+        ".rules/sync.mjs",
+        "site/scripts/check-docs-precommit.mjs",
+        "site/scripts/validate-deploy-config.mjs",
+        "site/scripts/configure-deploy.mjs",
+        "site/scripts/sync-ryanhelms-deps.mjs",
+        "scripts/check-docs-precommit.mjs",
+        "scripts/validate-deploy-config.mjs",
+        "scripts/configure-deploy.mjs",
+        "scripts/sync-ryanhelms-deps.mjs"
+      ]
+    }
+  }
+}

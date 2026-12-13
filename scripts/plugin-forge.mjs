@@ -18,7 +18,7 @@ import {
 
 function parseArgs(argv) {
   const positionals = [];
-  const flags = {};
+  const flags = Object.create(null);
   for (let i = 0; i < argv.length; i += 1) {
     const tok = argv[i];
     if (!tok.startsWith('--')) {
@@ -54,6 +54,9 @@ function usage() {
       'Usage:',
       '  plugin-forge mcp',
       '  plugin-forge inspect [--repo <dir>]',
+      '  plugin-forge status [--repo <dir>]',
+      '  plugin-forge diff [--repo <dir>]',
+      '  plugin-forge adopt [--repo <dir>] [--dry-run | --apply --plan-digest <sha256>]',
       '  plugin-forge init <dir> --name <slug> [--display-name <title>] [--description <text>] [--custom-domain <host>] [--no-site] [--no-rulebook] [--dry-run]',
       '  plugin-forge add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dry-run]',
       '  plugin-forge configure-deploy [--repo <dir>] [--name <slug>] [--domain <host>] [--worker <name>] [--dirs ".,site"] [--commit-mode pr|direct] [--dry-run]',
@@ -80,11 +83,10 @@ if (!cmd || cmd === 'help' || cmd === '--help') {
 } else if (cmd === 'mcp') {
   serveMcp();
 } else if (lifecycleTools.some(tool => tool.name === 'forge_' + cmd)) {
-  if (positionals.length || Object.keys(flags).some(key => key !== 'repo')) {
-    out({ ok: false, error: 'Expected only --repo <dir>' });
-  } else {
-    out(runLifecycleCommand('forge_' + cmd, { repo_dir: flags.repo ?? process.cwd() }));
-  }
+  const options = Object.fromEntries(Object.entries(flags).map(([key, value]) =>
+    [key === 'repo' ? 'repo_dir' : key.replaceAll('-', '_'), value]));
+  if (positionals.length) out({ ok: false, error: 'Unexpected positional arguments. Use --repo <dir>.' });
+  else out(runLifecycleCommand('forge_' + cmd, options));
 } else if (cmd === 'init') {
   const dir = positionals[0] || flags.dir;
   if (!dir) {

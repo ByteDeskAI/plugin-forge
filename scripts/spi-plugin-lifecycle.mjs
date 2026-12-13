@@ -210,8 +210,11 @@ function main() {
   }
 }
 
-const isEntry =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+// Older Node releases can retain a symlink in argv while resolving the module URL.
+const isEntry = import.meta.main ?? (
+  process.argv[1] && fs.existsSync(process.argv[1]) &&
+  fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
+);
 if (isEntry) {
   main();
 }
