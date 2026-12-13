@@ -26,7 +26,7 @@ All code written across every repository and language (TypeScript, Python, Go, R
 
 ## Atomic Design (Frontend UI)
 - Structure all frontend/UI code into **Atoms** (token-driven primitives: buttons, badges, inputs, icons) -> **Molecules** (composed groups: form fields, search bars, metric cards) -> **Organisms** (domain sections: navbars, comparison grids, editors) -> **Templates** (page layout wireframes) -> **Pages** (route-bound views with state/data).
-- Reuse shared design tokens and component primitives (`@ryanhelms/tokens`, `@ryanhelms/ui` where applicable) rather than duplicating ad-hoc styles or monolithic page components.
+- Reuse shared design tokens and component primitives (`@helms-ai/tokens`, `@helms-ai/ui` where applicable) rather than duplicating ad-hoc styles or monolithic page components.
 
 # Git Worktrees & Post-Merge Cleanup
 
@@ -63,7 +63,7 @@ All repositories and agents MUST follow this worktree convention and cleanup lif
 
 # Canonical Documentation Standard (OKF 0.2)
 
-- Store all repository documentation as a conformant **OKF 0.2** bundle under `docs/` (validated in CI via `@ryanhelms/okf` and `@ryanhelms/docs/check`).
+- Store all repository documentation as a conformant **OKF 0.2** bundle under `docs/` (validated in CI via `@helms-ai/okf` and `@helms-ai/docs/check`).
 - **Never** create loose `<NAME>.md` documentation files at the repository root or in ad-hoc folders (`DESIGN.md`, `PROTOCOL.md`, `NOTES.md`, `design/*.md`, etc.).
 - **Exemptions that MUST stay in place (never removed or converted into `docs/`):**
   - Standard root files: `README.md`, `CHANGELOG.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE`.

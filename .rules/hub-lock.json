@@ -3,14 +3,14 @@
   "resolvedOrder": [
     "rulebook-global-hub"
   ],
-  "pulledAt": "2026-12-13T21:18:35.083Z",
+  "pulledAt": "2026-12-13T22:04:31.407Z",
   "hubs": {
     "rulebook-global-hub": {
       "direct": true,
       "via": [],
       "parents": [],
       "remote": "https://github.com/ryanhelms/rulebook-global-hub.git",
-      "commit": "4f56b025e4dababcd629c2c94e3c1b610aca0b59",
+      "commit": "a50b98f755b84f06fc0ddc003cee8418ab152670",
       "packs": [
         "plugin-full"
       ],
@@ -40,7 +40,7 @@
       "hub": "rulebook-global-hub",
       "source": "rules/global/documentation-standard.md",
       "kind": "rule",
-      "sha256": "204e16eab9907bf323f80875a7dcb0bed6b3ef459bf0496d91311a2e820b3ff9",
+      "sha256": "f28cc701052b1b8a1918e4715871cc821aee5ce100891b13b878e4c56d5cf8f5",
       "locked": false,
       "viaHubs": []
     },
@@ -64,7 +64,7 @@
       "hub": "rulebook-global-hub",
       "source": "rules/global/strict-typing-and-design-patterns.md",
       "kind": "rule",
-      "sha256": "5fc5a672a468df1561d8d2cd0abfe5cb527a43bd326d02f353ffcff4e6d8ea8f",
+      "sha256": "58d3ca4f959ff87377c7ccb3c7b426be30f2eb29628d448b3f22519e423d1ee6",
       "locked": true,
       "viaHubs": []
     },
