@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 0.14.0 (2026-12-13)
+
+- Expose reviewed lifecycle plans and publication evidence through Harness SPI 0.2 alongside the original provider.
+
 ## 0.13.0 (2026-12-13)
 
 - Plan, prepare and verify releases against their merged source revisions.

@@ -5,9 +5,9 @@ description: Complete matrix of all 26 Plugin Forge CLI subcommands, flags, and 
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.13.0
-  at: "2026-12-13T21:05:38Z"
-stale_after: "2027-06-11T21:05:38Z"
+  by: plugin-forge/0.14.0
+  at: "2026-12-13T21:09:57Z"
+stale_after: "2027-06-11T21:09:57Z"
 ---
 
 # CLI & MCP Reference
@@ -46,7 +46,7 @@ New websites open command examples on **Ask your harness**. Set `harnessPrompt` 
 | `forge_init_docs` | `init-docs [--repo <dir>] [--name <slug>] [--display-name <title>] [--description <text>] [--domain <host>] [--docs-root <path>] [--overwrite] [--dry-run]` | Initialize a canonical OKF 0.2 `docs/` bundle (`index.md`, `log.md`, `getting-started/`) without modifying protected plugin runtime files |
 | `forge_check_docs` | `check-docs [--repo <dir>] [--docs-root <path>]` | Run `@helms-ai/docs/check` OKF 0.2 conformance and `vendor.json`-aware loose-doc hygiene checks (with zero-dependency fallback before `npm install`) |
 | `forge_deploy_plan` | `deploy-plan [--repo <dir>] [--check-secrets]` | Inspect git branch/working-tree status, audit/validation results, and required secrets to produce an ordered release checklist with a reviewed pull request and post-merge verification |
-| — | `spi <register\|unregister\|status\|explain> [--repo <dir>]` | Register, unregister, inspect, or explain `plugin-lifecycle@0.1` provider registration and `rulebook-engine@0.1` / `secret-provider@0.1` SPI resolution |
+| — | `spi <register\|unregister\|status\|explain> [--repo <dir>]` | Register, unregister, inspect, or explain `plugin-lifecycle@0.1` and `plugin-lifecycle@0.2` provider registration and `rulebook-engine@0.1` / `secret-provider@0.1` SPI resolution |
 
 ## Bundled Site Scripts (`site/scripts/`)
 
@@ -115,7 +115,7 @@ Use the site check on a plugin root or standalone site. It compares six shared d
 
 Adoption records this template revision when the design matches. It identifies a matching design baseline without asserting who generated the original repository. The normal check includes results for nested plugin sites. Forge also compares its bundled design and the upstream default branch during scheduled and manual checks.
 
-New repositories receive a read-only workflow pinned to [Forge 0.11.0](https://github.com/Helms-AI/plugin-forge/commit/063e525ea1f3386ee7799bcdfe01e371d517c077). That version provides the initial lifecycle report. Update the pin to a reviewed later commit to include new checks.
+New repositories receive a read-only workflow pinned to [Forge 0.13.0](https://github.com/Helms-AI/plugin-forge/commit/c591255f3f6c005bc31c06f7cfdfca9cbafbc4a1). That version includes offline design and package checks. Update the pin to a reviewed later commit to include new checks.
 
 ## Prepare a release and check publication
 
@@ -124,3 +124,14 @@ Start with the release plan. It inspects committed changes since the last manife
 Choose a newer version or a patch, minor or major bump. Preview release preparation with a single-line note and inspect the proposed files. Repeat with the same inputs and the reviewed digest, as for adoption. The transaction coordinates version manifests, npm locks, release notes, changelog and an existing documentation bundle. Review the diff and run the [release checks](skills-and-architecture.md) before merging through a pull request. Preparation creates no remote release.
 
 Use verification with the expected version and full 40-character merged source SHA. Release status defaults to the local version and HEAD. From a topic branch, supply the merge revision explicitly. Both commands use GitHub CLI and curl to read evidence for supported public Helms AI releases. The applicable targets are `site`, `docs`, `marketplace` and `workflows`. To check only outstanding targets, pass a comma-separated list to `--targets` or the MCP `targets` argument. This repeats the reads without republishing. Missing, failed or pending evidence prevents a successful verification. A successful subset does not establish the other targets.
+
+## Harness SPI lifecycle operations
+
+Register from a permanent installation using the SPI command in the matrix. Status reports the original provider at the top level and the separate 0.2 descriptor under `v2`. The [published experimental contract](https://harness-spi.helms.ai/v0.1/contracts/plugin-lifecycle@0.2/0.2.0/contract.json) defines the wire fields.
+
+- Use `inspect` to discover identity, adoption and operations. Compare managed files with `diff`.
+- Use `plan` with an intent of `adopt`, `upgrade`, `repair` or `prepare-release`. The dedicated adoption, repair and release preparation operations also return previews.
+- Submit `apply` with the original options, the reviewed `planDigest` and `approval` set to the literal string `apply`. Recompute a stale plan. Resolve ownership conflicts before retrying.
+- For `verify-release`, specify a unique set of publication targets, the expected version and the full merged revision. Check each target status even when the request succeeded.
+
+To run the optional conformance suite from a linked worktree, set `PLUGIN_FORGE_TCK_ROOT` to a trusted Harness SPI checkout before running the test suite. The conformance test uses an isolated provider home. For local development, always use an isolated `HARNESS_SPI_HOME` when testing registration.

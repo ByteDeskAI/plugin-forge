@@ -138,6 +138,7 @@ test('untrusted origin, missing source version, private repository and user-cont
 test('invalid requests make no network calls and unsupported targets remain unknown', t => {
   const { input, ports, calls } = fixture(t);
   assert.throws(() => verifyRelease({ ...input, targets: [] }, ports), TypeError);
+  assert.throws(() => verifyRelease({ ...input, targets: ["site", "site"] }, ports), TypeError);
   assert.throws(() => verifyRelease({ ...input, revision: 'HEAD' }, ports), TypeError);
   assert.throws(() => verifyRelease({ ...input, version: '1.0' }, ports), TypeError);
   assert.equal(verifyRelease({ ...input, targets: ['registry'] }, ports).results[0]?.status, 'unknown');

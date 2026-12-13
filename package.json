@@ -1,6 +1,6 @@
 {
   "name": "plugin-forge",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "type": "module",
   "description": "End-to-end plugin development, website templating, rulebook sync, and deployment toolkit for Helms-AI/marketplace.",

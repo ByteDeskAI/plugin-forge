@@ -82,6 +82,10 @@ Run via MCP (`plugin-forge` stdio server) or CLI (`node scripts/plugin-forge.mjs
 - `forge_check_docs` / `check-docs`
 - `forge_deploy_plan` / `deploy-plan`
 
+## Harness SPI
+
+Run `node scripts/plugin-forge.mjs spi register` from a permanent installation. The original lifecycle provider remains available alongside the experimental [0.2 operations](https://plugin-forge.helms.ai/docs/reference/cli-and-mcp) for inspection, reviewed changes and publication verification.
+
 ## Development
 
 ```bash

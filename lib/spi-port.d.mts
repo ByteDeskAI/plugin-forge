@@ -266,7 +266,22 @@ export interface SecretProvisionResult {
   readonly message?: string | null;
 }
 
-export interface ProviderRegistrationResult {
+export interface LifecycleOptions {
+  readonly env?: NodeJS.ProcessEnv;
+}
+
+export interface LifecycleRegistrationOptions extends LifecycleOptions {
+  readonly enabled?: boolean;
+}
+
+export interface LifecycleChannel {
+  readonly contract: typeof PLUGIN_LIFECYCLE_CONTRACT | typeof PLUGIN_LIFECYCLE_V2_CONTRACT;
+  readonly version: typeof PLUGIN_LIFECYCLE_VERSION | typeof PLUGIN_LIFECYCLE_V2_VERSION;
+  readonly launcher: string;
+  readonly features: readonly string[];
+}
+
+export interface ChannelRegistration {
   readonly ok: boolean;
   readonly skipped?: boolean;
   readonly reason?: string;
@@ -274,7 +289,23 @@ export interface ProviderRegistrationResult {
   readonly descriptor?: SpiProviderDescriptor;
 }
 
-export interface ProviderStatusResult {
+export interface ProviderRegistrationResult extends ChannelRegistration {
+  readonly v2: ChannelRegistration;
+}
+
+export interface ChannelRemoval {
+  readonly ok: boolean;
+  readonly skipped?: boolean;
+  readonly reason?: string;
+  readonly removed: boolean;
+  readonly file: string;
+}
+
+export interface ProviderRemovalResult extends ChannelRemoval {
+  readonly v2: ChannelRemoval;
+}
+
+export interface ChannelStatus {
   readonly ok: true;
   readonly contract: string;
   readonly providerId: string;
@@ -284,23 +315,27 @@ export interface ProviderStatusResult {
   readonly descriptor: SpiProviderDescriptor | null;
 }
 
+export interface ProviderStatusResult extends ChannelStatus {
+  readonly v2: ChannelStatus;
+}
+
 export declare const SPI_VERSION: SpiVersion;
 export declare const RULEBOOK_ENGINE_CONTRACT: 'rulebook-engine@0.1';
 export declare const SECRET_PROVIDER_CONTRACT: 'secret-provider@0.1';
 export declare const PLUGIN_LIFECYCLE_CONTRACT: 'plugin-lifecycle@0.1';
+export declare const PLUGIN_LIFECYCLE_VERSION: '0.1.0';
+export declare const PLUGIN_LIFECYCLE_ID: 'plugin-forge';
+export declare const PLUGIN_LIFECYCLE_V2_CONTRACT: 'plugin-lifecycle@0.2';
+export declare const PLUGIN_LIFECYCLE_V2_VERSION: '0.2.0';
+export declare const PLUGIN_LIFECYCLE_V2_FEATURES: readonly [
+  'inspect', 'diff', 'plan', 'adopt', 'repair', 'prepare-release', 'apply', 'verify-release',
+];
 
 export declare function resolveSpiHome(env?: NodeJS.ProcessEnv): string;
 export declare function isIsolatedTestEnvironment(env?: NodeJS.ProcessEnv): boolean;
-export declare function registerPluginLifecycleProvider(opts?: {
-  readonly env?: NodeJS.ProcessEnv;
-  readonly enabled?: boolean;
-}): ProviderRegistrationResult;
-export declare function unregisterPluginLifecycleProvider(opts?: {
-  readonly env?: NodeJS.ProcessEnv;
-}): { readonly ok: boolean; readonly removed: boolean; readonly file: string };
-export declare function getPluginLifecycleProviderStatus(opts?: {
-  readonly env?: NodeJS.ProcessEnv;
-}): ProviderStatusResult;
+export declare function registerPluginLifecycleProvider(opts?: LifecycleRegistrationOptions): ProviderRegistrationResult;
+export declare function unregisterPluginLifecycleProvider(opts?: LifecycleOptions): ProviderRemovalResult;
+export declare function getPluginLifecycleProviderStatus(opts?: LifecycleOptions): ProviderStatusResult;
 
 export declare class SpiSingletonPort<TParams extends object = object, TResult = unknown> {
   constructor(config: {

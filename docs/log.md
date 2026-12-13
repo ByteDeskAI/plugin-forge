@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- [Version 0.14.0](index.md) — Expose reviewed lifecycle plans and publication evidence through Harness SPI 0.2 alongside the original provider.
+
 - [Version 0.13.0](reference/cli-and-mcp.md#prepare-a-release-and-check-publication) — Plan, prepare and verify releases against their merged source revisions.
 
 - Version 0.12.0 adds [site compatibility checks](reference/cli-and-mcp.md) and workflow integration for new scaffolds.

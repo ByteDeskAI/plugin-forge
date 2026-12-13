@@ -200,9 +200,9 @@ function defaults(inspection: InspectionResult): string[] {
 export function verifyRelease(input: VerifyRequest, ports: EvidencePorts = live): VerifyReport {
   const { version, revision } = input;
   if (!isValidSemver(version) || version.trim() !== version || !/^[a-f0-9]{40}$/.test(revision) ||
-      (input.targets !== undefined && (!Array.isArray(input.targets) || !input.targets.length ||
+      (input.targets !== undefined && (!Array.isArray(input.targets) || !input.targets.length || new Set(input.targets).size !== input.targets.length ||
         input.targets.some((item: unknown) => typeof item !== 'string' || !item.trim())))) {
-    throw new TypeError('Expected X.Y.Z, a full lowercase commit SHA and nonempty target names.');
+    throw new TypeError('Expected X.Y.Z, a full lowercase commit SHA and unique nonempty target names.');
   }
   const inspection = inspectPlugin(input);
   const targets = input.targets ?? defaults(inspection);

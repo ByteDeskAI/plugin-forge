@@ -1,7 +1,7 @@
 {
   "spiVersion": "0.2",
   "plugin": "plugin-forge",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "provides": [
     {
       "contract": "plugin-lifecycle@0.1",
@@ -16,6 +16,26 @@
         "configure-deploy",
         "bump-version",
         "vendor"
+      ],
+      "transports": [
+        "exec"
+      ]
+    },
+    {
+      "contract": "plugin-lifecycle@0.2",
+      "contractVersion": "0.2.0",
+      "id": "plugin-forge",
+      "priority": 100,
+      "stage": "default",
+      "features": [
+        "inspect",
+        "diff",
+        "plan",
+        "adopt",
+        "repair",
+        "prepare-release",
+        "apply",
+        "verify-release"
       ],
       "transports": [
         "exec"
