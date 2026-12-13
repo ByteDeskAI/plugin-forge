@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 0.13.0 (2026-12-13)
+
+- Plan, prepare and verify releases against their merged source revisions.
+
 ## 0.12.0 (2026-12-13)
 
 - Compare site designs and dependencies offline, record matching template revisions and include a pinned check workflow for new plugins.

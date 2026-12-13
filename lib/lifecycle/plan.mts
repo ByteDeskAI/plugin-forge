@@ -4,6 +4,7 @@ import { lstatSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { planAdoption, readAdoptionFiles } from './adoption.mts';
 import { inspectPlugin } from './inspect.mts';
+import { prepareRelease } from './prepare-release.mts';
 import { planMigration } from './upgrade.mts';
 import { applyRecoverable } from './recovery.mts';
 import { fileTransaction, type FileChange } from './transaction.mts';
@@ -14,6 +15,7 @@ export interface PlanRequest {
   readonly repoDir: string;
   readonly intent: PlanIntent;
   readonly version?: string;
+  readonly note?: string;
   readonly findingCodes?: readonly string[];
 }
 
@@ -79,6 +81,7 @@ export interface Proposal {
 type PlannerRegistry<TRequest extends PlanRequest> = Readonly<Partial<Record<PlanIntent, (input: TRequest) => Proposal>>>;
 
 const planners: PlannerRegistry<PlanRequest> = {
+  'prepare-release': prepareRelease,
   upgrade: planMigration,
   repair: planMigration,
   adopt: ({ repoDir }) => ({ edits: planAdoption(repoDir) }),
@@ -96,10 +99,13 @@ function normalize(input: PlanRequest, applying: boolean): PlanRequest {
   if (!input || typeof input !== 'object' || !nonBlank(input.repoDir) || !intents.includes(input.intent)) {
     invalid('Expected a repository directory and a lifecycle intent.');
   }
-  const fields = ['repoDir', 'intent', 'version', 'findingCodes'];
+  const fields = ['repoDir', 'intent', 'version', 'note', 'findingCodes'];
   if (applying) fields.push('planDigest', 'approval');
   if (Object.keys(input).some(key => !fields.includes(key))) invalid('Unexpected lifecycle plan field.');
-  const { intent, version, findingCodes } = input;
+  const { intent, version, note, findingCodes } = input;
+  if (note !== undefined && (intent !== 'prepare-release' || !nonBlank(note) || /[\r\n]/.test(note))) {
+    invalid('Only release preparation accepts a single-line release note.');
+  }
   if (intent === 'prepare-release' ? !nonBlank(version) : version !== undefined) {
     invalid('Only prepare-release accepts and requires a version.');
   }
@@ -117,6 +123,7 @@ function normalize(input: PlanRequest, applying: boolean): PlanRequest {
   return {
     repoDir,
     intent,
+    ...(note === undefined ? {} : { note: note.trim() }),
     ...(version === undefined ? {} : { version: version.trim() }),
     ...(findingCodes === undefined ? {} : { findingCodes: [...new Set(findingCodes.map(code => code.trim()))].sort() }),
   };

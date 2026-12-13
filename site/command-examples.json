@@ -463,5 +463,45 @@
     "harnessPrompt": "Compare this site with the reviewed template and report package, documentation and deployment issues.",
     "command": "node scripts/plugin-forge.mjs site-check --repo .",
     "mcp": "{\"name\":\"forge_site_check\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_release_plan": {
+    "harnessPrompt": "Review local commits and recommend a release version with readiness findings.",
+    "command": "node scripts/plugin-forge.mjs release-plan --repo .",
+    "mcp": "{\"name\":\"forge_release_plan\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "release-plan [--repo <dir>] [--base <revision>]": {
+    "harnessPrompt": "Review local commits and recommend a release version with readiness findings.",
+    "command": "node scripts/plugin-forge.mjs release-plan --repo .",
+    "mcp": "{\"name\":\"forge_release_plan\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_prepare_release": {
+    "harnessPrompt": "Preview the next patch release and show metadata changes without publishing.",
+    "command": "node scripts/plugin-forge.mjs prepare-release --repo . --version patch --dry-run",
+    "mcp": "{\"name\":\"forge_prepare_release\",\"arguments\":{\"repo_dir\":\".\",\"version\":\"patch\",\"dry_run\":true}}"
+  },
+  "prepare-release --version <version> [--repo <dir>] [--note <text>] [--dry-run] [--apply --plan-digest <sha256>]": {
+    "harnessPrompt": "Preview the next patch release and show metadata changes without publishing.",
+    "command": "node scripts/plugin-forge.mjs prepare-release --repo . --version patch --dry-run",
+    "mcp": "{\"name\":\"forge_prepare_release\",\"arguments\":{\"repo_dir\":\".\",\"version\":\"patch\",\"dry_run\":true}}"
+  },
+  "forge_verify_release": {
+    "harnessPrompt": "Verify the public Forge 0.12.0 release against its merged source commit.",
+    "command": "node scripts/plugin-forge.mjs verify-release --repo . --version 0.12.0 --revision 48248243098ec43db9edf44c5a0eb31f2d71c854",
+    "mcp": "{\"name\":\"forge_verify_release\",\"arguments\":{\"repo_dir\":\".\",\"version\":\"0.12.0\",\"revision\":\"48248243098ec43db9edf44c5a0eb31f2d71c854\"}}"
+  },
+  "verify-release --version <version> --revision <sha> [--repo <dir>] [--targets <list>]": {
+    "harnessPrompt": "Verify the public Forge 0.12.0 release against its merged source commit.",
+    "command": "node scripts/plugin-forge.mjs verify-release --repo . --version 0.12.0 --revision 48248243098ec43db9edf44c5a0eb31f2d71c854",
+    "mcp": "{\"name\":\"forge_verify_release\",\"arguments\":{\"repo_dir\":\".\",\"version\":\"0.12.0\",\"revision\":\"48248243098ec43db9edf44c5a0eb31f2d71c854\"}}"
+  },
+  "forge_release_status": {
+    "harnessPrompt": "Check publication for this checkout and show individual target evidence.",
+    "command": "node scripts/plugin-forge.mjs release-status --repo .",
+    "mcp": "{\"name\":\"forge_release_status\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "release-status [--repo <dir>] [--version <version>] [--revision <sha>] [--targets <list>]": {
+    "harnessPrompt": "Check publication for this checkout and show individual target evidence.",
+    "command": "node scripts/plugin-forge.mjs release-status --repo .",
+    "mcp": "{\"name\":\"forge_release_status\",\"arguments\":{\"repo_dir\":\".\"}}"
   }
 }

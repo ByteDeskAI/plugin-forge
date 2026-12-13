@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { executeTool } from '../lib/mcp.mjs';
+import { initPlugin } from '../lib/scaffold.mjs';
+
+test('preview from CLI can be applied through MCP only for the same release and note', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'forge-release-cli-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  initPlugin({ targetDir: dir, name: 'release-test', withSite: false, withRulebook: false });
+  const note = 'Verify lifecycle parity.';
+  const cli = ['scripts/plugin-forge.mjs', 'prepare-release', '--repo', dir, '--version', 'minor', '--note', note];
+  const preview = JSON.parse(execFileSync(process.execPath, cli, { encoding: 'utf8' }));
+  const args = { repo_dir: dir, note, version: 'minor' };
+  assert.deepEqual(executeTool('forge_prepare_release', args), preview);
+  const apply = { ...args, apply: true, plan_digest: preview.planDigest };
+  assert.equal(executeTool('forge_prepare_release', { ...apply, note: 'Changed.' }).code, 'STALE_PLAN');
+  assert.equal(executeTool('forge_prepare_release', apply).ok, true);
+  assert.equal(executeTool('forge_diff', { repo_dir: dir }).state, 'clean');
+  assert.ok(readFileSync(join(dir, 'CHANGELOG.md'), 'utf8').includes(note));
+  assert.equal(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version, '0.2.0');
+  const expected = { repo_dir: dir, revision: 'a'.repeat(40), version: '0.2.0', targets: 'unsupported' };
+  const unknown = executeTool('forge_release_status', expected);
+  assert.deepEqual(executeTool('forge_verify_release', expected), unknown);
+  assert.equal(unknown.ok, false);
+  assert.equal(unknown.results[0].status, 'unknown');
+});

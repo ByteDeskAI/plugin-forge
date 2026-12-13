@@ -64,6 +64,10 @@ Run via MCP (`plugin-forge` stdio server) or CLI (`node scripts/plugin-forge.mjs
 - `forge_rollback` / `rollback`
 - `forge_check` / `check`
 - `forge_site_check` / `site-check`
+- `forge_release_plan` / `release-plan`
+- `forge_prepare_release` / `prepare-release`
+- `forge_verify_release` / `verify-release`
+- `forge_release_status` / `release-status`
 - `forge_inspect` / `inspect`
 - `forge_init_plugin` / `init`
 - `forge_add_site` / `add-site`

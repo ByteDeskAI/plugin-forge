@@ -1,3 +1,6 @@
+import { execFileSync } from 'node:child_process';
+import { releasePlan, type ReleasePlanReport } from './release-plan.mts';
+import { verifyRelease, type VerifyReport } from './verify-release.mts';
 import { checkPluginSite, type SiteReport } from './site.mts';
 import { checkPlugin, type CheckReport, type FailOn } from './check.mts';
 import { validateToolArguments } from './arguments.mts';
@@ -15,7 +18,10 @@ interface ToolField {
 interface ToolSchema {
   readonly type: 'object';
   readonly additionalProperties: false;
-  readonly properties: Readonly<{ repo_dir: ToolField; apply?: ToolField; plan_digest?: ToolField; dry_run?: ToolField; finding?: ToolField; fail_on?: ToolField }>;
+  readonly required?: readonly string[];
+  readonly properties: Readonly<{ repo_dir: ToolField } & Partial<Record<
+    'apply' | 'plan_digest' | 'dry_run' | 'finding' | 'fail_on' | 'base' | 'revision' | 'version' | 'note' | 'targets', ToolField
+  >>>;
 }
 
 interface Command<TRequest, TResult> {
@@ -31,6 +37,11 @@ interface LifecycleRequest extends InspectionRequest {
   readonly digest?: string;
   readonly finding?: string;
   readonly failOn?: FailOn;
+  readonly version?: string;
+  readonly note?: string;
+  readonly base?: string;
+  readonly revision?: string;
+  readonly targets?: readonly string[];
 }
 
 export interface InvalidRequest {
@@ -39,7 +50,7 @@ export interface InvalidRequest {
   readonly error: string;
 }
 
-export type CommandResult = InspectionResult | DriftReport | StatusReport | ChangePlan | ApplyResult | RollbackReport | CheckReport | SiteReport | InvalidRequest;
+export type CommandResult = InspectionResult | DriftReport | StatusReport | ChangePlan | ApplyResult | RollbackReport | CheckReport | SiteReport | ReleasePlanReport | VerifyReport | InvalidRequest;
 
 const repoField: ToolField = { type: 'string', description: 'Plugin directory. Defaults to the working directory.' };
 const repoSchema: ToolSchema = { type: 'object', additionalProperties: false, properties: { repo_dir: repoField } };
@@ -53,8 +64,10 @@ const mutationSchema: ToolSchema = {
   },
 };
 
-function guarded(request: LifecycleRequest, intent: 'adopt' | 'upgrade' | 'repair'): ChangePlan | ApplyResult {
+function guarded(request: LifecycleRequest, intent: 'adopt' | 'upgrade' | 'repair' | 'prepare-release'): ChangePlan | ApplyResult {
   const input = { repoDir: request.repoDir, intent,
+    ...(request.version === undefined ? {} : { version: request.version }),
+    ...(request.note === undefined ? {} : { note: request.note }),
     ...(request.finding !== undefined ? { findingCodes: [request.finding] } : {}) };
   if (!request.apply) {
     if (request.digest !== undefined) throw new Error('A digest is only accepted with apply.');
@@ -62,6 +75,22 @@ function guarded(request: LifecycleRequest, intent: 'adopt' | 'upgrade' | 'repai
   }
   if (request.dryRun || !request.digest) throw new Error('Apply requires the preview digest and cannot use dry-run.');
   return applyChanges({ ...input, approval: 'apply', planDigest: request.digest });
+}
+
+const releaseFields = {
+  version: { type: 'string', description: 'Expected release version (X.Y.Z).' },
+  revision: { type: 'string', description: 'Full expected source commit SHA.' },
+  targets: { type: 'string', description: 'Comma-separated site, docs, marketplace, workflows. Omit for applicable targets.' },
+} as const;
+
+function publication(request: LifecycleRequest): VerifyReport {
+  const { repoDir, targets } = request;
+  const version = request.version ?? inspectPlugin({ repoDir }).version;
+  if (!version) throw new Error('Cannot determine local version.');
+  const revision = request.revision ?? execFileSync('git', ['rev-parse', '--verify', 'HEAD'], {
+    cwd: repoDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+  return verifyRelease({ repoDir, revision, version, ...(targets === undefined ? {} : { targets }) });
 }
 
 const commands: readonly Command<LifecycleRequest, CommandResult>[] = [
@@ -83,6 +112,33 @@ const commands: readonly Command<LifecycleRequest, CommandResult>[] = [
     description: 'Compare the shared design and package locks to the reviewed website template offline.',
     inputSchema: repoSchema,
     execute: checkPluginSite,
+  },
+  {
+    name: 'forge_release_plan',
+    description: 'Recommend a release from local commits, capability changes and readiness checks.',
+    inputSchema: { ...repoSchema, properties: { ...repoSchema.properties,
+      base: { type: 'string', description: 'Optional ancestor to start the comparison.' } } },
+    execute: releasePlan,
+  },
+  {
+    name: 'forge_prepare_release',
+    description: 'Preview coordinated local release files or apply an approved proposal. Does not publish.',
+    inputSchema: { ...mutationSchema, required: ['version'], properties: { ...mutationSchema.properties,
+      version: { type: 'string', description: 'patch, minor, major or an explicit newer version.' },
+      note: { type: 'string', description: 'Single-line release summary.' } } },
+    execute: request => guarded(request, 'prepare-release'),
+  },
+  {
+    name: 'forge_verify_release',
+    description: 'Verify public publication evidence for the exact expected release and source revision.',
+    inputSchema: { ...repoSchema, required: ['version', 'revision'], properties: { ...repoSchema.properties, ...releaseFields } },
+    execute: publication,
+  },
+  {
+    name: 'forge_release_status',
+    description: 'Recheck publication for the current local version and HEAD or an explicit release.',
+    inputSchema: { ...repoSchema, properties: { ...repoSchema.properties, ...releaseFields } },
+    execute: publication,
   },
   {
     name: 'forge_status',
@@ -148,6 +204,11 @@ export function runLifecycleCommand(name: string, args: unknown): CommandResult 
       apply: 'apply' in args && args.apply === true,
       dryRun: 'dry_run' in args && args.dry_run === true,
       ...('fail_on' in args && (args.fail_on === 'error' || args.fail_on === 'warn' || args.fail_on === 'never') ? { failOn: args.fail_on } : {}),
+      ...('version' in args && typeof args.version === 'string' ? { version: args.version } : {}),
+      ...('revision' in args && typeof args.revision === 'string' ? { revision: args.revision } : {}),
+      ...('note' in args && typeof args.note === 'string' ? { note: args.note } : {}),
+      ...('base' in args && typeof args.base === 'string' ? { base: args.base } : {}),
+      ...('targets' in args && typeof args.targets === 'string' ? { targets: args.targets.split(',').map(item => item.trim()) } : {}),
       ...('finding' in args && typeof args.finding === 'string' ? { finding: args.finding } : {}),
       ...('plan_digest' in args && typeof args.plan_digest === 'string' ? { digest: args.plan_digest } : {}),
     });

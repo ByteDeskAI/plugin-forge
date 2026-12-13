@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: CLI & MCP Reference
-description: Complete matrix of all 22 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
+description: Complete matrix of all 26 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.12.0
-  at: "2026-12-13T21:01:15Z"
-stale_after: "2027-06-11T21:01:15Z"
+  by: plugin-forge/0.13.0
+  at: "2026-12-13T21:05:38Z"
+stale_after: "2027-06-11T21:05:38Z"
 ---
 
 # CLI & MCP Reference
@@ -16,7 +16,7 @@ Plugin Forge exposes identical capabilities through its zero-dependency Node.js 
 
 New websites open command examples on **Ask your harness**. Set `harnessPrompt` beside each installer and quickstart `command`. Use `command-examples.json` for the corresponding requests in published documentation. Include the exact CLI syntax and verified MCP equivalents. For independent commands in one block, provide `steps` with a request and exact command for each operation. Readers can then select one step or copy the whole sequence.
 
-## Complete 22-Tool Matrix
+## Complete 26-Tool Matrix
 
 | MCP Tool | CLI Command & Key Flags | Purpose |
 | :--- | :--- | :--- |
@@ -29,6 +29,10 @@ New websites open command examples on **Ask your harness**. Set `harnessPrompt` 
 | `forge_rollback` | `rollback [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]` | Preview restoration of the last uncommitted migration without changing the index. |
 | `forge_check` | `check [--repo <dir>] [--fail-on <level>]` | Check lifecycle findings and show a Markdown summary without running the plugin. |
 | `forge_site_check` | `site-check [--repo <dir>]` | Compare this site with the reviewed template and report package, documentation and deployment issues. |
+| `forge_release_plan` | `release-plan [--repo <dir>] [--base <revision>]` | Review local commits and recommend a release version with readiness findings. |
+| `forge_prepare_release` | `prepare-release --version <version> [--repo <dir>] [--note <text>] [--dry-run] [--apply --plan-digest <sha256>]` | Preview the next patch release and show metadata changes without publishing. |
+| `forge_verify_release` | `verify-release --version <version> --revision <sha> [--repo <dir>] [--targets <list>]` | Verify the public Forge 0.12.0 release against its merged source commit. |
+| `forge_release_status` | `release-status [--repo <dir>] [--version <version>] [--revision <sha>] [--targets <list>]` | Check publication for this checkout and show individual target evidence. |
 | `forge_inspect` | `inspect [--repo <dir>]` | Read identity, harness and workflow files, ownership suggestions, SHA-256 hashes and structured findings offline. |
 | `forge_init_plugin` | `init <dir> --name <slug> [--display-name <title>] [--description <text>] [--author <owner>] [--custom-domain <host>] [--no-site] [--no-rulebook] [--dry-run]` | Scaffold a complete multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, `.rules/` subscribed to `rulebook-global-hub`, and local workflows |
 | `forge_add_site` | `add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dirs ".,site"] [--commit-mode pr\|direct] [--dry-run]` | Attach and configure a new site while keeping existing site files and workflows. If `site/deploy.config.json` exists, report validation results and zero writes unless `--overwrite` or MCP `overwrite: true` is set. |
@@ -112,3 +116,11 @@ Use the site check on a plugin root or standalone site. It compares six shared d
 Adoption records this template revision when the design matches. It identifies a matching design baseline without asserting who generated the original repository. The normal check includes results for nested plugin sites. Forge also compares its bundled design and the upstream default branch during scheduled and manual checks.
 
 New repositories receive a read-only workflow pinned to [Forge 0.11.0](https://github.com/Helms-AI/plugin-forge/commit/063e525ea1f3386ee7799bcdfe01e371d517c077). That version provides the initial lifecycle report. Update the pin to a reviewed later commit to include new checks.
+
+## Prepare a release and check publication
+
+Start with the release plan. It inspects committed changes since the last manifest version change, including Conventional Commits and declared capabilities. No recommendation means the range contains no release trigger. An explicit base must identify an ancestor in the same release. Review uncommitted edits separately.
+
+Choose a newer version or a patch, minor or major bump. Preview release preparation with a single-line note and inspect the proposed files. Repeat with the same inputs and the reviewed digest, as for adoption. The transaction coordinates version manifests, npm locks, release notes, changelog and an existing documentation bundle. Review the diff and run the [release checks](skills-and-architecture.md) before merging through a pull request. Preparation creates no remote release.
+
+Use verification with the expected version and full 40-character merged source SHA. Release status defaults to the local version and HEAD. From a topic branch, supply the merge revision explicitly. Both commands use GitHub CLI and curl to read evidence for supported public Helms AI releases. The applicable targets are `site`, `docs`, `marketplace` and `workflows`. To check only outstanding targets, pass a comma-separated list to `--targets` or the MCP `targets` argument. This repeats the reads without republishing. Missing, failed or pending evidence prevents a successful verification. A successful subset does not establish the other targets.
