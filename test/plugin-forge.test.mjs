@@ -418,7 +418,7 @@ test('MCP JSON-RPC handler supports initialize, the lifecycle tools, and forge_d
   assert.equal(initRes.result.serverInfo.name, 'plugin-forge');
 
   const listRes = handleJsonRpcMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  assert.equal(listRes.result.tools.length, 16);
+  assert.equal(listRes.result.tools.length, 20);
   const names = new Set(listRes.result.tools.map((t) => t.name));
   assert.ok(names.has('forge_configure_deploy'));
   assert.ok(names.has('forge_validate_deploy'));

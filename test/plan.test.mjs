@@ -86,7 +86,7 @@ test('unapproved or malformed requests never write files', (t) => {
   assert.throws(() => planChanges({ ...request, version: '1.0.0' }), { code: 'INVALID_PARAMS' });
   assert.throws(() => planChanges({ ...request, findingCodes: ['docs.format'] }), { code: 'INVALID_PARAMS' });
   assert.throws(() => planChanges({ ...request, intent: 'prepare-release' }), { code: 'INVALID_PARAMS' });
-  assert.throws(() => planChanges({ ...request, intent: 'upgrade' }), { code: 'UNSUPPORTED_OP' });
+  assert.equal(planChanges({ ...request, intent: 'upgrade' }).ok, false);
   for (const payload of [
     { ...request, planDigest },
     { ...request, approval: true, planDigest },

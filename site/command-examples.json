@@ -403,5 +403,45 @@
     "harnessPrompt": "Preview the four adoption files and flag conflicts without writing anything.",
     "command": "node scripts/plugin-forge.mjs adopt --repo .",
     "mcp": "{\"name\":\"forge_adopt\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_plan": {
+    "harnessPrompt": "Show the proposed upgrade and any conflicts without writing files.",
+    "command": "node scripts/plugin-forge.mjs plan --repo .",
+    "mcp": "{\"name\":\"forge_plan\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "plan [--repo <dir>]": {
+    "harnessPrompt": "Show the proposed upgrade and any conflicts without writing files.",
+    "command": "node scripts/plugin-forge.mjs plan --repo .",
+    "mcp": "{\"name\":\"forge_plan\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_upgrade": {
+    "harnessPrompt": "Preview supported migrations for this adopted plugin.",
+    "command": "node scripts/plugin-forge.mjs upgrade --repo .",
+    "mcp": "{\"name\":\"forge_upgrade\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "upgrade [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]": {
+    "harnessPrompt": "Preview supported migrations for this adopted plugin.",
+    "command": "node scripts/plugin-forge.mjs upgrade --repo .",
+    "mcp": "{\"name\":\"forge_upgrade\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_repair": {
+    "harnessPrompt": "Show available repairs and identify changes requiring manual review.",
+    "command": "node scripts/plugin-forge.mjs repair --repo .",
+    "mcp": "{\"name\":\"forge_repair\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "repair [--repo <dir>] [--finding <code>] [--dry-run] [--apply --plan-digest <sha256>]": {
+    "harnessPrompt": "Show available repairs and identify changes requiring manual review.",
+    "command": "node scripts/plugin-forge.mjs repair --repo .",
+    "mcp": "{\"name\":\"forge_repair\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_rollback": {
+    "harnessPrompt": "Preview restoration of the last uncommitted migration without changing the index.",
+    "command": "node scripts/plugin-forge.mjs rollback --repo .",
+    "mcp": "{\"name\":\"forge_rollback\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "rollback [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]": {
+    "harnessPrompt": "Preview restoration of the last uncommitted migration without changing the index.",
+    "command": "node scripts/plugin-forge.mjs rollback --repo .",
+    "mcp": "{\"name\":\"forge_rollback\",\"arguments\":{\"repo_dir\":\".\"}}"
   }
 }

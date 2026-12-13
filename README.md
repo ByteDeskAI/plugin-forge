@@ -58,6 +58,10 @@ Run via MCP (`plugin-forge` stdio server) or CLI (`node scripts/plugin-forge.mjs
 - `forge_status` / `status`
 - `forge_diff` / `diff`
 - `forge_adopt` / `adopt`
+- `forge_plan` / `plan`
+- `forge_upgrade` / `upgrade`
+- `forge_repair` / `repair`
+- `forge_rollback` / `rollback`
 - `forge_inspect` / `inspect`
 - `forge_init_plugin` / `init`
 - `forge_add_site` / `add-site`

@@ -4,6 +4,8 @@ import { lstatSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { planAdoption, readAdoptionFiles } from './adoption.mts';
 import { inspectPlugin } from './inspect.mts';
+import { planMigration } from './upgrade.mts';
+import { applyRecoverable } from './recovery.mts';
 import { fileTransaction, type FileChange } from './transaction.mts';
 
 const intents = ['adopt', 'upgrade', 'repair', 'prepare-release'] as const;
@@ -68,7 +70,7 @@ interface PreparedPlan {
   readonly edits: readonly FileChange[];
 }
 
-interface Proposal {
+export interface Proposal {
   readonly edits: readonly FileChange[];
   readonly conflicts?: readonly string[];
   readonly findings?: readonly PlanFinding[];
@@ -77,6 +79,8 @@ interface Proposal {
 type PlannerRegistry<TRequest extends PlanRequest> = Readonly<Partial<Record<PlanIntent, (input: TRequest) => Proposal>>>;
 
 const planners: PlannerRegistry<PlanRequest> = {
+  upgrade: planMigration,
+  repair: planMigration,
   adopt: ({ repoDir }) => ({ edits: planAdoption(repoDir) }),
 };
 
@@ -145,6 +149,14 @@ function prepare(input: PlanRequest, applying: boolean): PreparedPlan {
   findings.push(...(proposal.findings ?? []));
   const conflicts = [...(proposal.conflicts ?? [])];
   const edits = proposal.edits.filter(edit => edit.before !== edit.after);
+  // A repair can proceed only when it covers every reported version mismatch.
+  if (intent === 'upgrade' || intent === 'repair') {
+    for (const [index, finding] of findings.entries()) {
+      if (finding.code === 'version.mismatch' && findings.some(entry => entry.code === '008-version-parity') && edits.some(edit => edit.file === finding.file)) {
+        findings[index] = { ...finding, severity: 'info', message: 'Version parity repair included in this plan.' };
+      }
+    }
+  }
   const changes = edits.map(describe);
   // The normalized request deliberately excludes approval and the client-supplied digest.
   const planDigest = createHash('sha256').update(JSON.stringify({
@@ -166,13 +178,17 @@ export function applyChanges(input: ApplyRequest): ApplyResult {
   if (input.planDigest !== preview.planDigest) throw new PlanError('STALE_PLAN', 'The plan changed. Preview the current changes again.');
   if (!preview.ok) throw new PlanError('CONFLICT', 'Resolve conflicts and inspection errors before applying this plan.');
   try {
-    fileTransaction.apply(repoDir, edits);
+    if (edits.length && (input.intent === 'upgrade' || input.intent === 'repair')) {
+      applyRecoverable(repoDir, edits, preview.planDigest);
+    } else {
+      fileTransaction.apply(repoDir, edits);
+    }
   } catch (error) {
     if (error instanceof AggregateError) throw new PlanError('CONFLICT', 'Rollback was incomplete. Inspect the working tree before retrying.');
     if (error instanceof Error && error.message.startsWith('Stale file')) {
       throw new PlanError('STALE_PLAN', 'Files changed during application. Preview the current changes again.');
     }
-    throw new PlanError('CONFLICT', 'The file transaction failed. Check repository paths and permissions.');
+    throw new PlanError('CONFLICT', 'The file transaction failed. Check paths and permissions. Git migrations require committed metadata and clean target files.');
   }
   return { ok: true, planDigest: preview.planDigest, changedFiles: edits.map(edit => edit.file), findings: preview.findings };
 }

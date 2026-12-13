@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 0.10.0 (2026-12-13)
+
+- Preview and apply ownership-aware migrations, repair version drift and recover uncommitted upgrades.
+
 ## 0.9.0 (2026-12-13)
 
 - Preview and apply repository adoption, then compare offline changes against a versioned baseline.

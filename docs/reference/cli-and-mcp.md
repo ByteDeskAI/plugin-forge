@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: CLI & MCP Reference
-description: Complete matrix of all 16 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
+description: Complete matrix of all 20 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.9.0
-  at: "2026-12-13T20:50:22Z"
-stale_after: "2027-06-11T20:50:22Z"
+  by: plugin-forge/0.10.0
+  at: "2026-12-13T20:54:38Z"
+stale_after: "2027-06-11T20:54:38Z"
 ---
 
 # CLI & MCP Reference
@@ -16,13 +16,17 @@ Plugin Forge exposes identical capabilities through its zero-dependency Node.js 
 
 New websites open command examples on **Ask your harness**. Set `harnessPrompt` beside each installer and quickstart `command`. Use `command-examples.json` for the corresponding requests in published documentation. Include the exact CLI syntax and verified MCP equivalents. For independent commands in one block, provide `steps` with a request and exact command for each operation. Readers can then select one step or copy the whole sequence.
 
-## Complete 16-Tool Matrix
+## Complete 20-Tool Matrix
 
 | MCP Tool | CLI Command & Key Flags | Purpose |
 | :--- | :--- | :--- |
 | `forge_status` | `status [--repo <dir>]` | Show adoption status, capabilities and a summary of changes in this repository. |
 | `forge_diff` | `diff [--repo <dir>]` | Compare selected local files to the adopted baseline without network access. |
 | `forge_adopt` | `adopt [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]` | Preview the four adoption files and flag conflicts without writing anything. |
+| `forge_plan` | `plan [--repo <dir>]` | Show the proposed upgrade and any conflicts without writing files. |
+| `forge_upgrade` | `upgrade [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]` | Preview supported migrations for this adopted plugin. |
+| `forge_repair` | `repair [--repo <dir>] [--finding <code>] [--dry-run] [--apply --plan-digest <sha256>]` | Show available repairs and identify changes requiring manual review. |
+| `forge_rollback` | `rollback [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]` | Preview restoration of the last uncommitted migration without changing the index. |
 | `forge_inspect` | `inspect [--repo <dir>]` | Read identity, harness and workflow files, ownership suggestions, SHA-256 hashes and structured findings offline. |
 | `forge_init_plugin` | `init <dir> --name <slug> [--display-name <title>] [--description <text>] [--author <owner>] [--custom-domain <host>] [--no-site] [--no-rulebook] [--dry-run]` | Scaffold a complete multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, `.rules/` subscribed to `rulebook-global-hub`, and local workflows |
 | `forge_add_site` | `add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dirs ".,site"] [--commit-mode pr\|direct] [--dry-run]` | Attach and configure a new site while keeping existing site files and workflows. If `site/deploy.config.json` exists, report validation results and zero writes unless `--overwrite` or MCP `overwrite: true` is set. |
@@ -74,3 +78,19 @@ MCP calls must use the declared property names and types. Unknown arguments, mis
 The version 1 schemas live in `schemas/forge/`. The manifest records identity, detected capabilities and the Forge version taking the snapshot. The template revision stays null when provenance is unknown. The baseline records SHA-256 hashes of selected files. The migrations ledger starts empty.
 
 For partial adoption, edit `.forge/policy.json`. Add exact selected paths to `excluded` or set a path in `owners` to `plugin`, `shared`, `rulebook`, `template` or `forge`. Keep overrides and exclusions disjoint. Other paths remain outside management. Invalid or partial metadata requires review. See the [fleet baseline](../architecture/fleet-baseline.md) for ownership guidance.
+
+## Review migrations and repairs
+
+Commit the adoption metadata and affected paths before an upgrade. The plan command previews the same changes as upgrade. Repair can filter by one finding with `--finding` or the MCP `finding` argument. Preview each operation first. To apply it, supply its own reviewed digest using the same flags as adoption. Changing the repository, selected inputs or proposal invalidates that digest.
+
+| Area | Handling |
+| --- | --- |
+| 001 Rulebook and 002 packages | Report legacy subscriptions or dependencies for the owning tools. Review imports and regenerate dependency locks together. |
+| 003 Marketplace | Rewrite recognized default catalog references. Preserve aliases and custom installer text. |
+| 004 Workflows, 005 Dependabot and 006 hooks | Compare against known generated files. Preserve recognized local preambles and schedules. Ambiguous custom files need review. |
+| 007 Site config | Normalize recognized registry and OKF configuration. |
+| 008 Version parity | Use the adopted primary version when it is unchanged. Select `version.mismatch` for this repair alone. |
+| 009 Template | Delegate shared design updates to the canonical template. |
+| 010 SPI | Normalize recognized contract declarations. Review unknown provider details separately. |
+
+Validate the resulting diff before committing. The ledger records applied migrations and refreshes only the affected baseline entries. In a Git worktree, rollback uses the original committed files and a local receipt of paths and hashes. It can recover an interrupted migration when each affected file still matches a known state. Preview rollback again to get its own digest. A changed commit, index or later edits can prevent restoration. Rollback leaves Git history intact. Outside Git, caught write errors use transaction recovery only.

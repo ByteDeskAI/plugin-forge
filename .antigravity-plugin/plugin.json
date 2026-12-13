@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Scaffold multi-harness marketplace plugins and React + Vite websites, sync the public plugin-full pack from ryanhelms/rulebook-global-hub, check documentation and release readiness, and publish through Helms-AI/marketplace and Cloudflare.",
   "author": "ryanhelms",
   "repository": "https://github.com/Helms-AI/plugin-forge",

@@ -5,9 +5,9 @@ description: Overview of the five shipped Plugin Forge skills, zero-dependency l
 status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
-  by: plugin-forge/0.9.0
-  at: "2026-12-13T20:50:22Z"
-stale_after: "2027-06-11T20:50:22Z"
+  by: plugin-forge/0.10.0
+  at: "2026-12-13T20:54:38Z"
+stale_after: "2027-06-11T20:54:38Z"
 ---
 
 # Skills & Architecture Reference
@@ -32,7 +32,7 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 - **`scripts/spi-plugin-lifecycle.mjs`:** Harness SPI v0.2 `exec` wire handler providing `plugin-lifecycle@0.1` (`audit`, `validate-deploy`, `scaffold`, `configure-deploy`, `bump-version`, `vendor`, `spi.ping`).
 - **`scripts/verify-site-template.mjs`** checks the bundled site in a disposable plugin using the dependencies installed in `templates/site/`. See [template verification](../workflows/autonomous-deploy.md#verify-the-bundled-site).
 - **`lib/spi-port.mjs` & `lib/spi-port.d.mts`:** Zero-dependency Harness SPI v0.2 IoC consumer (`rulebook-engine@0.1`, `secret-provider@0.1`) and guarded `plugin-lifecycle@0.1` provider registration.
-- **`lib/mcp.mjs`:** Zero-dependency JSON-RPC 2.0 stdio server implementing `initialize`, `ping`, `tools/list`, and `tools/call` across all 16 tools.
+- **`lib/mcp.mjs`:** Zero-dependency JSON-RPC 2.0 stdio server implementing `initialize`, `ping`, `tools/list`, and `tools/call` across all 20 tools.
 - **`lib/scaffold.mjs`:** `initPlugin`, `addSite`, `wireRulebook` (via `rulebook-engine@0.1` SPI with `PATH`/`npx` and portable v3 fallback). Defaults to `DEFAULT_RULEBOOK_HUB = "rulebook-global-hub"`, copies `templates/site/` into `site/`, seeds native deployment rules from `templates/rules/` without replacing local rules, installs executable `.githooks/pre-commit` at the repo root (and activates `core.hooksPath` inside Git repos), and wires root `.gitignore`, `package.json` scripts, and workflows.
 - **`lib/deploy.mjs`** delegates to the template’s local scripts. Both standalone sites and nested sites use the same read-only GitHub access checks.
 - **`lib/docs.mjs`:** `initDocs` (scaffolds OKF 0.2 `docs/`) and `checkDocs` (delegates to `@helms-ai/docs/check` when installed, with a deterministic stdlib fallback).
@@ -69,5 +69,5 @@ Both sites use `@helms-ai/tokens` for the Helms themes and `@helms-ai/ui` for sh
 ## Related Documentation
 
 - Return to [Plugin Forge Overview](../getting-started/overview.md).
-- Inspect all 16 commands and flags in [CLI & MCP Reference](cli-and-mcp.md).
+- Inspect all 20 commands and flags in [CLI & MCP Reference](cli-and-mcp.md).
 - Review operational workflows: [OKF 0.2 Documentation](../workflows/okf-docs.md), [Rulebook Hub & Pre-Commit Docs Sync](../workflows/rulebook-and-precommit.md), and [Autonomous Cloudflare Deploy](../workflows/autonomous-deploy.md).
