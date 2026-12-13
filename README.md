@@ -63,6 +63,7 @@ Run via MCP (`plugin-forge` stdio server) or CLI (`node scripts/plugin-forge.mjs
 - `forge_repair` / `repair`
 - `forge_rollback` / `rollback`
 - `forge_check` / `check`
+- `forge_site_check` / `site-check`
 - `forge_inspect` / `inspect`
 - `forge_init_plugin` / `init`
 - `forge_add_site` / `add-site`

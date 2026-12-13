@@ -453,5 +453,15 @@
     "harnessPrompt": "Check lifecycle findings and show a Markdown summary without running the plugin.",
     "command": "node scripts/plugin-forge.mjs check --repo .",
     "mcp": "{\"name\":\"forge_check\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_site_check": {
+    "harnessPrompt": "Compare this site with the reviewed template and report package, documentation and deployment issues.",
+    "command": "node scripts/plugin-forge.mjs site-check --repo .",
+    "mcp": "{\"name\":\"forge_site_check\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "site-check [--repo <dir>]": {
+    "harnessPrompt": "Compare this site with the reviewed template and report package, documentation and deployment issues.",
+    "command": "node scripts/plugin-forge.mjs site-check --repo .",
+    "mcp": "{\"name\":\"forge_site_check\",\"arguments\":{\"repo_dir\":\".\"}}"
   }
 }

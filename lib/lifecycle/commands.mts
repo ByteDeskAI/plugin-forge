@@ -1,3 +1,4 @@
+import { checkPluginSite, type SiteReport } from './site.mts';
 import { checkPlugin, type CheckReport, type FailOn } from './check.mts';
 import { validateToolArguments } from './arguments.mts';
 import { inspectPlugin, type InspectionRequest, type InspectionResult } from './inspect.mts';
@@ -38,7 +39,7 @@ export interface InvalidRequest {
   readonly error: string;
 }
 
-export type CommandResult = InspectionResult | DriftReport | StatusReport | ChangePlan | ApplyResult | RollbackReport | CheckReport | InvalidRequest;
+export type CommandResult = InspectionResult | DriftReport | StatusReport | ChangePlan | ApplyResult | RollbackReport | CheckReport | SiteReport | InvalidRequest;
 
 const repoField: ToolField = { type: 'string', description: 'Plugin directory. Defaults to the working directory.' };
 const repoSchema: ToolSchema = { type: 'object', additionalProperties: false, properties: { repo_dir: repoField } };
@@ -76,6 +77,12 @@ const commands: readonly Command<LifecycleRequest, CommandResult>[] = [
     inputSchema: { ...repoSchema, properties: { ...repoSchema.properties,
       fail_on: { type: 'string', enum: ['error', 'warn', 'never'], description: 'Default error. Use warn for a stricter gate or never for advisory checks.' } } },
     execute: checkPlugin,
+  },
+  {
+    name: 'forge_site_check',
+    description: 'Compare the shared design and package locks to the reviewed website template offline.',
+    inputSchema: repoSchema,
+    execute: checkPluginSite,
   },
   {
     name: 'forge_status',

@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- Version 0.12.0 adds [site compatibility checks](reference/cli-and-mcp.md) and workflow integration for new scaffolds.
+
 - Version 0.11.0 adds [lifecycle reports](reference/cli-and-mcp.md) and [staged and optional pre-push checks](workflows/rulebook-and-precommit.md).
 
 - Version 0.10.0 adds [reviewed migrations, repairs and rollback](reference/cli-and-mcp.md).

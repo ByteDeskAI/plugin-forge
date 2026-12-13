@@ -1,4 +1,7 @@
 // Offline CI diagnostics only. Never invoke the inspected repository's hooks or scripts.
+import { checkPluginSite } from './site.mts';
+import { join } from 'node:path';
+import { lstatSync } from 'node:fs';
 import { statusPlugin, type StatusReport } from './drift.mts';
 import type { PlanFinding } from './plan.mts';
 import { planMigration } from './upgrade.mts';
@@ -92,6 +95,9 @@ export function checkPlugin({ repoDir, failOn = 'error' }: CheckRequest): CheckR
   const { plugin, version, adoption, state, capabilities } = status;
   const findings: PlanFinding[] = [...status.findings];
   if (adoption === 'adopted') findings.push(...migrationFindings(repoDir));
+  if (capabilities.site && lstatSync(join(repoDir, 'site'), { throwIfNoEntry: false })?.isDirectory()) {
+    findings.push(...checkPluginSite({ repoDir }).findings);
+  }
   findings.sort((a, b) => priority[a.severity] - priority[b.severity]);
   const counts = { error: 0, warn: 0, info: 0 };
   for (const finding of findings) counts[finding.severity]++;

@@ -5,9 +5,9 @@ description: Synchronize shared rules from ryanhelms/rulebook-global-hub and enf
 status: stable
 tags: [rulebook, pre-commit, hooks, docs-parity, governance]
 generated:
-  by: plugin-forge/0.11.0
-  at: "2026-12-13T20:57:48Z"
-stale_after: "2027-06-11T20:57:48Z"
+  by: plugin-forge/0.12.0
+  at: "2026-12-13T21:01:15Z"
+stale_after: "2027-06-11T21:01:15Z"
 ---
 
 # Rulebook Hub & Pre-Commit Docs Sync
@@ -92,4 +92,4 @@ node site/scripts/check-docs-precommit.mjs --staged-files "lib/docs.mjs,docs/ind
 
 New plugin roots include `scripts/check-lifecycle.mts` and executable Git hooks even without a website. Forge preserves existing hook files and configured hook paths. Existing repositories can chain the helper before the documentation check, then activate the tracked hooks with `git config core.hooksPath .githooks`. The lifecycle check reads staged objects so unstaged edits cannot hide version or metadata discrepancies.
 
-Enable the optional pre-push check with `git config --local forge.prePush true` in a repository using the shipped hooks. It validates the commits being pushed without contacting a service. Run the [lifecycle report](../reference/cli-and-mcp.md) to inspect the working tree separately.
+Enable the optional pre-push check with `git config --local forge.prePush true` in a repository using the shipped hooks. It validates the tip of each outgoing non-deleted ref without contacting a service. Run the [lifecycle report](../reference/cli-and-mcp.md) to inspect the working tree separately.

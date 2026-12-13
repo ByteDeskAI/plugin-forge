@@ -1,3 +1,4 @@
+import { checkDesign, designRevision } from './design.mts';
 import { isUtf8 } from 'node:buffer';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -207,10 +208,13 @@ export function planAdoption(repoDir: string): readonly FileChange[] {
     // Preserve the original snapshot, including local drift, exclusions and applied migrations.
     return [];
   }
+  const nested = inspection.files.some(file => ['site/deploy.config.json', 'site/plugin.site.json', 'site/package.json'].includes(file.path));
+  const templateRevision = inspection.capabilities.site && checkDesign(nested ? join(repoDir, 'site') : repoDir).ok
+    ? designRevision : null;
   const state: AdoptionState = {
     manifest: {
       schemaVersion: 1, plugin: inspection.plugin, version: inspection.version,
-      forgeVersion: forgeVersion(), templateRevision: null, capabilities: inspection.capabilities,
+      forgeVersion: forgeVersion(), templateRevision, capabilities: inspection.capabilities,
     },
     baseline: { schemaVersion: 1, files: inspection.files },
     policy: { schemaVersion: 1, unknown: 'preserve', excluded: [], owners: {} },

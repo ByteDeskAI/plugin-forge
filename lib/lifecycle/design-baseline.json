@@ -1,0 +1,44 @@
+{
+  "revision": "45325e8be3fbcd51c8c1b34ba034183ff0b0934c",
+  "dependencies": {
+    "@helms-ai/docs": "^0.3.3",
+    "@helms-ai/tokens": "^0.15.2",
+    "@helms-ai/ui": "^0.19.4"
+  },
+  "imports": [
+    "@helms-ai/ui/css/fonts.css",
+    "@helms-ai/tokens/index.css",
+    "@helms-ai/ui/css/index.css",
+    "@helms-ai/docs/styles.css",
+    "./styles/site.css",
+    "@helms-ai/ui/css/fonts/OFL-geist.txt?url&no-inline",
+    "@helms-ai/ui/css/fonts/OFL-geist-mono.txt?url&no-inline",
+    "@helms-ai/ui/css/fonts/OFL-space-grotesk.txt?url&no-inline"
+  ],
+  "files": [
+    {
+      "path": "src/styles/site.css",
+      "sha256": "c6ecc0a18fb491e3ee816081f22b3210dafbf46701b860b479ecb246446f594b"
+    },
+    {
+      "path": "src/styles/guide-site.css",
+      "sha256": "7d9d60062c0dcf8a8b67d083f5d17df657426b91d141b5668d85b3d3dff0aa88"
+    },
+    {
+      "path": "src/templates/GuideSite.tsx",
+      "sha256": "a878b972aa204398919c66ec083a5a73b93fa7ab92a85c244b9ac87f50d6b6a3"
+    },
+    {
+      "path": "src/templates/Shell.tsx",
+      "sha256": "934a7a1117843eb162a58d1e091ebcf0c98bc811715057df28551f31c1420e77"
+    },
+    {
+      "path": "src/organisms/GuideSearch.tsx",
+      "sha256": "270a1da99342a702f65b8208968755b1e7b8ad648a4ff3e43979398bb30c6c3a"
+    },
+    {
+      "path": "src/DesignSystem.spec.ts",
+      "sha256": "fcb1863b52faf31a7ec527737214d8e0719b7aebb3e633677a88bff34cf63775"
+    }
+  ]
+}

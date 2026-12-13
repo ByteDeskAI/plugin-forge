@@ -81,7 +81,7 @@ export const inspectionPaths: readonly string[] = owners.flatMap(owner => select
 
 type Report = (id: InspectionId, path: string, message: string, remediation: string, severity?: InspectionFinding['severity']) => void;
 
-function readSelected(repo: string, path: string, report: Report): Buffer | undefined {
+export function readSelected(repo: string, path: string, report: Report): Buffer | undefined {
   const parts = path.split('/');
   let current = repo;
   try {

@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: CLI & MCP Reference
-description: Complete matrix of all 21 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
+description: Complete matrix of all 22 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.11.0
-  at: "2026-12-13T20:57:48Z"
-stale_after: "2027-06-11T20:57:48Z"
+  by: plugin-forge/0.12.0
+  at: "2026-12-13T21:01:15Z"
+stale_after: "2027-06-11T21:01:15Z"
 ---
 
 # CLI & MCP Reference
@@ -16,7 +16,7 @@ Plugin Forge exposes identical capabilities through its zero-dependency Node.js 
 
 New websites open command examples on **Ask your harness**. Set `harnessPrompt` beside each installer and quickstart `command`. Use `command-examples.json` for the corresponding requests in published documentation. Include the exact CLI syntax and verified MCP equivalents. For independent commands in one block, provide `steps` with a request and exact command for each operation. Readers can then select one step or copy the whole sequence.
 
-## Complete 21-Tool Matrix
+## Complete 22-Tool Matrix
 
 | MCP Tool | CLI Command & Key Flags | Purpose |
 | :--- | :--- | :--- |
@@ -28,6 +28,7 @@ New websites open command examples on **Ask your harness**. Set `harnessPrompt` 
 | `forge_repair` | `repair [--repo <dir>] [--finding <code>] [--dry-run] [--apply --plan-digest <sha256>]` | Show available repairs and identify changes requiring manual review. |
 | `forge_rollback` | `rollback [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]` | Preview restoration of the last uncommitted migration without changing the index. |
 | `forge_check` | `check [--repo <dir>] [--fail-on <level>]` | Check lifecycle findings and show a Markdown summary without running the plugin. |
+| `forge_site_check` | `site-check [--repo <dir>]` | Compare this site with the reviewed template and report package, documentation and deployment issues. |
 | `forge_inspect` | `inspect [--repo <dir>]` | Read identity, harness and workflow files, ownership suggestions, SHA-256 hashes and structured findings offline. |
 | `forge_init_plugin` | `init <dir> --name <slug> [--display-name <title>] [--description <text>] [--author <owner>] [--custom-domain <host>] [--no-site] [--no-rulebook] [--dry-run]` | Scaffold a complete multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, `.rules/` subscribed to `rulebook-global-hub`, and local workflows |
 | `forge_add_site` | `add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dirs ".,site"] [--commit-mode pr\|direct] [--dry-run]` | Attach and configure a new site while keeping existing site files and workflows. If `site/deploy.config.json` exists, report validation results and zero writes unless `--overwrite` or MCP `overwrite: true` is set. |
@@ -103,3 +104,11 @@ The check command and `forge_check` return structured findings, counts, capabili
 The composite action at the repository root accepts the same threshold through `fail-on`. In consumer workflows, pin the Forge action to the reviewed release commit. Check out the target without persisted credentials and grant read-only contents access. Forge runs its own workflow on pull requests, manual dispatch and Mondays at 08:17 UTC. Review the job summary before applying suggested changes.
 
 On a fresh scaffold, Forge creates the four adoption files after generating the plugin. For an existing project use the reviewed [adoption procedure](cli-and-mcp.md#adopt-an-existing-plugin). See the [local hook guide](../workflows/rulebook-and-precommit.md).
+
+## Check site compatibility
+
+Use the site check on a plugin root or standalone site. It compares six shared design files, the ordered style and font imports, and package ranges against [the reviewed template](https://github.com/Helms-AI/plugin-site-template/tree/45325e8be3fbcd51c8c1b34ba034183ff0b0934c). It also checks npm lock data, documentation mounts and local deployment files. A changed file may be an intentional customization. Review the template’s design sync preview before updating it. No site files are overwritten.
+
+Adoption records this template revision when the design matches. It identifies a matching design baseline without asserting who generated the original repository. The normal check includes results for nested plugin sites. Forge also compares its bundled design and the upstream default branch during scheduled and manual checks.
+
+New repositories receive a read-only workflow pinned to [Forge 0.11.0](https://github.com/Helms-AI/plugin-forge/commit/063e525ea1f3386ee7799bcdfe01e371d517c077). That version provides the initial lifecycle report. Update the pin to a reviewed later commit to include new checks.

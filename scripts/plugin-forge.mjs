@@ -54,6 +54,7 @@ function usage() {
       'Usage:',
       '  plugin-forge mcp',
       '  plugin-forge check [--repo <dir>] [--fail-on error|warn|never]',
+      '  plugin-forge site-check [--repo <dir>]',
       '  plugin-forge plan [--repo <dir>]',
       '  plugin-forge upgrade [--repo <dir>] [--dry-run | --apply --plan-digest <sha256>]',
       '  plugin-forge repair [--repo <dir>] [--finding <code>] [--dry-run | --apply --plan-digest <sha256>]',
@@ -87,11 +88,11 @@ if (!cmd || cmd === 'help' || cmd === '--help') {
   usage();
 } else if (cmd === 'mcp') {
   serveMcp();
-} else if (lifecycleTools.some(tool => tool.name === 'forge_' + cmd)) {
+} else if (lifecycleTools.some(tool => tool.name === 'forge_' + cmd.replaceAll('-', '_'))) {
   const options = Object.fromEntries(Object.entries(flags).map(([key, value]) =>
     [key === 'repo' ? 'repo_dir' : key.replaceAll('-', '_'), value]));
   if (positionals.length) out({ ok: false, error: 'Unexpected positional arguments. Use --repo <dir>.' });
-  else out(runLifecycleCommand('forge_' + cmd, options));
+  else out(runLifecycleCommand('forge_' + cmd.replaceAll('-', '_'), options));
 } else if (cmd === 'init') {
   const dir = positionals[0] || flags.dir;
   if (!dir) {

@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 0.12.0 (2026-12-13)
+
+- Compare site designs and dependencies offline, record matching template revisions and include a pinned check workflow for new plugins.
+
 ## 0.11.0 (2026-12-13)
 
 - Check plugin changes in Git hooks and GitHub Actions and initialize adoption metadata for new plugins.
