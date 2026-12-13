@@ -17,4 +17,4 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Helms-AI/plugin-forge@c591255f3f6c005bc31c06f7cfdfca9cbafbc4a1 # 0.13.0
+      - uses: Helms-AI/plugin-forge@5e2386306f3ebb3aa7769f4b42803f0b9eb6d650 # 0.14.0

@@ -503,5 +503,21 @@
     "harnessPrompt": "Check publication for this checkout and show individual target evidence.",
     "command": "node scripts/plugin-forge.mjs release-status --repo .",
     "mcp": "{\"name\":\"forge_release_status\",\"arguments\":{\"repo_dir\":\".\"}}"
-  }
+  },
+  "node scripts/plugin-forge.mjs inspect --repo \"$repo\"\nnode scripts/plugin-forge.mjs status --repo \"$repo\"\nnode scripts/plugin-forge.mjs adopt --repo \"$repo\" --dry-run": "Inspect this plugin and preview adoption without changing files.",
+  "node scripts/plugin-forge.mjs adopt --repo \"$repo\" --apply --plan-digest \"$digest\"\nnode scripts/plugin-forge.mjs diff --repo \"$repo\"": "Apply the reviewed adoption digest and check the resulting baseline for drift.",
+  "git -C \"$REPO\" status --short --branch\nnode \"$FORGE_CLI\" inspect --repo \"$REPO\"\nnode \"$FORGE_CLI\" status --repo \"$REPO\"\nnode \"$FORGE_CLI\" check --repo \"$REPO\" --fail-on error": "Show the branch and working changes, inspect the plugin and run lifecycle checks with errors blocking.",
+  "node \"$FORGE_CLI\" check --repo \"$REPO\" --fail-on error": "Run the lifecycle check and explain any blocking errors.",
+  "node \"$FORGE_CLI\" spi status\nnode \"$FORGE_CLI\" spi explain --repo \"$REPO\"": "Show registered SPI providers and explain the selection for this repository.",
+  "node \"$FORGE_CLI\" release-plan --repo \"$REPO\"": "Recommend a release version from the repository history.",
+  "node \"$FORGE_CLI\" prepare-release --repo \"$REPO\" --version \"$VERSION\" --note \"$NOTE\"": "Preview the proposed version and release note across all affected files.",
+  "node \"$FORGE_CLI\" prepare-release --repo \"$REPO\" --version \"$VERSION\" --note \"$NOTE\" --apply --plan-digest \"$DIGEST\"": "Apply the reviewed release digest locally and leave publication to the release workflow.",
+  "node scripts/plugin-forge.mjs repair --repo \"$repo\" --finding version.mismatch --dry-run": "Preview repairs limited to version mismatches.",
+  "node scripts/plugin-forge.mjs repair --repo \"$repo\" --finding version.mismatch --apply --plan-digest \"$digest\"\nnode scripts/plugin-forge.mjs repair --repo \"$repo\" --finding version.mismatch --dry-run\nnode scripts/plugin-forge.mjs check --repo \"$repo\"": "Apply the approved version repair, repeat the preview and check the plugin.",
+  "node scripts/plugin-forge.mjs plan --repo \"$repo\"": "List planned plugin migrations without applying changes.",
+  "node scripts/plugin-forge.mjs upgrade --repo \"$repo\" --apply --plan-digest \"$digest\"\nnode scripts/plugin-forge.mjs upgrade --repo \"$repo\" --dry-run\nnode scripts/plugin-forge.mjs check --repo \"$repo\"": "Apply the reviewed upgrade, check for remaining migrations and run lifecycle checks.",
+  "node scripts/plugin-forge.mjs rollback --repo \"$repo\" --dry-run": "Preview restoring the last uncommitted migration.",
+  "node scripts/plugin-forge.mjs rollback --repo \"$repo\" --apply --plan-digest \"$rollback_digest\"": "Restore the last migration using its reviewed rollback digest.",
+  "node \"$FORGE_CLI\" verify-release --repo \"$REPO\" --version \"$VERSION\" --revision \"$MERGED_SHA\"": "Verify each publication target against the merged revision and release version.",
+  "node \"$FORGE_CLI\" release-status --repo \"$REPO\" --version \"$VERSION\" --revision \"$MERGED_SHA\" --targets site,docs": "Recheck only the site and documentation for the specified release revision."
 }

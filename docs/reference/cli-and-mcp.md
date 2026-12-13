@@ -5,9 +5,9 @@ description: Complete matrix of all 26 Plugin Forge CLI subcommands, flags, and 
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.14.0
-  at: "2026-12-13T21:09:57Z"
-stale_after: "2027-06-11T21:09:57Z"
+  by: plugin-forge/1.0.0
+  at: "2026-12-13T21:15:02Z"
+stale_after: "2027-06-11T21:15:02Z"
 ---
 
 # CLI & MCP Reference
@@ -115,7 +115,7 @@ Use the site check on a plugin root or standalone site. It compares six shared d
 
 Adoption records this template revision when the design matches. It identifies a matching design baseline without asserting who generated the original repository. The normal check includes results for nested plugin sites. Forge also compares its bundled design and the upstream default branch during scheduled and manual checks.
 
-New repositories receive a read-only workflow pinned to [Forge 0.13.0](https://github.com/Helms-AI/plugin-forge/commit/c591255f3f6c005bc31c06f7cfdfca9cbafbc4a1). That version includes offline design and package checks. Update the pin to a reviewed later commit to include new checks.
+New repositories receive a read-only workflow pinned to [Forge 0.14.0](https://github.com/Helms-AI/plugin-forge/commit/5e2386306f3ebb3aa7769f4b42803f0b9eb6d650). That version includes offline design and package checks. Update the pin to a reviewed later commit to include new checks.
 
 ## Prepare a release and check publication
 

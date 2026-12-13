@@ -1,13 +1,13 @@
 ---
 type: Architecture
 title: Skills & Architecture Reference
-description: Overview of the five shipped Plugin Forge skills, zero-dependency lib/ modules, bundled templates/site/ architecture, lockstep manifest list, and vendor.json boundary.
+description: Overview of the eleven shipped Plugin Forge skills, zero-dependency lib/ modules, bundled templates/site/ architecture, lockstep manifest list, and vendor.json boundary.
 status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
-  by: plugin-forge/0.14.0
-  at: "2026-12-13T21:09:57Z"
-stale_after: "2027-06-11T21:09:57Z"
+  by: plugin-forge/1.0.0
+  at: "2026-12-13T21:15:02Z"
+stale_after: "2027-06-11T21:15:02Z"
 ---
 
 # Skills & Architecture Reference
@@ -16,13 +16,19 @@ Plugin Forge runs with zero external npm runtime dependencies in its plugin root
 
 ## Shipped Agent Skills (`skills/`)
 
-All five skills are shipped in `vendor.json` and mounted read-only into this documentation site via `site/deploy.config.json`:
+All eleven skills are shipped in `vendor.json` and mounted read-only into this documentation site via `site/deploy.config.json`:
 
 | Skill | Primary MCP Tools | Responsibility |
 | :--- | :--- | :--- |
 | `forge-new` | `forge_init_plugin`, `forge_validate_deploy`, `forge_audit`, `forge_setup_github` | Scaffold and fully configure a new multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, and `rulebook-global-hub` |
 | `forge-site` | `forge_add_site`, `forge_configure_deploy`, `forge_setup_github`, `forge_validate_deploy` | Attach, configure, validate or preview a plugin website and check GitHub deployment access |
 | `forge-audit` | `forge_audit`, `forge_validate_deploy`, `forge_check_docs`, `forge_setup_github` | Audit manifest parity, `vendor.json` hygiene, Rulebook v3 `hubs[]` alignment, pre-commit hook wiring, OKF 0.2 docs, and strict Claude validation |
+| `forge-adopt` | `forge_inspect`, `forge_adopt`, `forge_diff` | Review ownership and record a baseline for an existing plugin. |
+| `forge-develop` | `forge_status`, `forge_check`, `forge_site_check` | Check local changes, hook setup and site parity before opening a pull request. |
+| `forge-upgrade` | `forge_diff`, `forge_plan`, `forge_upgrade`, `forge_rollback` | Preview migrations, apply a reviewed plan and check for remaining drift. |
+| `forge-repair` | `forge_inspect`, `forge_plan`, `forge_repair`, `forge_rollback` | Repair supported drift while preserving local customizations. |
+| `forge-doctor` | `forge_inspect`, `forge_status`, `forge_check` | Diagnose a failing check and identify the owner of each fix. |
+| `forge-verify` | `forge_release_status`, `forge_verify_release` | Confirm publication against a merged revision and retry pending targets. |
 | `forge-rules` | `forge_sync_rules`, `forge_sync_deps`, `forge_validate_deploy` | Keep canonical `.rules/` synced across 1-to-many Rulebook v3 hubs (with v1/v2 migration & strict `locked: true` awareness) and update `@helms-ai/*` dependencies |
 | `forge-release` | `forge_validate_deploy`, `forge_configure_deploy`, `forge_setup_github`, `forge_release_plan`, `forge_prepare_release`, `forge_audit`, `forge_verify_release` | Execute the autonomous pre-deploy gate, lockstep version bump, build verification, and squash merge after required checks and reviews |
 

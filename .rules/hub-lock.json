@@ -3,14 +3,14 @@
   "resolvedOrder": [
     "rulebook-global-hub"
   ],
-  "pulledAt": "2026-12-13T20:41:55.401Z",
+  "pulledAt": "2026-12-13T21:18:35.083Z",
   "hubs": {
     "rulebook-global-hub": {
       "direct": true,
       "via": [],
       "parents": [],
       "remote": "https://github.com/ryanhelms/rulebook-global-hub.git",
-      "commit": "47a9d23052f10ed7384fe80f74917fc348b39aca",
+      "commit": "4f56b025e4dababcd629c2c94e3c1b610aca0b59",
       "packs": [
         "plugin-full"
       ],
@@ -88,7 +88,7 @@
       "hub": "rulebook-global-hub",
       "source": "rules/stacks/plugin-authoring.md",
       "kind": "rule",
-      "sha256": "74d2df9dde2d4a07fb01dfdd0f534f8a24cc6baf2fcd639ef5937ec80d252eb6",
+      "sha256": "48ec725c7ded4281a94fdb025c69f10444c0eb5f7d8808c31f6a038d6d551788",
       "locked": false,
       "viaHubs": []
     },

@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 1.0.0 (2026-12-13)
+
+- Add six skills for adoption, development, upgrades, repair, diagnosis and release verification. Guide all eleven skills through reviewed lifecycle changes.
+
 ## 0.14.0 (2026-12-13)
 
 - Expose reviewed lifecycle plans and publication evidence through Harness SPI 0.2 alongside the original provider.

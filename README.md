@@ -50,6 +50,12 @@ Copy `plugins/plugin-forge` from `Helms-AI/marketplace` into `~/.gemini/config/p
 | `forge-release` | Auto-configure/validate deploy config, bump versions in lockstep, and ship to marketplace + Cloudflare |
 | `forge-rules` | Sync shared Rulebook v3 hubs (`rulebook-global-hub` + layered/inherited hubs), migrate legacy configs, and update `@helms-ai/*` dependencies |
 | `forge-audit` | Run full cross-harness, local deploy config, vendoring, and strict Claude validation checks |
+| `forge-adopt` | Review ownership and record a baseline for an existing plugin. |
+| `forge-develop` | Check local changes, hook setup and site parity before opening a pull request. |
+| `forge-upgrade` | Preview migrations, apply a reviewed plan and check for remaining drift. |
+| `forge-repair` | Repair supported drift while preserving local customizations. |
+| `forge-doctor` | Diagnose a failing check and identify the owner of each fix. |
+| `forge-verify` | Confirm publication against a merged revision and retry pending targets. |
 
 ## MCP Tools & CLI
 

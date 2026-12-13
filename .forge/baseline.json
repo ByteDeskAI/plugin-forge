@@ -4,37 +4,37 @@
     {
       "path": ".claude-plugin/plugin.json",
       "owner": "shared",
-      "sha256": "63c392ce039026808c2b9536c705905fcc1a6e1e2be890006076688e091734fb"
+      "sha256": "fde8b956539303090aedff69197d0cb0987b28bc79a032be205a2d51b1452213"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "owner": "shared",
-      "sha256": "0c87b7b82db902a49c1dc675883331fc882be025f5e55ce65f1b5cc6dbb3b60e"
+      "sha256": "fcd1fd865e8994353618ed39f56cc8ff21550b9ba64027286937ac640e7cfc98"
     },
     {
       "path": ".antigravity-plugin/plugin.json",
       "owner": "shared",
-      "sha256": "6d882b00dc2da30ed051ab07839f5bf9fdc85b26fb27a0d5f3462cbd17947b18"
+      "sha256": "b4b5379757f998f27d63564c5b985b8e7d23f5ded4998c4758b6033e049ce00b"
     },
     {
       "path": "capabilities.json",
       "owner": "shared",
-      "sha256": "603fdba9698fce17f7f1e5b01e64b3ea86ce4ec7257d478dffb04a970d5f3d9e"
+      "sha256": "cd7d39bfc466e7bd896e4d553804deee96dd9d696f6a15bc2bf382b3689aa2a0"
     },
     {
       "path": "package.json",
       "owner": "shared",
-      "sha256": "77d04e884ffaf64b01fa4a501d5ba68e2ca44550ece5de5d91c4865e69196ad2"
+      "sha256": "998698e01d9c16ea34dafb729ec267900c97eaef2067c033aade8e938bdf9e34"
     },
     {
       "path": "site/package.json",
       "owner": "shared",
-      "sha256": "6e82acdcc736b913e74606f99bf4a469bdb35b1bce382e936066d38a451e52f9"
+      "sha256": "657dbd875fdffc7c5b6bc6fb40b47bfcad9b151c865db22a074ded36528439cc"
     },
     {
       "path": "site/package-lock.json",
       "owner": "shared",
-      "sha256": "0e5964a4c13c8fd08435331f0448be9adc9885ed6d1118ca056683166e02db4a"
+      "sha256": "80c164c416dae1519c20c033c20fc32bedd6cf13970201cc75b7fc04da7f5293"
     },
     {
       "path": "vendor.json",
@@ -94,7 +94,7 @@
     {
       "path": "site/plugin.site.json",
       "owner": "shared",
-      "sha256": "a01d2cdd4882fc990bd241432f3c7c6836247792afab17b665482cfd397ce46b"
+      "sha256": "12aa56d8d75319fe460fd72beac095becccb3aeff6fa0d6679ed8896c82be625"
     },
     {
       "path": "docs/index.md",

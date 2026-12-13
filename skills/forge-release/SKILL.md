@@ -1,24 +1,42 @@
 ---
 name: forge-release
-description: Autonomously configure local deployment settings, verify GitHub Actions secret access, validate silently on every deploy, bump plugin and website versions in lockstep, run strict validation, and ship to Helms-AI/marketplace and Cloudflare after a reviewed merge to main.
+description: Plan and prepare a plugin release, validate coordinated version and documentation changes, follow protected source and marketplace merges, and verify publication.
 ---
 
-# Release and Deploy a Plugin (`forge-release`)
+# Release a plugin
 
-Start with `forge_release_plan` to inspect committed changes and compatibility. Use `forge_validate_deploy`, `forge_configure_deploy`, `forge_setup_github`, `forge_bump_version`, `forge_audit`, and `forge_deploy_plan` for hands-off, repeatable deployments.
+Match actions to the requested scope. A release plan is read-only. Preparation updates local files. Publication uses the repository's reviewed release process. Pass the plugin root as `repo_dir`. CLI examples use `FORGE_CLI` for the installed Forge `scripts/plugin-forge.mjs` and `REPO` for the target checkout.
 
-## Autonomous Pre-Deploy Gate (Do Not Prompt Unless Broken)
+## Select the version
 
-1. **Validate local deployment config + GitHub secrets + package access:** Call `forge_validate_deploy(check_secrets: true)`.
-   - If `needsConfiguration: true` (first deployment or templated placeholders remain), **automatically call `forge_configure_deploy`** to update `deploy.config.json`, `wrangler.jsonc`, `plugin.site.json`, `package.json`, `index.html`, `.github/dependabot.yml`, and local `.github/workflows/*.yml` to the exact repo-specific values, then re-run `forge_validate_deploy(check_secrets: true)`.
-   - When checks fail, use `forge_setup_github` to identify missing or shadowed deployment secrets. Resolve access for the verified repository ID within the approved scope. Treat GitHub App keys and any custom registry secrets separately.
-   - If `ok: true` (`needsUserAction: false`), **proceed silently without asking the user to re-verify deployment settings**.
-   - Proceed with local checks while blocked. Release only after access and workflow checks pass.
-2. **Audit, OKF docs & dependency check:** Run `forge_audit(run_validate: true)`, `forge_check_docs`, and `forge_sync_deps(dry_run: true)`.
-3. **Prepare the release** with `forge_prepare_release`, a newer `version` and a single-line `note`. Review the preview and repeat with the same inputs, `apply` set to true and `plan_digest` set to the returned digest. Check the changelog, site release notes and documentation log. Preserve repository-specific release tooling.
-4. **Build & verify:** Run `npm test`, `node .rules/sync.mjs --check`, `npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run validate:deploy && npm --prefix site run build`, and re-run `forge_validate_deploy(check_secrets: true)`.
-5. **Ship:** Commit using Conventional Commits through the active `.githooks/pre-commit` hook (never bypass with `--no-verify`; update affected `docs/` and `docs/log.md` in the same commit) and merge the reviewed PR into `main`. The repo's local `.github/workflows/deploy-site.yml` validates config, verifies Cloudflare secrets, and deploys version-tagged static assets (`--tag v<version>-<short-sha>`), while `.github/workflows/vendor.yml` opens the versioned PR in `Helms-AI/marketplace`.
+Run `forge_release_plan`. Review `base`, `revision`, `breakingChanges`, `recommendedVersion`, blockers and warnings. The default range starts at the latest committed manifest version change. An explicit `base` must be an ancestor with the same release version. Inspect staged and unstaged changes separately.
 
-6. Verify the marketplace copy against the merged source revision. The SPI vendor check only validates declared files. For plugins with a site, verify the deployment run, HTTPS assets and live version against that revision.
+```sh
+node "$FORGE_CLI" release-plan --repo "$REPO"
+```
 
-7. For public Helms AI releases run `forge_verify_release` with the merged full SHA and expected version. Use `forge_release_status` to retry outstanding targets without publishing again. Check marketplace release completion and required reviews independently. Only report a complete release when each applicable target is confirmed.
+Resolve blockers first. When the recommendation is null, check whether a release was explicitly requested and which changes warrant it. Preserve custom release tooling. For repositories with a site, run `forge_validate_deploy` with `check_secrets` true. If configuration is incomplete, preview `forge_configure_deploy` with `dry_run` true and review proposed workflow and routing changes before applying authorized fixes. Use `forge_setup_github` for access diagnostics by secret name only.
+
+## Prepare one reviewed change
+
+On the release branch, call `forge_prepare_release` with a newer `version` or `patch`, `minor` or `major`, plus a single-line `note`. Review every proposed path, finding and conflict. The CLI defaults to preview.
+
+```sh
+node "$FORGE_CLI" prepare-release --repo "$REPO" --version "$VERSION" --note "$NOTE"
+```
+
+For an authorized, conflict-free change, use the preview's `planDigest` as `plan_digest` with `apply` true. Keep all other inputs identical. With the CLI, set `DIGEST` to the reviewed value.
+
+```sh
+node "$FORGE_CLI" prepare-release --repo "$REPO" --version "$VERSION" --note "$NOTE" --apply --plan-digest "$DIGEST"
+```
+
+Preview again if the digest becomes stale. Inspect the actual diff for manifest and lockfile parity, site release notes, changelog, adoption metadata and the documentation log where present. Update affected OKF concepts and examples. Avoid a second version bump.
+
+## Validate and publish
+
+1. Review dependency drift using `forge_sync_deps` with `dry_run` true. Run the repository tests, Rulebook check and `forge_check_docs` where configured. Build any generated vendor outputs before running `forge_audit` with `run_validate` true.
+2. For a site, run type checks, tests, deployment validation and build. Confirm the built `dist/version.json` matches the target release. Resolve access or configuration failures before publishing.
+3. Commit through the configured hooks using Conventional Commits. Open the source PR, follow required reviews and checks, and squash-merge when authorized. Record the merged full SHA and actual X.Y.Z version.
+4. Follow the source deployment and vendor workflows that apply. For `Helms-AI/marketplace`, check the generated PR's provenance and wait for guard checks and reviews before merging. Verify the marketplace release workflow. An already-vendored version may produce no new PR.
+5. Use `forge-verify` for the merged revision and version. Report the source PR, release version and evidence per target. Continue checking pending results and surface any unresolved blocker without claiming publication.

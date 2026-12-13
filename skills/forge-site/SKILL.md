@@ -1,20 +1,21 @@
 ---
 name: forge-site
-description: Add, auto-configure, check GitHub access for, validate, or preview a self-contained, versioned React+Vite Cloudflare Workers Static Assets website (site/ or standalone) built on @helms-ai/tokens and @helms-ai/ui.
+description: Attach, configure or verify a React and Vite plugin site on Cloudflare Workers Static Assets. Compare shared design, dependency ranges, lockfiles and OKF mounts while preserving local customizations.
 ---
 
-# Manage a Plugin Cloudflare Website (`forge-site`)
+# Manage a plugin site
 
-Use `forge_add_site`, `forge_configure_deploy`, `forge_setup_github`, and `forge_validate_deploy` to attach and maintain a self-contained Cloudflare static website.
+## Identify the layout
 
-## Set up and verify the site
+Start with `forge_inspect` and the repository’s deployment files. Pass the repository root as `repo_dir`. A nested site uses `site/deploy.config.json`. A standalone site keeps that file at its root.
 
-1. **Adding a site (`forge_add_site`):** Stamps the self-contained React + Vite template (`@helms-ai/ui` `PluginSiteTemplate` + `@helms-ai/docs` OKF 0.2 Knowledge Browser) into `site/`, installs tracked `.githooks/pre-commit` at the repo root (and activates `core.hooksPath` if inside Git), initializes canonical OKF 0.2 `docs/` if absent (`forge_init_docs`), auto-detects read-only mounts for `knowledge/`, `references/`, `skills/`, and `commands/` without moving any plugin files, auto-populates `site/plugin.site.json`, wires root `.gitignore` and `package.json` scripts, writes local `.github/workflows/deploy-site.yml`, `sync-ryanhelms-deps.yml`, and `.github/dependabot.yml`, subscribes `.rules/` to the public `plugin-full` pack from `ryanhelms/rulebook-global-hub`, and runs `forge_configure_deploy` automatically.
-2. **Updating templated values automatically before first deploy:** Whenever entering a repository cloned from `Helms-AI/plugin-site-template` (or where `forge_validate_deploy` reports `needsConfiguration: true`), call `forge_configure_deploy` immediately to replace every templated placeholder across `deploy.config.json`, `wrangler.jsonc`, `plugin.site.json`, `package.json`, `index.html`, `.github/dependabot.yml`, and local `.github/workflows/*.yml` with repo-specific values.
-3. Confirm the remote, owner, numeric repository ID, visibility and deployment target. Use the read-only `forge_setup_github` check. For an approved public Helms-AI site, grant the verified repository access to the two selected Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` through authorized organization administration. Private sites on GitHub Free and personal repositories use their own Actions secrets. Never grant access based on topics alone. Recheck with `forge_validate_deploy(check_secrets: true)`.
-   - If secret names are missing or shadowed, resolve their scope before deploying. Verify Cloudflare access only in the deploy step on main. Use the GitHub token with package read permission for builds.
-4. Verify locally before pushing:
-   - `NODE_AUTH_TOKEN=$(gh auth token) npm --prefix site install`
-   - `npm --prefix site run hooks:install`
-   - `npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run validate:deploy && npm --prefix site run build`
-   - Confirm `site/dist/version.json` matches `.claude-plugin/plugin.json`'s `version`.
+- **New site on an existing plugin.** Preview `forge_add_site` with `dry_run` set to true. Review `custom_domain`, `worker_name`, read-only documentation mounts, hooks, Rulebook and local workflows before running the authorized write. A configured site is validated without regeneration by default. Reserve `overwrite` for explicit regeneration.
+- **First deployment.** If `forge_validate_deploy` reports `needsConfiguration`, preview `forge_configure_deploy` with `dry_run` set to true. Verify the repository URL, site path, Worker, domain, selected packs and dependency directories. Protect authored pages, local bindings and customized workflows. Apply the requested configuration and validate again.
+- **Existing site.** Run `forge_site_check` for an offline comparison. Inspect the six shared files, CSS and font-license import order, exact shared package ranges, locks and documentation mounts. A difference may be intentional. Review the report before changing the site.
+
+## Resolve drift and verify
+
+1. For design drift, use the canonical `Helms-AI/plugin-site-template` checkout and run `npm run sync:design -- --check --json <site-directory>` with the absolute target path. Route selected multi-site changes through Helms CTL. Preserve entry code, extension pages, product styles and branding. Use `forge-rules` for package updates.
+2. With dependencies installed, run the site’s typecheck, tests, Rulebook check, deployment validation and build. For a nested site, use `npm --prefix site run typecheck`, `npm --prefix site test`, `npm --prefix site run check:rules`, `npm --prefix site run validate:deploy` and `npm --prefix site run build`. For a standalone site run the same scripts at its root. Compare `dist/version.json` in the site directory with the intended release. Check navigation with the keyboard and inspect narrow and wide layouts.
+3. For deployment access, confirm the remote owner, repository ID, visibility and target. Use the read-only `forge_setup_github` and recheck `forge_validate_deploy` with `check_secrets` set to true. Report missing or shadowed names only. Keep package access, marketplace publishing and deployment grants separate.
+4. Run `forge_site_check` again. On managed plugins review `forge_diff` and `forge_check`. After release, use `forge-verify` for live site and documentation evidence.

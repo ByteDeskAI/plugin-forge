@@ -1,9 +1,9 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.14.0",
+  "version": "1.0.0",
   "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
-  "summary": "CLI and 26-tool MCP server for plugin checks, adoption, migrations, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, read-only GitHub deployment checks, and synced rulebook-global-hub rules.",
+  "summary": "Eleven skills, a CLI and 26 MCP tools to scaffold plugins, adopt existing repositories, check changes, review migrations and verify marketplace and Cloudflare releases.",
   "marketplace": "Helms-AI/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/Helms-AI/plugin-forge",
@@ -59,6 +59,36 @@
       "summary": "Review release recommendations, prepare manifests and release notes together, then verify marketplace and site publication."
     },
     {
+      "kind": "skill",
+      "name": "forge-adopt",
+      "summary": "Review ownership and record a baseline for an existing plugin."
+    },
+    {
+      "kind": "skill",
+      "name": "forge-develop",
+      "summary": "Check local changes, hook setup and site parity before opening a pull request."
+    },
+    {
+      "kind": "skill",
+      "name": "forge-upgrade",
+      "summary": "Preview migrations, apply a reviewed plan and check for remaining drift."
+    },
+    {
+      "kind": "skill",
+      "name": "forge-repair",
+      "summary": "Repair supported drift while preserving local customizations."
+    },
+    {
+      "kind": "skill",
+      "name": "forge-doctor",
+      "summary": "Diagnose a failing check and identify the owner of each fix."
+    },
+    {
+      "kind": "skill",
+      "name": "forge-verify",
+      "summary": "Confirm publication against a merged revision and retry pending targets."
+    },
+    {
       "kind": "mcp",
       "name": "plugin-forge",
       "summary": "Zero-dependency JSON-RPC 2.0 stdio MCP server exposing 26 forge_* tools for scaffolding, OKF docs, GitHub access checks, rulebook sync, auditing, and release automation."
@@ -106,6 +136,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-13",
+      "summary": "Add six skills for adoption, development, upgrades, repair, diagnosis and release verification. Guide all eleven skills through reviewed lifecycle changes."
+    },
     {
       "version": "0.14.0",
       "date": "2026-12-13",

@@ -1,19 +1,21 @@
 ---
 name: forge-rules
-description: Synchronize shared development, docs-parity, pre-commit, Helms UI, and local Cloudflare deploy rules across 1-to-many Rulebook v3 hubs (including ryanhelms/rulebook-global-hub and inherited parent hubs), migrate legacy v1/v2 configs, and keep @helms-ai/* GitHub Packages dependencies updated.
+description: Check or synchronize Rulebook v3 hubs, migrate legacy subscriptions and update shared Helms AI packages. Use for rule projection drift or dependency findings in managed plugins.
 ---
 
-# Sync Shared Rulebook Hubs and Org Dependencies (`forge-rules`)
+# Maintain Rulebook and shared packages
 
-Use `forge_sync_rules`, `forge_sync_deps`, and `forge_validate_deploy` to keep a plugin repo and its website aligned with shared Rulebook v3 (`hubs[]`) hubs and `@helms-ai/*` packages.
+Start with `forge_status` and `forge_check` on the target `repo_dir`. For managed plugins, inspect `forge_diff` and the ownership policy before changing shared inputs. Keep edits scoped to the requested rules or dependency updates.
 
-## Workflow
+## Rulebook
 
-For public plugins, check both `.rules/config.json` and the site’s `deploy.config.json` for the `plugin-full` pack from `ryanhelms/rulebook-global-hub`. Review the lockfile and generated files before publication. Keep private overlays out of public repositories.
+1. Inspect `.rules/config.json` and any site `deploy.config.json`. The public default is the `plugin-full` pack from `ryanhelms/rulebook-global-hub`. Preserve selected packs, hub order, inherited rules and intentional local overlays.
+2. Use `forge_sync_rules` with `check` set to true for a projection check. Review finding `001-rulebook-config` separately. If a legacy v1/v2 subscription needs an authorized migration, run `forge_sync_rules` with `migrate` and `fetch` set to true. Migration writes configuration even when combined with check mode. For a routine upstream refresh, use `fetch` alone.
+3. Maintain project rules in `.rules/` and shared policies in the canonical hub. Respect locked rules. Do not hand-edit downloaded hub files, `AGENTS.md`, `CLAUDE.md` or generated rules. Review configuration, hub-lock and projection diffs. Verify with `node .rules/sync.mjs --check` when the embedded sync script is present.
 
-1. **Check or pull shared rules:** Call `forge_sync_rules(check: true)` to detect projection drift, or `forge_sync_rules(fetch: true)` to resolve the full multi-hub + parent inheritance DAG (including `ryanhelms/rulebook-global-hub` and any inherited/layered hubs), update `.rules/hub-lock.json` v2, and recompile `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, and `.agents/rules/`.
-2. **Migrate legacy v1/v2 repos cleanly:** If `forge_sync_rules` or `forge_audit` reports `needsMigration` / legacy `.rules/config.json` (singular `hub`), run `forge_sync_rules(migrate: true, fetch: true)` (or `rulebook config migrate --repo . --apply && rulebook init --repo . --embed-sync`) to upgrade `.rules/config.json` to v3 (`hubs[]`), `.rules/local.json` to `hubLocalPaths`, `.rules/hub-lock.json` to v2, and refresh `.rules/sync.mjs`.
-3. **Layering hubs & inspecting provenance:** To layer an additional hub (e.g., an org base hub or stack hub) alongside `rulebook-global-hub`, use Rulebook's `hub_subscribe` (`rulebook hub subscribe --hub <name> --packs <packs>` — upserts into `hubs[]`, with `--before`/`--after`/`--position`, `hub unsubscribe`, and `hub reorder`). Inspect effective rule precedence (`parent < child < later hub < local`) and per-origin budgets (`budgetByOrigin`) with `rulebook explain` / `rules_explain`.
-4. **Never hand-edit compiled projections or `.rules/hub/<origin-hub>/`:** Promote shared changes upstream via `rulebook hub store` / `hub_store`, or add a local rule under `.rules/` declaring `overrides: "hub/<origin-hub>/<relPath>"`. Respect strict **`locked: true`** policy locks — locked hub rules cannot be excluded, overridden, or locally edited (`locked_rule_excluded`, `locked_rule_override_attempt`, `locked_rule_tampered`).
-5. **Sync `@helms-ai/*` packages:** Call `forge_sync_deps(dry_run: true)` to inspect outdated `@helms-ai/tokens`, `@helms-ai/ui`, `@helms-ai/docs`, `@helms-ai/okf`, or `@helms-ai/mcp-kit` versions across `.` and `site/`, then run without `dry_run` and refresh lockfiles (`NODE_AUTH_TOKEN=$(gh auth token) npm install`).
-6. **Silent post-sync check:** Call `forge_validate_deploy` to ensure local deployment configuration, Rulebook v3 `hubs[]` alignment, and compiled projections remain valid without bothering the user unless something is out of place.
+## Shared packages
+
+1. Preview `forge_sync_deps` with `dry_run` set to true. Pass `dirs` as an array of selected package directories, such as `[".", "site"]`. Include `templates/site` separately when updating the Forge starter. Review package lookup failures before writing.
+2. For finding `002-package-scope`, coordinate package names, registry configuration, imports and lockfiles. The version sync does not migrate legacy package names. Preserve the marketplace catalog suffix `@ryanhelms`.
+3. For an authorized update, repeat the reviewed dependency sync with `dry_run` set to false. Refresh the matching lockfiles using the project’s package manager. Use the configured GitHub Packages access without printing credentials. Examine changed dependency versions and run affected tests and builds.
+4. For sites, run `forge_site_check` and `forge_validate_deploy`. Finish with `forge_check` and report unresolved differences. Never reset the adoption baseline merely to hide drift.
