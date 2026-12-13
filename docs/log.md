@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- Version 0.11.0 adds [lifecycle reports](reference/cli-and-mcp.md) and [staged and optional pre-push checks](workflows/rulebook-and-precommit.md).
+
 - Version 0.10.0 adds [reviewed migrations, repairs and rollback](reference/cli-and-mcp.md).
 
 - Version 0.9.0 adds [guarded adoption and drift reports](reference/cli-and-mcp.md). The SPI launcher also supports linked paths.

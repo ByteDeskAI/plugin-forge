@@ -443,5 +443,15 @@
     "harnessPrompt": "Preview restoration of the last uncommitted migration without changing the index.",
     "command": "node scripts/plugin-forge.mjs rollback --repo .",
     "mcp": "{\"name\":\"forge_rollback\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_check": {
+    "harnessPrompt": "Check lifecycle findings and show a Markdown summary without running the plugin.",
+    "command": "node scripts/plugin-forge.mjs check --repo .",
+    "mcp": "{\"name\":\"forge_check\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "check [--repo <dir>] [--fail-on <level>]": {
+    "harnessPrompt": "Check lifecycle findings and show a Markdown summary without running the plugin.",
+    "command": "node scripts/plugin-forge.mjs check --repo .",
+    "mcp": "{\"name\":\"forge_check\",\"arguments\":{\"repo_dir\":\".\"}}"
   }
 }

@@ -18,4 +18,4 @@ okf_version: "0.2"
 
 ## Reference
 
-- [Reference](reference/index.md) — All 20 CLI subcommands & stdio MCP tools, shipped skills, and module architecture
+- [Reference](reference/index.md) — All 21 CLI subcommands & stdio MCP tools, shipped skills, and module architecture

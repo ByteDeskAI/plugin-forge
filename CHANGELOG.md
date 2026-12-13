@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 0.11.0 (2026-12-13)
+
+- Check plugin changes in Git hooks and GitHub Actions and initialize adoption metadata for new plugins.
+
 ## 0.10.0 (2026-12-13)
 
 - Preview and apply ownership-aware migrations, repair version drift and recover uncommitted upgrades.

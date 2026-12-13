@@ -57,14 +57,14 @@ const harnesses: readonly Harness[] = ['claude', 'codex', 'antigravity', 'cursor
 const harnessPath = (harness: Harness): string => `.${harness}-plugin/plugin.json`;
 const locks = ['package-lock.json', 'npm-shrinkwrap.json'].flatMap((path) => [path, `site/${path}`]);
 const siteRoots = ['site/', ''];
-const workflows = ['ci', 'deploy-site', 'vendor', 'release', 'sync-ryanhelms-deps'];
+const workflows = ['ci', 'deploy-site', 'vendor', 'release', 'forge-check', 'sync-ryanhelms-deps'];
 const workflowPaths = (name: string): string[] => ['yml', 'yaml'].map((ext) => `.github/workflows/${name}.${ext}`);
 
 // Do not include credentials, MCP environment settings, Worker bindings or user-defined paths.
 const selected: Readonly<Record<FileOwner, readonly string[]>> = {
   shared: [
     ...harnesses.map(harnessPath), 'capabilities.json', 'package.json', 'site/package.json', ...locks,
-    'vendor.json', '.githooks/pre-commit', '.github/dependabot.yml', ...workflows.flatMap(workflowPaths),
+    'vendor.json', 'scripts/check-lifecycle.mts', '.githooks/pre-commit', '.githooks/pre-push', '.github/dependabot.yml', ...workflows.flatMap(workflowPaths),
     ...siteRoots.flatMap((root) => [`${root}deploy.config.json`, `${root}plugin.site.json`]),
   ],
   plugin: ['docs/index.md'],

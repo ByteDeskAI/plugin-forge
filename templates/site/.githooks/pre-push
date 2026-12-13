@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+set -eu
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+if [ -f "$REPO_ROOT/scripts/check-lifecycle.mts" ] &&
+   [ "$(git config --local --bool --get forge.prePush || :)" = true ]; then
+  node "$REPO_ROOT/scripts/check-lifecycle.mts" --pre-push
+fi

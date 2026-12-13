@@ -5,9 +5,9 @@ description: Synchronize shared rules from ryanhelms/rulebook-global-hub and enf
 status: stable
 tags: [rulebook, pre-commit, hooks, docs-parity, governance]
 generated:
-  by: plugin-forge/0.7.3
-  at: "2026-12-13T20:42:00Z"
-stale_after: "2027-06-13T20:42:00Z"
+  by: plugin-forge/0.11.0
+  at: "2026-12-13T20:57:48Z"
+stale_after: "2027-06-11T20:57:48Z"
 ---
 
 # Rulebook Hub & Pre-Commit Docs Sync
@@ -87,3 +87,9 @@ node site/scripts/check-docs-precommit.mjs --staged-files "lib/docs.mjs,docs/ind
 - Review OKF bundle layout and frontmatter requirements in [OKF 0.2 Documentation](okf-docs.md).
 - See CI parity enforcement in [Autonomous Cloudflare Deploy](autonomous-deploy.md).
 - Check `forge_sync_rules` and `forge_audit` flags in [CLI & MCP Reference](../reference/cli-and-mcp.md) and skill responsibilities in [Skills & Architecture Reference](../reference/skills-and-architecture.md).
+
+## Local lifecycle checks
+
+New plugin roots include `scripts/check-lifecycle.mts` and executable Git hooks even without a website. Forge preserves existing hook files and configured hook paths. Existing repositories can chain the helper before the documentation check, then activate the tracked hooks with `git config core.hooksPath .githooks`. The lifecycle check reads staged objects so unstaged edits cannot hide version or metadata discrepancies.
+
+Enable the optional pre-push check with `git config --local forge.prePush true` in a repository using the shipped hooks. It validates the commits being pushed without contacting a service. Run the [lifecycle report](../reference/cli-and-mcp.md) to inspect the working tree separately.

@@ -53,6 +53,7 @@ function usage() {
       '',
       'Usage:',
       '  plugin-forge mcp',
+      '  plugin-forge check [--repo <dir>] [--fail-on error|warn|never]',
       '  plugin-forge plan [--repo <dir>]',
       '  plugin-forge upgrade [--repo <dir>] [--dry-run | --apply --plan-digest <sha256>]',
       '  plugin-forge repair [--repo <dir>] [--finding <code>] [--dry-run | --apply --plan-digest <sha256>]',

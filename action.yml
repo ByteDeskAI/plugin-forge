@@ -1,0 +1,40 @@
+name: Plugin Forge check
+description: Check the local plugin without installing dependencies or running its code.
+inputs:
+  fail-on:
+    description: Fail on errors (error), warnings and errors (warn), or only operational failures (never).
+    required: false
+    default: error
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - name: Check plugin and publish the summary
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        case "$FAIL_ON" in
+          error|warn|never) ;;
+          *) echo '::error::fail-on must be error, warn, or never.' >&2; exit 2 ;;
+        esac
+        status=0
+        report="$(node "$GITHUB_ACTION_PATH/scripts/plugin-forge.mjs" check --repo "$GITHUB_WORKSPACE" --fail-on "$FAIL_ON")" || status=$?
+        if ! node --input-type=module -e '
+          import { readFileSync } from "node:fs";
+          try {
+            const result = JSON.parse(readFileSync(0, "utf8"));
+            if (typeof result?.summary !== "string" || !result.summary.trim()) process.exit(1);
+            process.stdout.write(result.summary);
+          } catch {
+            process.exit(1);
+          }
+        ' <<< "$report" >> "$GITHUB_STEP_SUMMARY"; then
+          echo '::error::Could not publish the Plugin Forge summary.' >&2
+          if [ "$status" -eq 0 ]; then status=1; fi
+        fi
+        exit "$status"

@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: CLI & MCP Reference
-description: Complete matrix of all 20 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
+description: Complete matrix of all 21 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.10.0
-  at: "2026-12-13T20:54:38Z"
-stale_after: "2027-06-11T20:54:38Z"
+  by: plugin-forge/0.11.0
+  at: "2026-12-13T20:57:48Z"
+stale_after: "2027-06-11T20:57:48Z"
 ---
 
 # CLI & MCP Reference
@@ -16,7 +16,7 @@ Plugin Forge exposes identical capabilities through its zero-dependency Node.js 
 
 New websites open command examples on **Ask your harness**. Set `harnessPrompt` beside each installer and quickstart `command`. Use `command-examples.json` for the corresponding requests in published documentation. Include the exact CLI syntax and verified MCP equivalents. For independent commands in one block, provide `steps` with a request and exact command for each operation. Readers can then select one step or copy the whole sequence.
 
-## Complete 20-Tool Matrix
+## Complete 21-Tool Matrix
 
 | MCP Tool | CLI Command & Key Flags | Purpose |
 | :--- | :--- | :--- |
@@ -27,6 +27,7 @@ New websites open command examples on **Ask your harness**. Set `harnessPrompt` 
 | `forge_upgrade` | `upgrade [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]` | Preview supported migrations for this adopted plugin. |
 | `forge_repair` | `repair [--repo <dir>] [--finding <code>] [--dry-run] [--apply --plan-digest <sha256>]` | Show available repairs and identify changes requiring manual review. |
 | `forge_rollback` | `rollback [--repo <dir>] [--dry-run] [--apply --plan-digest <sha256>]` | Preview restoration of the last uncommitted migration without changing the index. |
+| `forge_check` | `check [--repo <dir>] [--fail-on <level>]` | Check lifecycle findings and show a Markdown summary without running the plugin. |
 | `forge_inspect` | `inspect [--repo <dir>]` | Read identity, harness and workflow files, ownership suggestions, SHA-256 hashes and structured findings offline. |
 | `forge_init_plugin` | `init <dir> --name <slug> [--display-name <title>] [--description <text>] [--author <owner>] [--custom-domain <host>] [--no-site] [--no-rulebook] [--dry-run]` | Scaffold a complete multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, `.rules/` subscribed to `rulebook-global-hub`, and local workflows |
 | `forge_add_site` | `add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dirs ".,site"] [--commit-mode pr\|direct] [--dry-run]` | Attach and configure a new site while keeping existing site files and workflows. If `site/deploy.config.json` exists, report validation results and zero writes unless `--overwrite` or MCP `overwrite: true` is set. |
@@ -94,3 +95,11 @@ Commit the adoption metadata and affected paths before an upgrade. The plan comm
 | 010 SPI | Normalize recognized contract declarations. Review unknown provider details separately. |
 
 Validate the resulting diff before committing. The ledger records applied migrations and refreshes only the affected baseline entries. In a Git worktree, rollback uses the original committed files and a local receipt of paths and hashes. It can recover an interrupted migration when each affected file still matches a known state. Preview rollback again to get its own digest. A changed commit, index or later edits can prevent restoration. Rollback leaves Git history intact. Outside Git, caught write errors use transaction recovery only.
+
+## Development checks
+
+The check command and `forge_check` return structured findings, counts, capabilities and a Markdown summary. Choose `error` (default), `warn` or `never` with `--fail-on` or MCP `fail_on`. Advisory mode keeps the original findings visible. This offline check inspects selected files without invoking the target plugin. Keep build, test and strict validation jobs alongside it.
+
+The composite action at the repository root accepts the same threshold through `fail-on`. In consumer workflows, pin the Forge action to the reviewed release commit. Check out the target without persisted credentials and grant read-only contents access. Forge runs its own workflow on pull requests, manual dispatch and Mondays at 08:17 UTC. Review the job summary before applying suggested changes.
+
+On a fresh scaffold, Forge creates the four adoption files after generating the plugin. For an existing project use the reviewed [adoption procedure](cli-and-mcp.md#adopt-an-existing-plugin). See the [local hook guide](../workflows/rulebook-and-precommit.md).

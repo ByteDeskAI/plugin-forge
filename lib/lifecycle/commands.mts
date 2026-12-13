@@ -1,3 +1,4 @@
+import { checkPlugin, type CheckReport, type FailOn } from './check.mts';
 import { validateToolArguments } from './arguments.mts';
 import { inspectPlugin, type InspectionRequest, type InspectionResult } from './inspect.mts';
 import { diffPlugin, statusPlugin, type DriftReport, type StatusReport } from './drift.mts';
@@ -7,12 +8,13 @@ import { applyChanges, planChanges, PlanError, type ApplyResult, type ChangePlan
 interface ToolField {
   readonly type: 'string' | 'boolean';
   readonly description: string;
+  readonly enum?: readonly string[];
 }
 
 interface ToolSchema {
   readonly type: 'object';
   readonly additionalProperties: false;
-  readonly properties: Readonly<{ repo_dir: ToolField; apply?: ToolField; plan_digest?: ToolField; dry_run?: ToolField; finding?: ToolField }>;
+  readonly properties: Readonly<{ repo_dir: ToolField; apply?: ToolField; plan_digest?: ToolField; dry_run?: ToolField; finding?: ToolField; fail_on?: ToolField }>;
 }
 
 interface Command<TRequest, TResult> {
@@ -27,6 +29,7 @@ interface LifecycleRequest extends InspectionRequest {
   readonly dryRun: boolean;
   readonly digest?: string;
   readonly finding?: string;
+  readonly failOn?: FailOn;
 }
 
 export interface InvalidRequest {
@@ -35,7 +38,7 @@ export interface InvalidRequest {
   readonly error: string;
 }
 
-export type CommandResult = InspectionResult | DriftReport | StatusReport | ChangePlan | ApplyResult | RollbackReport | InvalidRequest;
+export type CommandResult = InspectionResult | DriftReport | StatusReport | ChangePlan | ApplyResult | RollbackReport | CheckReport | InvalidRequest;
 
 const repoField: ToolField = { type: 'string', description: 'Plugin directory. Defaults to the working directory.' };
 const repoSchema: ToolSchema = { type: 'object', additionalProperties: false, properties: { repo_dir: repoField } };
@@ -66,6 +69,13 @@ const commands: readonly Command<LifecycleRequest, CommandResult>[] = [
     description: 'Inspect local plugin capabilities, file ownership and findings without modifying the repository.',
     inputSchema: repoSchema,
     execute: inspectPlugin,
+  },
+  {
+    name: 'forge_check',
+    description: 'Check the local lifecycle policy and return findings plus a Markdown summary without executing plugin code.',
+    inputSchema: { ...repoSchema, properties: { ...repoSchema.properties,
+      fail_on: { type: 'string', enum: ['error', 'warn', 'never'], description: 'Default error. Use warn for a stricter gate or never for advisory checks.' } } },
+    execute: checkPlugin,
   },
   {
     name: 'forge_status',
@@ -130,6 +140,7 @@ export function runLifecycleCommand(name: string, args: unknown): CommandResult 
       repoDir,
       apply: 'apply' in args && args.apply === true,
       dryRun: 'dry_run' in args && args.dry_run === true,
+      ...('fail_on' in args && (args.fail_on === 'error' || args.fail_on === 'warn' || args.fail_on === 'never') ? { failOn: args.fail_on } : {}),
       ...('finding' in args && typeof args.finding === 'string' ? { finding: args.finding } : {}),
       ...('plan_digest' in args && typeof args.plan_digest === 'string' ? { digest: args.plan_digest } : {}),
     });
