@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: CLI & MCP Reference
-description: Complete matrix of all 12 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
+description: Complete matrix of all 13 Plugin Forge CLI subcommands, flags, and corresponding JSON-RPC 2.0 stdio MCP server tools.
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.7.3
-  at: "2026-12-13T20:40:00Z"
-stale_after: "2027-06-13T20:40:00Z"
+  by: plugin-forge/0.8.0
+  at: "2026-12-13T20:46:15Z"
+stale_after: "2027-06-11T20:46:15Z"
 ---
 
 # CLI & MCP Reference
@@ -16,10 +16,11 @@ Plugin Forge exposes identical capabilities through its zero-dependency Node.js 
 
 New websites open command examples on **Ask your harness**. Set `harnessPrompt` beside each installer and quickstart `command`. Use `command-examples.json` for the corresponding requests in published documentation. Include the exact CLI syntax and verified MCP equivalents. For independent commands in one block, provide `steps` with a request and exact command for each operation. Readers can then select one step or copy the whole sequence.
 
-## Complete 12-Tool Matrix
+## Complete 13-Tool Matrix
 
 | MCP Tool | CLI Command & Key Flags | Purpose |
 | :--- | :--- | :--- |
+| `forge_inspect` | `inspect [--repo <dir>]` | Read identity, harness and workflow files, ownership suggestions, SHA-256 hashes and structured findings offline. |
 | `forge_init_plugin` | `init <dir> --name <slug> [--display-name <title>] [--description <text>] [--author <owner>] [--custom-domain <host>] [--no-site] [--no-rulebook] [--dry-run]` | Scaffold a complete multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, `.rules/` subscribed to `rulebook-global-hub`, and local workflows |
 | `forge_add_site` | `add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dirs ".,site"] [--commit-mode pr\|direct] [--dry-run]` | Attach and configure a new site while keeping existing site files and workflows. If `site/deploy.config.json` exists, report validation results and zero writes unless `--overwrite` or MCP `overwrite: true` is set. |
 | `forge_configure_deploy` | `configure-deploy [--repo <dir>] [--name <slug>] [--display-name <title>] [--repository <url>] [--domain <host>] [--worker <name>] [--dirs ".,site"] [--commit-mode pr\|direct] [--dry-run]` | Replace all templated placeholders across `deploy.config.json`, `wrangler.jsonc`, `plugin.site.json`, `package.json`, `index.html`, `.github/dependabot.yml`, and local workflows; auto-detect read-only `docs.mounts` |
@@ -54,3 +55,9 @@ Every scaffolded or upgraded site includes standalone scripts wired into `site/p
 - Start with [Plugin Forge Overview](../getting-started/overview.md) and [Quickstart](../getting-started/quickstart.md).
 - Explore shipped skills and internal modules in [Skills & Architecture Reference](skills-and-architecture.md).
 - Deep-dive into [OKF 0.2 Documentation](../workflows/okf-docs.md), [Rulebook Hub & Pre-Commit Docs Sync](../workflows/rulebook-and-precommit.md), [GitHub deployment access](../workflows/github-access.md), and [Autonomous Cloudflare Deploy](../workflows/autonomous-deploy.md).
+
+## Inspect an unfamiliar repository
+
+Run `node scripts/plugin-forge.mjs inspect --repo .` or ask your harness to inspect this plugin with `forge_inspect`. The report distinguishes errors from warnings and includes a suggested remedy and path for each finding. Capability flags report file presence only. No repository code runs. Unknown layouts need review before adoption.
+
+MCP calls must use the declared property names and types. Unknown arguments, missing required values and incorrectly typed flags fail before execution.

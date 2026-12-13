@@ -1,6 +1,6 @@
 {
   "name": "plugin-forge",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "End-to-end plugin development, website templating, rulebook sync, and deployment toolkit for Helms-AI/marketplace.",
@@ -8,6 +8,7 @@
     "node": "^22.18.0 || >=24"
   },
   "scripts": {
+    "typecheck": "node site/node_modules/typescript/bin/tsc -p tsconfig.json",
     "test": "node --test test/*.test.mjs",
     "validate": "node scripts/plugin-forge.mjs audit --repo . --validate",
     "validate:deploy": "node scripts/plugin-forge.mjs validate-deploy --repo .",

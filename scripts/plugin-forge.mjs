@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // plugin-forge CLI and stdio MCP server entrypoint (zero external dependencies).
+import { lifecycleTools, runLifecycleCommand } from '../lib/lifecycle/commands.mts';
 import { addSite, initPlugin } from '../lib/scaffold.mjs';
 import { bumpVersion } from '../lib/version.mjs';
 import { auditPlugin, deployPlan } from '../lib/audit.mjs';
@@ -52,6 +53,7 @@ function usage() {
       '',
       'Usage:',
       '  plugin-forge mcp',
+      '  plugin-forge inspect [--repo <dir>]',
       '  plugin-forge init <dir> --name <slug> [--display-name <title>] [--description <text>] [--custom-domain <host>] [--no-site] [--no-rulebook] [--dry-run]',
       '  plugin-forge add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dry-run]',
       '  plugin-forge configure-deploy [--repo <dir>] [--name <slug>] [--domain <host>] [--worker <name>] [--dirs ".,site"] [--commit-mode pr|direct] [--dry-run]',
@@ -77,6 +79,12 @@ if (!cmd || cmd === 'help' || cmd === '--help') {
   usage();
 } else if (cmd === 'mcp') {
   serveMcp();
+} else if (lifecycleTools.some(tool => tool.name === 'forge_' + cmd)) {
+  if (positionals.length || Object.keys(flags).some(key => key !== 'repo')) {
+    out({ ok: false, error: 'Expected only --repo <dir>' });
+  } else {
+    out(runLifecycleCommand('forge_' + cmd, { repo_dir: flags.repo ?? process.cwd() }));
+  }
 } else if (cmd === 'init') {
   const dir = positionals[0] || flags.dir;
   if (!dir) {

@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 0.8.0 (2026-12-13)
+
+- Inspect plugin capabilities offline, validate MCP arguments and roll back version writes after caught errors.
+
 ## 0.7.3 (2026-12-13)
 
 - Distinguish vendor checks from publication, plan releases through reviewed pull requests and keep npm lockfiles aligned with package versions.

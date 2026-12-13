@@ -5,8 +5,27 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { auditPlugin } from '../lib/audit.mjs';
-import { vendorPlugin } from '../lib/sync.mjs';
+import { inspectVendorManifest, vendorPlugin } from '../lib/sync.mjs';
+import * as service from '../lib/lifecycle/vendor.mts';
 import { handlePluginLifecycleRequest } from '../scripts/spi-plugin-lifecycle.mjs';
+
+test('legacy vendor exports use the typed service and validate untyped caller input', () => {
+  assert.equal(inspectVendorManifest, service.inspectVendorManifest);
+  assert.equal(vendorPlugin, service.vendorPlugin);
+  for (const repoDir of [null, undefined, 0, [], '', ' ']) {
+    const inspection = inspectVendorManifest(repoDir);
+    assert.deepEqual(inspection, { ok: false, error: 'Missing repository directory' });
+    assert.deepEqual(vendorPlugin({ repoDir, checkOnly: true }), {
+      ...inspection, checkOnly: true, vendoredCount: 0, updatedFiles: [],
+    });
+  }
+  const invalid = vendorPlugin({ repoDir: process.cwd(), checkOnly: 'true' });
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.checkOnly, false);
+  const verified = inspectVendorManifest(process.cwd());
+  assert.equal(verified.ok, true);
+  assert.ok(verified.manifest.output.includes('lib'));
+});
 
 test('vendor mutation requests return a non-retryable SPI error, never a publication receipt', () => {
   const repoRoot = process.cwd();

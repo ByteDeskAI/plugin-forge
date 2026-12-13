@@ -55,6 +55,7 @@ Copy `plugins/plugin-forge` from `Helms-AI/marketplace` into `~/.gemini/config/p
 
 Run via MCP (`plugin-forge` stdio server) or CLI (`node scripts/plugin-forge.mjs <cmd>`):
 
+- `forge_inspect` / `inspect`
 - `forge_init_plugin` / `init`
 - `forge_add_site` / `add-site`
 - `forge_configure_deploy` / `configure-deploy`

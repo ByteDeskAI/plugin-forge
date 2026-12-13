@@ -363,5 +363,15 @@
     "harnessPrompt": "Preview adding this project’s review-tests rule to the base pack in ../team-rules as workflows/review-tests. Leave the project and hub files unchanged.",
     "command": "node \"$RULEBOOK_DIR/scripts/rulebook.mjs\" hub store workflows/review-tests --hub-path ../team-rules --from-repo-rule review-tests --pack base --dry-run",
     "mcp": "{\"name\":\"hub_store\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"workflows/review-tests\",\"from_repo_rule\":\"review-tests\",\"pack\":\"base\",\"dry_run\":true}}"
+  },
+  "forge_inspect": {
+    "harnessPrompt": "Inspect the plugin locally and report capabilities, file ownership suggestions and problems without writing files.",
+    "command": "node scripts/plugin-forge.mjs inspect --repo .",
+    "mcp": "{\"name\":\"forge_inspect\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "inspect [--repo <dir>]": {
+    "harnessPrompt": "Inspect the plugin locally and report capabilities, file ownership suggestions and problems without writing files.",
+    "command": "node scripts/plugin-forge.mjs inspect --repo .",
+    "mcp": "{\"name\":\"forge_inspect\",\"arguments\":{\"repo_dir\":\".\"}}"
   }
 }

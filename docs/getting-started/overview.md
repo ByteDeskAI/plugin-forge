@@ -5,14 +5,14 @@ description: Zero-dependency toolkit for scaffolding multi-harness marketplace p
 status: stable
 tags: [overview, plugin-forge, marketplace, okf, rulebook]
 generated:
-  by: plugin-forge/0.7.2
-  at: "2026-12-13T05:52:00Z"
-stale_after: "2027-06-13T05:52:00Z"
+  by: plugin-forge/0.8.0
+  at: "2026-12-13T20:46:15Z"
+stale_after: "2027-06-11T20:46:15Z"
 ---
 
 # Plugin Forge Overview
 
-**Plugin Forge** (`plugin-forge`) wraps the complete lifecycle of a `Helms-AI/marketplace` plugin into one zero-dependency Node.js (`22.18+ or 24+`) CLI and 12-tool JSON-RPC 2.0 stdio MCP server:
+**Plugin Forge** (`plugin-forge`) wraps the complete lifecycle of a `Helms-AI/marketplace` plugin into one zero-dependency Node.js (`22.18+ or 24+`) CLI and 13-tool JSON-RPC 2.0 stdio MCP server:
 
 - **Cross-harness scaffolding:** Generates `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, `vendor.json`, starter skill and lockstep SemVer tests, and local GitHub Actions workflows (`ci.yml`, `vendor.yml`, `deploy-site.yml`, `sync-ryanhelms-deps.yml`, `dependabot.yml`).
 - **Shared Cloudflare website & OKF 0.2 docs:** Stamps the self-contained React + Vite template (`@helms-ai/tokens`, `@helms-ai/ui` `PluginSiteTemplate`, and `@helms-ai/docs` Web 3.0 Knowledge Browser) into `site/`, initializes canonical OKF 0.2 `docs/`, and mounts protected plugin runtime assets (`skills/`, `commands/`, `references/`, `knowledge/`) read-only without relocating them.

@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- Version 0.8.0 adds [read-only inspection](reference/cli-and-mcp.md) and [typed lifecycle services](reference/skills-and-architecture.md).
+
 - Refreshed the [public plugin pack](workflows/rulebook-and-precommit.md). Recorded the [fleet baseline](architecture/fleet-baseline.md). Version 0.7.3 separates [vendor checks](reference/skills-and-architecture.md) from publication, aligns npm lockfiles and plans [reviewed releases](reference/cli-and-mcp.md).
 
 - Version 0.7.2 uses the public [Rulebook hub](workflows/rulebook-and-precommit.md) and its `plugin-full` pack for Plugin Forge and newly generated plugins. The bundled website preserves the selected packs when reconfigured.
