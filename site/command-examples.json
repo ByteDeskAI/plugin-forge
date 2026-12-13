@@ -1,4 +1,16 @@
 {
+  "validate-deploy-config.mjs --site-dir site": {
+    "harnessPrompt": "From the repository root, validate the site directory’s deployment settings and documentation without deploying.",
+    "command": "node site/scripts/validate-deploy-config.mjs --site-dir site"
+  },
+  "scripts/validate-deploy-config.mjs --check-secrets": {
+    "harnessPrompt": "From the site directory, validate deployment settings and check which required GitHub secret names are present. Keep all values private.",
+    "command": "node scripts/validate-deploy-config.mjs --check-secrets"
+  },
+  ".rules/sync.mjs --check": {
+    "harnessPrompt": "From the repository root, check the generated rules for drift without updating files.",
+    "command": "node .rules/sync.mjs --check"
+  },
   "claude plugin marketplace add Helms-AI/marketplace\nclaude plugin install plugin-forge@ryanhelms": "Register Helms-AI/marketplace in Claude Code and install Plugin Forge from the ryanhelms catalog.",
   "node scripts/plugin-forge.mjs init ~/GitHub/helms-ai/my-plugin \\\n  --name my-plugin \\\n  --custom-domain my-plugin.helms.ai": "Scaffold my-plugin under ~/GitHub/helms-ai with a website at my-plugin.helms.ai.",
   "node scripts/plugin-forge.mjs add-site \\\n  --repo ~/GitHub/helms-ai/existing-plugin \\\n  --custom-domain existing-plugin.helms.ai": "Add the existing-plugin.helms.ai site to ~/GitHub/helms-ai/existing-plugin.",
@@ -336,5 +348,20 @@
   "plugin-forge spi <register|unregister|status|explain>": {
     "harnessPrompt": "Show the Harness SPI registration status for the plugin in this checkout.",
     "command": "node scripts/plugin-forge.mjs spi status --repo ."
+  },
+  "hub_subscribe": {
+    "harnessPrompt": "After I confirm, subscribe this repository to the base pack from the registered team-rules hub. Save the subscription and defer pulling rules.",
+    "command": "node \"$RULEBOOK_DIR/scripts/rulebook.mjs\" hub subscribe --repo . --hub team-rules --packs base --no-pull",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"subscribe\",\"scope\":\"project\",\"repo_path\":\".\",\"hub_name\":\"team-rules\",\"packs\":[\"base\"],\"pull\":false}}"
+  },
+  "rules_explain": {
+    "harnessPrompt": "Explain how hub/plugin-rulebook-hub/global/core.md reaches this project, which hub provides it and whether local overrides affect it.",
+    "command": "node \"$RULEBOOK_DIR/scripts/rulebook.mjs\" explain --rule hub/plugin-rulebook-hub/global/core.md --repo .",
+    "mcp": "{\"name\":\"rules_explain\",\"arguments\":{\"scope\":\"project\",\"repo_path\":\".\",\"rule\":\"hub/plugin-rulebook-hub/global/core.md\"}}"
+  },
+  "hub_store": {
+    "harnessPrompt": "Preview adding this project’s review-tests rule to the base pack in ../team-rules as workflows/review-tests. Leave the project and hub files unchanged.",
+    "command": "node \"$RULEBOOK_DIR/scripts/rulebook.mjs\" hub store workflows/review-tests --hub-path ../team-rules --from-repo-rule review-tests --pack base --dry-run",
+    "mcp": "{\"name\":\"hub_store\",\"arguments\":{\"hub_path\":\"../team-rules\",\"name\":\"workflows/review-tests\",\"from_repo_rule\":\"review-tests\",\"pack\":\"base\",\"dry_run\":true}}"
   }
 }
