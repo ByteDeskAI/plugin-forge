@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- Version 0.7.1 gives the [bundled starter](reference/skills-and-architecture.md) a full-width navigation header and keeps mobile spacing intact.
+
 - Version 0.7.0 adds [read-only GitHub access checks](workflows/github-access.md), built-in package authentication and separate [build and deployment jobs](workflows/autonomous-deploy.md).
 
 - Added paired harness prompts for generated site installers, quickstarts and [command references](reference/cli-and-mcp.md). Readers can copy individual verification steps.

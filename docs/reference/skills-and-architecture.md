@@ -5,9 +5,9 @@ description: Overview of the five shipped Plugin Forge skills, zero-dependency l
 status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
-  by: plugin-forge/0.7.0
-  at: "2026-12-13T01:35:00Z"
-stale_after: "2027-06-13T01:35:00Z"
+  by: plugin-forge/0.7.1
+  at: "2026-12-13T01:43:00Z"
+stale_after: "2027-06-13T01:43:00Z"
 ---
 
 # Skills & Architecture Reference
@@ -50,6 +50,8 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 ## Bundled Template & `vendor.json` Boundary
 
 Plugin Forge's own site and the bundled template use the same `GuideSite` component. By default it renders `PluginSiteTemplate` with the plugin's `plugin.site.json` and the OKF documentation browser. For custom pages, pass a `GuideExtension` to `App` through its `extension` prop with navigation links, search entries, and a page renderer. `Shell` keeps navigation and theme settings consistent across guide and documentation pages. Press ⌘K or Ctrl+K to search both sets of pages.
+
+In a new plugin, the sticky header spans the full viewport. The main content keeps its centered reading width. Check navigation and the theme button on a narrow screen and a wide desktop.
 
 Both sites use `@helms-ai/tokens` for the Helms themes and `@helms-ai/ui` for shared controls and self-hosted fonts. The dependency sync workflow checks both `site/` and `templates/site/` so new scaffolds inherit the same packages. See the [Quickstart](../getting-started/quickstart.md) for how `add-site` handles existing sites.
 

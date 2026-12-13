@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "End-to-end plugin development and deployment toolkit for Helms-AI/marketplace: scaffold multi-harness plugins, versioned React+Vite Cloudflare static websites on @helms-ai/tokens, @helms-ai/ui, and @helms-ai/docs, synced plugin-site-rulebook-hub rules, pre-commit docs-sync hooks, lockstep versioning, and automated deploys.",
   "author": "ryanhelms",
   "repository": "https://github.com/Helms-AI/plugin-forge",
