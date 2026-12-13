@@ -13,18 +13,21 @@
     {
       "id": "claude",
       "label": "Claude Code",
+      "harnessPrompt": "Install Plugin Forge in Claude Code from Helms-AI/marketplace.",
       "command": "/plugin install plugin-forge --marketplace Helms-AI/marketplace",
       "note": "Restart Claude Code after install."
     },
     {
       "id": "codex",
       "label": "OpenAI Codex",
+      "harnessPrompt": "Add the Helms-AI plugin marketplace from GitHub to Codex.",
       "command": "codex plugin marketplace add https://github.com/Helms-AI/marketplace",
       "note": "Enable plugin-forge@ryanhelms in /plugins."
     },
     {
       "id": "antigravity",
       "label": "Google Antigravity",
+      "harnessPrompt": "Copy Plugin Forge from the marketplace checkout to ~/.gemini/config/plugins/plugin-forge.",
       "command": "cp -R plugins/plugin-forge ~/.gemini/config/plugins/plugin-forge",
       "note": "Ships native Antigravity plugin and MCP manifests."
     }
@@ -64,15 +67,42 @@
   "quickstart": [
     {
       "title": "Scaffold a new multi-harness plugin with site, OKF docs, and pre-commit hook",
+      "harnessPrompt": "Scaffold my-plugin under ~/GitHub/helms-ai with a website at my-plugin.helms.ai.",
       "command": "node scripts/plugin-forge.mjs init ~/GitHub/helms-ai/my-plugin --name my-plugin --custom-domain my-plugin.helms.ai"
     },
     {
       "title": "Attach a Cloudflare site, OKF 0.2 docs, rulebook hub, and hook to an existing plugin",
-      "command": "node scripts/plugin-forge.mjs add-site --repo . --custom-domain my-plugin.helms.ai && npm run hooks:install"
+      "harnessPrompt": "Attach a site for my-plugin.helms.ai to this checkout and activate the repository hooks.",
+      "command": "node scripts/plugin-forge.mjs add-site --repo . --custom-domain my-plugin.helms.ai && npm run hooks:install",
+      "steps": [
+        {
+          "harnessPrompt": "Add a site for my-plugin.helms.ai to this checkout.",
+          "command": "node scripts/plugin-forge.mjs add-site --repo . --custom-domain my-plugin.helms.ai"
+        },
+        {
+          "harnessPrompt": "Activate this repository’s Git hooks.",
+          "command": "npm run hooks:install"
+        }
+      ]
     },
     {
       "title": "Provision vault secrets, validate docs & deploy config, and audit before release",
-      "command": "node scripts/plugin-forge.mjs setup-github --repo . && node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets && node scripts/plugin-forge.mjs audit --repo . --validate"
+      "harnessPrompt": "Provision the missing GitHub secrets from the vault, verify deployment and secret availability without revealing values, and run the release audit.",
+      "command": "node scripts/plugin-forge.mjs setup-github --repo . && node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets && node scripts/plugin-forge.mjs audit --repo . --validate",
+      "steps": [
+        {
+          "harnessPrompt": "Provision the missing GitHub secrets from the vault without showing values.",
+          "command": "node scripts/plugin-forge.mjs setup-github --repo ."
+        },
+        {
+          "harnessPrompt": "Verify deployment settings and secret availability without showing values.",
+          "command": "node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets"
+        },
+        {
+          "harnessPrompt": "Run Plugin Forge’s audit with deployment validation enabled.",
+          "command": "node scripts/plugin-forge.mjs audit --repo . --validate"
+        }
+      ]
     }
   ],
   "releases": [

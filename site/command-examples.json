@@ -1,0 +1,344 @@
+{
+  "claude plugin marketplace add Helms-AI/marketplace\nclaude plugin install plugin-forge@ryanhelms": "Register Helms-AI/marketplace in Claude Code and install Plugin Forge from the ryanhelms catalog.",
+  "node scripts/plugin-forge.mjs init ~/GitHub/helms-ai/my-plugin \\\n  --name my-plugin \\\n  --custom-domain my-plugin.helms.ai": "Scaffold my-plugin under ~/GitHub/helms-ai with a website at my-plugin.helms.ai.",
+  "node scripts/plugin-forge.mjs add-site \\\n  --repo ~/GitHub/helms-ai/existing-plugin \\\n  --custom-domain existing-plugin.helms.ai": "Add the existing-plugin.helms.ai site to ~/GitHub/helms-ai/existing-plugin.",
+  "# Activate .githooks/pre-commit (if git init ran after scaffolding)\nnpm --prefix site run hooks:install\n\n# Provision missing GitHub Actions & Dependabot secrets from the encrypted vault\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Validate local deployment config, OKF 0.2 docs, rulebook sync, and GitHub secrets\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets\nnode scripts/plugin-forge.mjs check-docs --repo .\nnode scripts/plugin-forge.mjs audit --repo . --validate\n\n# Install site dependencies from GitHub Packages and verify the site build\nNODE_AUTH_TOKEN=$(gh auth token) npm --prefix site ci --no-audit --no-fund\nnpm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run build": {
+    "harnessPrompt": "Install the site hooks and provision missing GitHub secrets from the vault.\nValidate the deployment, check the documentation and run the release audit.\nInstall locked site dependencies from GitHub Packages using my local credentials. Check types, tests and rules, then build the site.",
+    "steps": [
+      {
+        "harnessPrompt": "Install this repository’s pre-commit hooks from the site package.",
+        "command": "npm --prefix site run hooks:install"
+      },
+      {
+        "harnessPrompt": "Use the encrypted vault to provision missing GitHub secrets for this plugin. Keep values private.",
+        "command": "node scripts/plugin-forge.mjs setup-github --repo ."
+      },
+      {
+        "harnessPrompt": "Check this plugin’s deployment configuration, documentation and secret availability without revealing values.",
+        "command": "node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets"
+      },
+      {
+        "harnessPrompt": "Validate the OKF documentation for this checkout.",
+        "command": "node scripts/plugin-forge.mjs check-docs --repo ."
+      },
+      {
+        "harnessPrompt": "Run Plugin Forge’s audit of this checkout with deployment validation enabled.",
+        "command": "node scripts/plugin-forge.mjs audit --repo . --validate"
+      },
+      {
+        "harnessPrompt": "Use my GitHub CLI credentials to install the locked site dependencies privately. Skip the audit and funding notices.",
+        "command": "NODE_AUTH_TOKEN=$(gh auth token) npm --prefix site ci --no-audit --no-fund"
+      },
+      {
+        "harnessPrompt": "Type-check and test the site, verify its rules and build it. Stop on the first failure.",
+        "command": "npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run build"
+      }
+    ]
+  },
+  "npm --prefix templates/site ci --ignore-scripts --no-fund --no-audit\nnode scripts/verify-site-template.mjs templates/site": {
+    "harnessPrompt": "Install the scaffold’s locked dependencies without running install scripts, then verify the site template in a fresh fixture.",
+    "steps": [
+      {
+        "harnessPrompt": "Install the site scaffold’s locked dependencies without scripts, funding notices or an audit.",
+        "command": "npm --prefix templates/site ci --ignore-scripts --no-fund --no-audit"
+      },
+      {
+        "harnessPrompt": "Verify the site template by generating and testing a fresh fixture.",
+        "command": "node scripts/verify-site-template.mjs templates/site"
+      }
+    ]
+  },
+  "# Initialize a canonical OKF 0.2 docs/ bundle (non-destructive unless --overwrite is passed)\nnode scripts/plugin-forge.mjs init-docs --repo .\n\n# Validate OKF 0.2 conformance + vendor.json-aware loose-doc hygiene\nnode scripts/plugin-forge.mjs check-docs --repo .": {
+    "harnessPrompt": "Initialize OKF documentation here without overwriting existing files. Check the bundle and look for misplaced documentation.",
+    "steps": [
+      {
+        "harnessPrompt": "Initialize OKF documentation here without overwriting existing files.",
+        "command": "node scripts/plugin-forge.mjs init-docs --repo ."
+      },
+      {
+        "harnessPrompt": "Check this checkout’s documentation for OKF conformance and misplaced files.",
+        "command": "node scripts/plugin-forge.mjs check-docs --repo ."
+      }
+    ]
+  },
+  "# Check projection drift from repo root or from inside site/\nnode scripts/plugin-forge.mjs sync-rules --repo . --check\nnpm --prefix site run check:rules\n\n# Pull upstream updates across all subscribed/inherited hubs and recompile projections\nnode scripts/plugin-forge.mjs sync-rules --repo . --fetch\n\n# Upgrade a legacy Rulebook v1/v2 repo (singular \"hub\") to v3 (\"hubs[]\"), refresh .rules/sync.mjs, and sync\nnode scripts/plugin-forge.mjs sync-rules --repo . --migrate --fetch": {
+    "harnessPrompt": "Check rule projection drift from the root and from the site. Fetch upstream rules and regenerate the projections. For a legacy installation, migrate the rules and refresh the embedded sync script.",
+    "steps": [
+      {
+        "harnessPrompt": "Check rule projections from the repository root without writing changes.",
+        "command": "node scripts/plugin-forge.mjs sync-rules --repo . --check"
+      },
+      {
+        "harnessPrompt": "Check rule projections from the website package without writing changes.",
+        "command": "npm --prefix site run check:rules"
+      },
+      {
+        "harnessPrompt": "Fetch subscribed rules and regenerate the local projections for this repository.",
+        "command": "node scripts/plugin-forge.mjs sync-rules --repo . --fetch"
+      },
+      {
+        "harnessPrompt": "Migrate this repository’s legacy rule configuration, refresh the embedded script and fetch upstream rules.",
+        "command": "node scripts/plugin-forge.mjs sync-rules --repo . --migrate --fetch"
+      }
+    ]
+  },
+  "npm --prefix site run hooks:install\n# Equivalent root convenience script:\nnpm run hooks:install": {
+    "harnessPrompt": "Activate the repository’s pre-commit hook using the site script or its root shortcut.",
+    "steps": [
+      {
+        "harnessPrompt": "Activate this repository’s pre-commit hook through the website package.",
+        "command": "npm --prefix site run hooks:install"
+      },
+      {
+        "harnessPrompt": "Activate this repository’s pre-commit hook using the root script.",
+        "command": "npm run hooks:install"
+      }
+    ]
+  },
+  "DOCS_SYNC_OK=1 git commit -m \"refactor: internal helper cleanup\"": "For a verified internal cleanup with no public documentation impact, commit the staged changes as “refactor: internal helper cleanup” with the docs acknowledgment.",
+  "# Fails (exit 1): public plugin file staged without docs/\nnode site/scripts/check-docs-precommit.mjs --staged-files \"lib/docs.mjs\"\n\n# Passes (exit 0): public plugin file paired with docs/ update\nnode site/scripts/check-docs-precommit.mjs --staged-files \"lib/docs.mjs,docs/index.md\"": {
+    "harnessPrompt": "Simulate the documentation check first with only lib/docs.mjs staged and then with docs/index.md included. Show why only the second case passes.",
+    "steps": [
+      {
+        "harnessPrompt": "Simulate the documentation check for a change to lib/docs.mjs alone. Explain why it fails.",
+        "command": "node site/scripts/check-docs-precommit.mjs --staged-files \"lib/docs.mjs\""
+      },
+      {
+        "harnessPrompt": "Simulate the documentation check with lib/docs.mjs and docs/index.md both staged. Verify that it passes.",
+        "command": "node site/scripts/check-docs-precommit.mjs --staged-files \"lib/docs.mjs,docs/index.md\""
+      }
+    ]
+  },
+  "# Preview provisioning plan without mutating GitHub secrets\nnode scripts/plugin-forge.mjs setup-github --repo . --dry-run\n\n# Provision missing Actions & Dependabot secrets automatically\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Force-rotate existing secrets from the vault\nnode scripts/plugin-forge.mjs setup-github --repo . --force\n\n# Verify Actions secrets, Dependabot secrets, and @helms-ai/* package visibility\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets": {
+    "harnessPrompt": "Preview GitHub provisioning without changing secrets.\nProvision missing secrets from the vault. Only rotate existing values if I explicitly approve that replacement.\nCheck Actions and Dependabot secret availability and package access without exposing credentials.",
+    "steps": [
+      {
+        "harnessPrompt": "Preview GitHub provisioning for this repository without changing secrets.",
+        "command": "node scripts/plugin-forge.mjs setup-github --repo . --dry-run"
+      },
+      {
+        "harnessPrompt": "Provision missing GitHub Actions and Dependabot secrets from the vault. Keep existing values intact.",
+        "command": "node scripts/plugin-forge.mjs setup-github --repo ."
+      },
+      {
+        "harnessPrompt": "Only after my explicit approval, rotate existing GitHub secrets from the vault. Do not reveal their values.",
+        "command": "node scripts/plugin-forge.mjs setup-github --repo . --force"
+      },
+      {
+        "harnessPrompt": "Check GitHub Actions and Dependabot secret availability and package access without showing secrets.",
+        "command": "node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets"
+      }
+    ]
+  },
+  "forge_init_plugin": {
+    "harnessPrompt": "Preview the files for a new plugin named team-notes in ./team-notes, including a website and project rules.",
+    "command": "node scripts/plugin-forge.mjs init ./team-notes --name team-notes --dry-run",
+    "mcp": "{\"name\":\"forge_init_plugin\",\"arguments\":{\"target_dir\":\"./team-notes\",\"name\":\"team-notes\",\"dry_run\":true}}"
+  },
+  "forge_add_site": {
+    "harnessPrompt": "Preview adding a site to the plugin in this checkout. Leave existing files untouched.",
+    "command": "node scripts/plugin-forge.mjs add-site --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_add_site\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
+  },
+  "forge_configure_deploy": {
+    "harnessPrompt": "Preview deployment configuration for this repository with dependency updates submitted through pull requests.",
+    "command": "node scripts/plugin-forge.mjs configure-deploy --repo . --commit-mode pr --dry-run",
+    "mcp": "{\"name\":\"forge_configure_deploy\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true,\"commit_mode\":\"pr\"}}"
+  },
+  "forge_validate_deploy": {
+    "harnessPrompt": "Check this checkout’s site deployment settings, documentation and rule projections.",
+    "command": "node scripts/plugin-forge.mjs validate-deploy --repo .",
+    "mcp": "{\"name\":\"forge_validate_deploy\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_setup_github": {
+    "harnessPrompt": "Preview which GitHub Actions and Dependabot secrets need to be provisioned for this checkout. Leave their values unchanged and private.",
+    "command": "node scripts/plugin-forge.mjs setup-github --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_setup_github\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
+  },
+  "forge_bump_version": {
+    "harnessPrompt": "Preview the next patch version for this plugin and its site without changing any files.",
+    "command": "node scripts/plugin-forge.mjs bump patch --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_bump_version\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true,\"bump\":\"patch\"}}"
+  },
+  "forge_audit": {
+    "harnessPrompt": "Audit this plugin’s manifests, packaging, documentation, website and rules.",
+    "command": "node scripts/plugin-forge.mjs audit --repo .",
+    "mcp": "{\"name\":\"forge_audit\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_sync_rules": {
+    "harnessPrompt": "Synchronize the project’s Rulebook projections using the currently available rules.",
+    "command": "node scripts/plugin-forge.mjs sync-rules --repo .",
+    "mcp": "{\"name\":\"forge_sync_rules\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_sync_deps": {
+    "harnessPrompt": "Preview dependency updates for shared Helms AI packages in the repository root and site directory.",
+    "command": "node scripts/plugin-forge.mjs sync-deps --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_sync_deps\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
+  },
+  "forge_init_docs": {
+    "harnessPrompt": "Preview the documentation bundle Plugin Forge would create in this checkout.",
+    "command": "node scripts/plugin-forge.mjs init-docs --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_init_docs\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
+  },
+  "forge_check_docs": {
+    "harnessPrompt": "Check the OKF documentation bundle and identify misplaced Markdown files in this checkout.",
+    "command": "node scripts/plugin-forge.mjs check-docs --repo .",
+    "mcp": "{\"name\":\"forge_check_docs\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_deploy_plan": {
+    "harnessPrompt": "Show the deployment plan and blockers for this repository without publishing anything.",
+    "command": "node scripts/plugin-forge.mjs deploy-plan --repo .",
+    "mcp": "{\"name\":\"forge_deploy_plan\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "/plugin install <name> --marketplace Helms-AI/marketplace": "Install the plugin I choose from Helms-AI/marketplace in Claude Code.",
+  "/plugins": "Open the plugin picker in my harness.",
+  "NODE_AUTH_TOKEN=$(gh auth token) npm --prefix site install": "Install the website packages with my GitHub CLI credentials. Keep the token private.",
+  "NODE_AUTH_TOKEN=$(gh auth token) npm install": "Install the project packages with my GitHub CLI credentials without showing the token.",
+  "claude plugin validate --strict": "Check the Claude Code plugin against all strict validation rules.",
+  "gh api": "Help me query the GitHub API for the resource I specify.",
+  "gh secret set": "Help me set a GitHub secret through the secure prompt. Never display the secret.",
+  "gh workflow run": "Help me choose a workflow and confirm the target branch before dispatching it.",
+  "git config core.hooksPath .githooks": "Use the .githooks directory for this repository’s Git hooks.",
+  "git init": "Initialize Git in this directory.",
+  "node .rules/sync.mjs --check": "Check the generated rules for drift without updating files.",
+  "node scripts/plugin-forge.mjs <cmd>": "Help me choose the Plugin Forge action for this checkout.",
+  "node scripts/plugin-forge.mjs mcp": "Start Plugin Forge’s MCP server over standard input and output.",
+  "npm --prefix site run hooks:install": "Install this checkout’s Git hooks from the website package.",
+  "npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run validate:deploy && npm --prefix site run build": "Check site types, run site tests, verify rules, validate the deployment and build the website in that order.",
+  "npm ci": "Install the exact dependencies in this checkout’s lockfile.",
+  "npm install": "Install this project’s npm dependencies.",
+  "npm run build": "Build this project for production.",
+  "npm run check:precommit": "Run this repository’s pre-commit checks on the staged changes.",
+  "npm run check:rules": "Check that the generated rules match their canonical sources.",
+  "npm run configure:deploy": "Configure the website deployment using the repository metadata.",
+  "npm run hooks:install": "Activate the Git hooks in this checkout.",
+  "npm run setup:github": "Set up the required GitHub deployment secrets without showing their values.",
+  "npm run sync:deps": "Synchronize the site’s shared package versions and lockfile.",
+  "npm run typecheck": "Check this project’s TypeScript types and show me any errors.",
+  "npm run validate:deploy": "Validate the deployment settings and documentation locally.",
+  "npm run validate:deploy:secrets": "Validate deployment settings and check secret availability without revealing their values.",
+  "npm test": "Run this project’s test suite and summarize the failures.",
+  "npx wrangler deploy --tag \"v${PLUGIN_VERSION}-${SHORT_SHA}\"": "Deploy the approved Worker with the version and short commit hash as its release tag.",
+  "rulebook config migrate --repo . --apply && rulebook init --repo . --embed-sync": "Migrate this repository’s Rulebook configuration and initialize the embedded sync script.",
+  "rulebook explain": "Explain which rules apply here and how their precedence is resolved.",
+  "rulebook hub store": "Help me store the selected rule in a shared Rulebook hub.",
+  "rulebook hub subscribe --hub <name> --packs <packs>": "Subscribe this project to the selected hub and rule packs.",
+  "spi <register|unregister|status|explain> [--repo <dir>]": {
+    "harnessPrompt": "Show the Harness SPI registration status for the plugin in this checkout.",
+    "command": "node scripts/plugin-forge.mjs spi status --repo ."
+  },
+  "init <dir> --name <slug> [--display-name <title>] [--description <text>] [--author <owner>] [--custom-domain <host>] [--no-site] [--no-rulebook] [--dry-run]": {
+    "harnessPrompt": "Preview the files for a new plugin named team-notes in ./team-notes, including a website and project rules.",
+    "command": "node scripts/plugin-forge.mjs init ./team-notes --name team-notes --dry-run",
+    "mcp": "{\"name\":\"forge_init_plugin\",\"arguments\":{\"target_dir\":\"./team-notes\",\"name\":\"team-notes\",\"dry_run\":true}}"
+  },
+  "validate-deploy [--repo <dir>] [--check-secrets] [--allow-template] [--skip-rulebook]": {
+    "harnessPrompt": "Check this checkout’s site deployment settings, documentation and rule projections.",
+    "command": "node scripts/plugin-forge.mjs validate-deploy --repo .",
+    "mcp": "{\"name\":\"forge_validate_deploy\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "audit [--repo <dir>] [--validate] [--check-secrets]": {
+    "harnessPrompt": "Audit this plugin’s manifests, packaging, documentation, website and rules.",
+    "command": "node scripts/plugin-forge.mjs audit --repo .",
+    "mcp": "{\"name\":\"forge_audit\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "sync-rules [--repo <dir>] [--check] [--fetch] [--migrate]": {
+    "harnessPrompt": "Synchronize the project’s Rulebook projections using the currently available rules.",
+    "command": "node scripts/plugin-forge.mjs sync-rules --repo .",
+    "mcp": "{\"name\":\"forge_sync_rules\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "sync-deps [--repo <dir>] [--dirs \".,site\"] [--dry-run]": {
+    "harnessPrompt": "Preview dependency updates for shared Helms AI packages in the repository root and site directory.",
+    "command": "node scripts/plugin-forge.mjs sync-deps --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_sync_deps\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
+  },
+  "init-docs [--repo <dir>] [--name <slug>] [--display-name <title>] [--description <text>] [--domain <host>] [--docs-root <path>] [--overwrite] [--dry-run]": {
+    "harnessPrompt": "Preview the documentation bundle Plugin Forge would create in this checkout.",
+    "command": "node scripts/plugin-forge.mjs init-docs --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_init_docs\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
+  },
+  "check-docs [--repo <dir>] [--docs-root <path>]": {
+    "harnessPrompt": "Check the OKF documentation bundle and identify misplaced Markdown files in this checkout.",
+    "command": "node scripts/plugin-forge.mjs check-docs --repo .",
+    "mcp": "{\"name\":\"forge_check_docs\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "deploy-plan [--repo <dir>] [--check-secrets]": {
+    "harnessPrompt": "Show the deployment plan and blockers for this repository without publishing anything.",
+    "command": "node scripts/plugin-forge.mjs deploy-plan --repo .",
+    "mcp": "{\"name\":\"forge_deploy_plan\",\"arguments\":{\"repo_dir\":\".\"}}"
+  },
+  "forge_validate_deploy(check_secrets: true)": {
+    "harnessPrompt": "Validate deployment settings and check GitHub Actions secrets, Dependabot secrets and package visibility without showing secret values.",
+    "command": "node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets",
+    "mcp": "{\"name\":\"forge_validate_deploy\",\"arguments\":{\"repo_dir\":\".\",\"check_secrets\":true}}"
+  },
+  "forge_audit(run_validate: true)": {
+    "harnessPrompt": "Audit this plugin and include strict Claude Code validation.",
+    "command": "node scripts/plugin-forge.mjs audit --repo . --validate",
+    "mcp": "{\"name\":\"forge_audit\",\"arguments\":{\"repo_dir\":\".\",\"run_validate\":true}}"
+  },
+  "forge_sync_deps(dry_run: true)": {
+    "harnessPrompt": "Preview available shared package updates without editing package files.",
+    "command": "node scripts/plugin-forge.mjs sync-deps --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_sync_deps\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
+  },
+  "forge_sync_rules(check: true)": {
+    "harnessPrompt": "Check for drift in this plugin’s projected rules without rewriting files.",
+    "command": "node scripts/plugin-forge.mjs sync-rules --repo . --check",
+    "mcp": "{\"name\":\"forge_sync_rules\",\"arguments\":{\"repo_dir\":\".\",\"check\":true}}"
+  },
+  "forge_sync_rules(fetch: true)": {
+    "harnessPrompt": "Fetch the latest rules from subscribed and inherited hubs, then synchronize this project’s projections.",
+    "command": "node scripts/plugin-forge.mjs sync-rules --repo . --fetch",
+    "mcp": "{\"name\":\"forge_sync_rules\",\"arguments\":{\"repo_dir\":\".\",\"fetch\":true}}"
+  },
+  "forge_sync_rules(migrate: true, fetch: true)": {
+    "harnessPrompt": "Migrate this checkout’s legacy Rulebook configuration, fetch the current hub rules and synchronize its projections.",
+    "command": "node scripts/plugin-forge.mjs sync-rules --repo . --migrate --fetch",
+    "mcp": "{\"name\":\"forge_sync_rules\",\"arguments\":{\"repo_dir\":\".\",\"migrate\":true,\"fetch\":true}}"
+  },
+  "config migrate": {
+    "harnessPrompt": "Preview a Rulebook configuration migration for this repository without writing files.",
+    "command": "rulebook config migrate --repo .",
+    "mcp": "{\"name\":\"rules_migrate_config\",\"arguments\":{\"repo_path\":\".\",\"dry_run\":true}}"
+  },
+  "hub unsubscribe": {
+    "harnessPrompt": "Remove the project’s subscription to the Rulebook hub I specify and refresh the projections.",
+    "command": "rulebook hub unsubscribe \"<hub>\"",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"unsubscribe\",\"hub_name\":\"<hub>\"}}"
+  },
+  "hub reorder": {
+    "harnessPrompt": "Set the project’s full Rulebook hub order to org-base followed by team-rules.",
+    "command": "rulebook hub reorder org-base,team-rules",
+    "mcp": "{\"name\":\"hub_subscribe\",\"arguments\":{\"action\":\"reorder\",\"order\":[\"org-base\",\"team-rules\"]}}"
+  },
+  "add-site [--repo <dir>] [--custom-domain <host>] [--worker-name <name>] [--overwrite] [--no-rulebook] [--dirs \".,site\"] [--commit-mode pr|direct] [--dry-run]": {
+    "harnessPrompt": "Preview adding a site to the plugin in this checkout. Leave existing files untouched.",
+    "command": "node scripts/plugin-forge.mjs add-site --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_add_site\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
+  },
+  "configure-deploy [--repo <dir>] [--name <slug>] [--display-name <title>] [--repository <url>] [--domain <host>] [--worker <name>] [--dirs \".,site\"] [--commit-mode pr|direct] [--dry-run]": {
+    "harnessPrompt": "Preview deployment configuration for this repository with dependency updates submitted through pull requests.",
+    "command": "node scripts/plugin-forge.mjs configure-deploy --repo . --commit-mode pr --dry-run",
+    "mcp": "{\"name\":\"forge_configure_deploy\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true,\"commit_mode\":\"pr\"}}"
+  },
+  "setup-github [--repo <dir>] [--mode auto|dispatch|local|env] [--force] [--include-vendor|--no-vendor] [--no-wait] [--vault-file <path>] [--dry-run]": {
+    "harnessPrompt": "Preview which GitHub Actions and Dependabot secrets need to be provisioned for this checkout. Leave their values unchanged and private.",
+    "command": "node scripts/plugin-forge.mjs setup-github --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_setup_github\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true}}"
+  },
+  "bump <patch|minor|major|X.Y.Z> [--repo <dir>] [--note <text>] [--dry-run]": {
+    "harnessPrompt": "Preview the next patch version for this plugin and its site without changing any files.",
+    "command": "node scripts/plugin-forge.mjs bump patch --repo . --dry-run",
+    "mcp": "{\"name\":\"forge_bump_version\",\"arguments\":{\"repo_dir\":\".\",\"dry_run\":true,\"bump\":\"patch\"}}"
+  },
+  "node scripts/verify-site-template.mjs templates/site": "Verify the site scaffold in templates/site from the Plugin Forge checkout.",
+  "npx --no-install": {
+    "harnessPrompt": "Run the locally available executable I name without installing packages.",
+    "command": "npx --no-install \"<executable>\""
+  },
+  "plugin-forge spi <register|unregister|status|explain>": {
+    "harnessPrompt": "Show the Harness SPI registration status for the plugin in this checkout.",
+    "command": "node scripts/plugin-forge.mjs spi status --repo ."
+  }
+}

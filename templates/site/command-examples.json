@@ -1,0 +1,71 @@
+{
+  "npm run configure:deploy -- \\\n  --name my-plugin \\\n  --domain my-plugin.helms.ai": "Configure the deployment for my-plugin at my-plugin.helms.ai.",
+  "npm run validate:deploy\nnpm run typecheck\nnpm test\nnpm run build": {
+    "harnessPrompt": "Validate the deployment settings, check types, run the tests and build the site.",
+    "steps": [
+      {
+        "harnessPrompt": "Validate the website deployment settings.",
+        "command": "npm run validate:deploy"
+      },
+      {
+        "harnessPrompt": "Check the website’s TypeScript types.",
+        "command": "npm run typecheck"
+      },
+      {
+        "harnessPrompt": "Run the website test suite.",
+        "command": "npm test"
+      },
+      {
+        "harnessPrompt": "Build the website for production.",
+        "command": "npm run build"
+      }
+    ]
+  },
+  "npm run sync:design -- --check ../my-plugin/site\nnpm run sync:design -- --check ../plugin-forge/site ../plugin-forge/templates/site": {
+    "harnessPrompt": "Compare my-plugin’s site with the shared design. Check both the Forge site and its scaffold for drift too. Leave all files unchanged.",
+    "steps": [
+      {
+        "harnessPrompt": "Compare my-plugin’s site with the shared design without writing changes.",
+        "command": "npm run sync:design -- --check ../my-plugin/site"
+      },
+      {
+        "harnessPrompt": "Check both the Forge site and its scaffold for design drift without writing changes.",
+        "command": "npm run sync:design -- --check ../plugin-forge/site ../plugin-forge/templates/site"
+      }
+    ]
+  },
+  "NODE_AUTH_TOKEN=$(gh auth token) npm install @helms-ai/tokens@^0.15.2 @helms-ai/ui@^0.19.2": "Use my GitHub CLI credentials to install Helms AI tokens ^0.15.2 and UI ^0.19.2 without exposing the token.",
+  "NODE_AUTH_TOKEN=$(gh auth token) npm ci\nnpm run design:export -- --write site /path/to/site/public\nnpm run design:export -- --check site /path/to/site/public": {
+    "harnessPrompt": "Install the locked dependencies with my GitHub credentials. Export the site styles into /path/to/site/public and check them against the source.",
+    "steps": [
+      {
+        "harnessPrompt": "Install locked dependencies with my GitHub CLI credentials without showing my token.",
+        "command": "NODE_AUTH_TOKEN=$(gh auth token) npm ci"
+      },
+      {
+        "harnessPrompt": "Export the site styles to /path/to/site/public.",
+        "command": "npm run design:export -- --write site /path/to/site/public"
+      },
+      {
+        "harnessPrompt": "Check the exported styles in /path/to/site/public against the source without making changes.",
+        "command": "npm run design:export -- --check site /path/to/site/public"
+      }
+    ]
+  },
+  "npm run sync:design -- --check <site-dir>...\nnpm run sync:design -- --write <site-dir>...": {
+    "harnessPrompt": "Preview the shared design changes for the selected sites. After I approve the diff, apply those same changes there.",
+    "steps": [
+      {
+        "harnessPrompt": "Check the selected sites for design drift without changing files.",
+        "command": "npm run sync:design -- --check <site-dir>..."
+      },
+      {
+        "harnessPrompt": "After I approve the preview, apply those shared design updates to the selected sites.",
+        "command": "npm run sync:design -- --write <site-dir>..."
+      }
+    ]
+  },
+  "npm run check:rules": "Check that the generated rules match their canonical sources.",
+  "npm run hooks:install": "Activate the Git hooks in this checkout.",
+  "/plugins": "Open the plugin manager in this harness so I can review and enable installed plugins."
+}
