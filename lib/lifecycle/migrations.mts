@@ -1,4 +1,5 @@
 // Pure document strategies. Workflows, renderer output and package resolution belong to their owning tools.
+import { MARKETPLACE } from './marketplace.mts';
 import type { PlanFinding } from './plan.mts';
 
 export interface MigrationResult {
@@ -46,7 +47,7 @@ const dependencies: Strategy = (pkg, context) => {
   }
 };
 
-const catalog = 'Helms-AI/marketplace';
+const catalog = MARKETPLACE.repository;
 const oldCatalog = 'ryanhelms/marketplace';
 const github = 'https://github.com/';
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-14
 
+- Renamed the marketplace to `helms-ai` in [installation commands](getting-started/quickstart.md) and documented the [`marketplace.legacy-name` finding and repair](reference/cli-and-mcp.md#fix-a-legacy-marketplace-name).
+
 - Added canonical `operations.spec.json` (`OperationSpec v1`) declaring all 26 `forge_*` tools, added `PLUGIN_FORGE_READ_ONLY` read-only gating in [CLI and MCP Reference](reference/cli-and-mcp.md), and added the 5-layer MCP conformance and `.mcp.json` launcher test gate.
 
 ## 2026-12-13

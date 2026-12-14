@@ -5,7 +5,7 @@
   "headline": "Ship versioned plugin sites on Cloudflare",
   "summary": "React, Vite, @helms-ai/ui, @helms-ai/docs OKF 0.2 knowledge browser, and shared rulebook rules wired for automated deploys.",
   "marketplace": "Helms-AI/marketplace",
-  "marketplaceAlias": "ryanhelms",
+  "marketplaceAlias": "helms-ai",
   "repository": "https://github.com/Helms-AI/plugin-site-template",
   "license": "MIT",
   "customDomain": "",
@@ -22,7 +22,7 @@
       "label": "OpenAI Codex",
       "harnessPrompt": "Add the Helms-AI marketplace from GitHub to Codex.",
       "command": "codex plugin marketplace add https://github.com/Helms-AI/marketplace",
-      "note": "Enable <plugin-name>@ryanhelms in /plugins."
+      "note": "Enable <plugin-name>@helms-ai in /plugins."
     },
     {
       "id": "antigravity",

@@ -7,6 +7,7 @@ import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { adoptionPaths, readAdoption, type AdoptionState } from './adoption.mts';
 import { inspectPlugin, inspectionPaths } from './inspect.mts';
+import { isMarketplaceTextPath } from './marketplace.mts';
 import { fileTransaction, type FileChange } from './transaction.mts';
 
 interface Checkout {
@@ -124,8 +125,11 @@ function decode(raw: string): Receipt {
 function managed(state: AdoptionState, file: string): boolean {
   if (adoptionPaths.includes(file)) return file !== '.forge/policy.json';
   const baseline = state.baseline.files.find(entry => entry.path === file);
-  return inspectionPaths.includes(file) && !!baseline && !state.policy.excluded.includes(file)
-    && (state.policy.owners[file] ?? baseline.owner) !== 'plugin';
+  if (state.policy.excluded.includes(file)) return false;
+  const owner = state.policy.owners[file] ?? baseline?.owner;
+  if (inspectionPaths.includes(file) && !!baseline && owner !== 'plugin') return true;
+  // A reviewed marketplace-name repair may also replace the name in scanned text without a recorded owner.
+  return isMarketplaceTextPath(file) && owner !== 'plugin' && owner !== 'rulebook' && owner !== 'template';
 }
 
 function adopted(repo: string): AdoptionState {

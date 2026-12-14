@@ -15,6 +15,8 @@ Use this skill when a plugin has a specific actionable finding. For a coordinate
 
 For example, `version.mismatch` can align secondary metadata and npm lockfile roots to the primary version when it still matches the adopted version. A changed primary version or incomplete parity repair needs release review.
 
+`marketplace.legacy-name` replaces the old marketplace name `ryanhelms` with `helms-ai` in install suffixes such as `<plugin>@helms-ai`, in `marketplaceAlias` and in catalog text. With this `finding`, the repair also covers locally edited files and scanned files without a recorded owner, such as `README.md`, `docs/` and `skills/`. It changes only the name. It reports paths owned by `plugin`, `rulebook` or `template` for manual work and never touches npm scopes, GitHub owners, changelogs or Rulebook projections.
+
 ## Apply the reviewed scope
 
 In Git, verify that the four adoption files and affected inputs are committed and unchanged in both the index and working tree. When the repair is authorized and the proposal succeeds, repeat `forge_repair` with the same `repo_dir` and `finding`. Pass `apply` as true and the reviewed `planDigest` as `plan_digest`. Refresh and review any stale proposal.

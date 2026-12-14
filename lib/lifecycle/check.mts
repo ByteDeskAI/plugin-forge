@@ -2,7 +2,9 @@
 import { checkPluginSite } from './site.mts';
 import { join } from 'node:path';
 import { lstatSync } from 'node:fs';
+import { readAdoption } from './adoption.mts';
 import { statusPlugin, type StatusReport } from './drift.mts';
+import { describeLegacyNames, legacyNameFinding, scanLegacyNames, MARKETPLACE } from './marketplace.mts';
 import type { PlanFinding } from './plan.mts';
 import { planMigration } from './upgrade.mts';
 
@@ -29,6 +31,7 @@ function migrationFindings(repoDir: string): PlanFinding[] {
     // Use only the proposal, so policy exclusions stay in force.
     const proposal = planMigration({ repoDir, intent: 'upgrade' });
     for (const finding of proposal.findings ?? []) {
+      if (finding.code === legacyNameFinding) continue; // Reported for every repository by legacyNames.
       result.push({
         ...finding,
         remediation: finding.remediation ?? 'Preview the migration with forge_plan and review affected files.',
@@ -56,6 +59,16 @@ function migrationFindings(repoDir: string): PlanFinding[] {
     });
   }
   return result;
+}
+
+/** Report each scanned file that still installs from a legacy marketplace name. Honors adoption exclusions. */
+function legacyNames(repoDir: string, adopted: boolean): PlanFinding[] {
+  const excluded = adopted ? readAdoption(repoDir)?.policy.excluded ?? [] : [];
+  return scanLegacyNames(repoDir).filter(match => !excluded.includes(match.file)).map(match => ({
+    code: legacyNameFinding, severity: 'warn', file: match.file,
+    message: `Found ${describeLegacyNames(match)}. The marketplace name is ${MARKETPLACE.name}.`,
+    remediation: `${adopted ? 'Preview' : 'Adopt the plugin, then preview'} forge_repair with finding ${legacyNameFinding} and apply the reviewed plan.`,
+  }));
 }
 
 // Numeric references keep Markdown, HTML, mentions and table delimiters inert in GitHub summaries.
@@ -95,6 +108,7 @@ export function checkPlugin({ repoDir, failOn = 'error' }: CheckRequest): CheckR
   const { plugin, version, adoption, state, capabilities } = status;
   const findings: PlanFinding[] = [...status.findings];
   if (adoption === 'adopted') findings.push(...migrationFindings(repoDir));
+  findings.push(...legacyNames(repoDir, adoption === 'adopted'));
   if (capabilities.site && lstatSync(join(repoDir, 'site'), { throwIfNoEntry: false })?.isDirectory()) {
     findings.push(...checkPluginSite({ repoDir }).findings);
   }

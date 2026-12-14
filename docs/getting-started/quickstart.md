@@ -14,7 +14,7 @@ stale_after: "2027-06-13T05:52:00Z"
 
 ## Install Plugin Forge
 
-The repository is `Helms-AI/marketplace`. The catalog keeps the name `ryanhelms` so existing plugin identifiers still work.
+The repository is `Helms-AI/marketplace` and the marketplace name is `helms-ai`. Plugins install as `<plugin>@helms-ai`. The old name `ryanhelms` no longer installs. See [the marketplace name repair](../reference/cli-and-mcp.md#fix-a-legacy-marketplace-name).
 
 ### Claude Code
 
@@ -26,7 +26,7 @@ Or via the CLI:
 
 ```bash
 claude plugin marketplace add Helms-AI/marketplace
-claude plugin install plugin-forge@ryanhelms
+claude plugin install plugin-forge@helms-ai
 ```
 
 ### OpenAI Codex
@@ -35,7 +35,7 @@ claude plugin install plugin-forge@ryanhelms
 codex plugin marketplace add https://github.com/Helms-AI/marketplace
 ```
 
-Then enable `plugin-forge@ryanhelms` in `/plugins`.
+Then enable `plugin-forge@helms-ai` in `/plugins`.
 
 ### Google Antigravity
 

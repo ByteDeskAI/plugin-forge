@@ -12,7 +12,7 @@ stale_after: "2027-06-11T21:01:15Z"
 
 # Rulebook Hub & Pre-Commit Docs Sync
 
-For Forge-managed plugins, the public pack directs release work through `forge-release` and a reviewed pull request. The repository publishes through `Helms-AI/marketplace` and keeps the `@ryanhelms` catalog alias. See [release verification](autonomous-deploy.md).
+For Forge-managed plugins, the public pack directs release work through `forge-release` and a reviewed pull request. The repository publishes through `Helms-AI/marketplace` and installs with the `@helms-ai` suffix. See [release verification](autonomous-deploy.md).
 
 Plugin Forge uses the public [ryanhelms/rulebook-global-hub](https://github.com/ryanhelms/rulebook-global-hub) for shared plugin rules. A tracked pre-commit hook checks documentation and projections locally.
 

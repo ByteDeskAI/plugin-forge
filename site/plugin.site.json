@@ -1,11 +1,11 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "headline": "Build a plugin for several harnesses",
   "summary": "Start with a new plugin or bring an existing repository. Plugin Forge helps you check changes, review migrations and verify your marketplace listing and website.",
   "marketplace": "Helms-AI/marketplace",
-  "marketplaceAlias": "ryanhelms",
+  "marketplaceAlias": "helms-ai",
   "repository": "https://github.com/Helms-AI/plugin-forge",
   "license": "MIT",
   "customDomain": "plugin-forge.helms.ai",
@@ -22,7 +22,7 @@
       "label": "OpenAI Codex",
       "harnessPrompt": "Add the Helms-AI plugin marketplace from GitHub to Codex.",
       "command": "codex plugin marketplace add https://github.com/Helms-AI/marketplace",
-      "note": "Enable plugin-forge@ryanhelms in the plugins menu."
+      "note": "Enable plugin-forge@helms-ai in the plugins menu."
     },
     {
       "id": "antigravity",
@@ -136,6 +136,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.1.0",
+      "date": "2026-12-14",
+      "summary": "Plugins install as <plugin>@helms-ai. check reports marketplace.legacy-name and repair rewrites the old name."
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-13",

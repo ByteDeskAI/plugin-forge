@@ -92,7 +92,8 @@ Commit the adoption metadata and affected paths before an upgrade. The plan comm
 | Area | Handling |
 | --- | --- |
 | 001 Rulebook and 002 packages | Report legacy subscriptions or dependencies for the owning tools. Review imports and regenerate dependency locks together. |
-| 003 Marketplace | Rewrite recognized default catalog references. Preserve aliases and custom installer text. |
+| 003 Marketplace | Rewrite recognized default catalog references. Preserve custom installer text. |
+| `marketplace.legacy-name` | Replace the old marketplace name `ryanhelms` with `helms-ai` in install suffixes. See below. |
 | 004 Workflows, 005 Dependabot and 006 hooks | Compare against known generated files. Preserve recognized local preambles and schedules. Ambiguous custom files need review. |
 | 007 Site config | Normalize recognized registry and OKF configuration. |
 | 008 Version parity | Use the adopted primary version when it is unchanged. Select `version.mismatch` for this repair alone. |
@@ -100,6 +101,32 @@ Commit the adoption metadata and affected paths before an upgrade. The plan comm
 | 010 SPI | Normalize recognized contract declarations. Review unknown provider details separately. |
 
 Validate the resulting diff before committing. The ledger records applied migrations and refreshes only the affected baseline entries. In a Git worktree, rollback uses the original committed files and a local receipt of paths and hashes. It can recover an interrupted migration when each affected file still matches a known state. Preview rollback again to get its own digest. A changed commit, index or later edits can prevent restoration. Rollback leaves Git history intact. Outside Git, caught write errors use transaction recovery only.
+
+## Fix a legacy marketplace name
+
+The marketplace name is `helms-ai`. Plugins install as `<plugin>@helms-ai`. The check command warns with `marketplace.legacy-name` for each file that still uses the old name `ryanhelms` as an install suffix, as the `marketplaceAlias` value or in "the … catalog" text. The finding gives the file, the count and the line numbers.
+
+Forge scans `README.md`, the harness manifests, the site descriptors and command examples, and text files under `docs/`, `skills/`, `commands/` and `agents/`. It never matches `@ryanhelms/<package>` npm scopes, GitHub owners such as `ryanhelms/rulebook-global-hub`, file names, `CHANGELOG.md`, `docs/log.md` or Rulebook projections.
+
+| Command | What it rewrites |
+| --- | --- |
+| `upgrade` | Shared files that still match the adopted baseline. It reports every other file. |
+| `repair --finding marketplace.legacy-name` | The files above, plus locally edited files and files without a recorded owner. |
+
+Both replace only the name and leave every other byte unchanged. Neither rewrites a path excluded in `.forge/policy.json` or owned by `plugin`, `rulebook` or `template`. Fix those by hand. From the Plugin Forge directory, with `repo` set to the plugin root:
+
+```sh
+node scripts/plugin-forge.mjs check --repo "$repo"
+node scripts/plugin-forge.mjs repair --repo "$repo" --finding marketplace.legacy-name --dry-run
+```
+
+Review the listed files and lines. Set `digest` to the preview's `planDigest`, then apply. A second preview proposes no changes.
+
+```sh
+node scripts/plugin-forge.mjs repair --repo "$repo" --finding marketplace.legacy-name --apply --plan-digest "$digest"
+```
+
+Adopt the plugin first if it has no baseline. In Git, commit the affected files before applying. A site script copied from an older template can write the old name again when it reconfigures the site, so update the site template too.
 
 ## Development checks
 

@@ -11,7 +11,7 @@ Use `forge_status`, `forge_diff` and `forge_check` with the target plugin root a
 
 1. Check the plugin identity, baseline and policy. In Git, all four adoption documents and affected files must be committed and match the index and working tree. Preserve unrelated edits. Finish or roll back a prior uncommitted migration before starting another.
 2. Call `forge_plan` or preview `forge_upgrade`. Both produce the upgrade proposal. Review each file, finding and conflict alongside local customizations. Skip writes if `changes` is empty and report any remaining advisory work.
-3. Preserve excluded paths and plugin-owned content. Resolve ambiguous workflows and edits with their owners. Use `forge-rules` for upstream rules and dependency work and `forge-site` for template checks. Review delegated work separately. A clean migration plan can still include recommendations.
+3. Preserve excluded paths and plugin-owned content. Resolve ambiguous workflows and edits with their owners. Use `forge-rules` for upstream rules and dependency work and `forge-site` for template checks. Review delegated work separately. For a `marketplace.legacy-name` warning on an edited or unrecorded file, use `forge-repair` with that finding. A clean migration plan can still include recommendations.
 
 ## Apply and verify
 

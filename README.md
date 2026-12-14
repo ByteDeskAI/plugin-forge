@@ -16,7 +16,7 @@ Or via the CLI:
 
 ```bash
 claude plugin marketplace add Helms-AI/marketplace
-claude plugin install plugin-forge@ryanhelms
+claude plugin install plugin-forge@helms-ai
 ```
 
 ### OpenAI Codex
@@ -25,7 +25,7 @@ claude plugin install plugin-forge@ryanhelms
 codex plugin marketplace add https://github.com/Helms-AI/marketplace
 ```
 
-Then enable `plugin-forge@ryanhelms` via `/plugins`.
+Then enable `plugin-forge@helms-ai` via `/plugins`.
 
 ### Google Antigravity
 
@@ -56,6 +56,10 @@ Copy `plugins/plugin-forge` from `Helms-AI/marketplace` into `~/.gemini/config/p
 | `forge-repair` | Repair supported drift while preserving local customizations. |
 | `forge-doctor` | Diagnose a failing check and identify the owner of each fix. |
 | `forge-verify` | Confirm publication against a merged revision and retry pending targets. |
+
+## Marketplace name
+
+Plugins install from `Helms-AI/marketplace` as `<plugin>@helms-ai`. `check` warns with `marketplace.legacy-name` for each file that still uses the old name `ryanhelms`. Preview the fix with `repair --finding marketplace.legacy-name --dry-run`, then apply the reviewed plan. See the [CLI reference](docs/reference/cli-and-mcp.md#fix-a-legacy-marketplace-name).
 
 ## MCP Tools & CLI
 

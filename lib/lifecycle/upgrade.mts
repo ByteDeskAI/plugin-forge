@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readAdoption, readAdoptionFiles, type AdoptionState } from './adoption.mts';
 import { inspectPlugin, type InspectionFile } from './inspect.mts';
+import { describeLegacyNames, legacyNameFinding, rewriteLegacyNames, scanLegacyNames, MARKETPLACE } from './marketplace.mts';
 import { migrateDocument } from './migrations.mts';
 import { migrateWorkflow } from './workflow-migrations.mts';
 import type { PlanRequest, PlanFinding, Proposal } from './plan.mts';
@@ -118,6 +119,43 @@ export function planMigration(request: PlanRequest): Proposal {
     }
     edits.push({ file: path, before, after });
     for (const id of relevant) ids.add(id);
+  }
+  if (selected(legacyNameFinding)) {
+    // The default upgrade rewrites only unedited shared or Forge files. A repair that names this
+    // finding also rewrites edited and unrecorded files. Each rewrite replaces the name alone.
+    const requested = findingCodes !== undefined;
+    for (const match of scanLegacyNames(repoDir)) {
+      const file = match.file;
+      if (state.policy.excluded.includes(file)) continue;
+      const original = state.baseline.files.find(entry => entry.path === file);
+      const owner = state.policy.owners[file] ?? original?.owner;
+      const found = `Found ${describeLegacyNames(match)}.`;
+      if (owner === 'plugin' || owner === 'rulebook' || owner === 'template') {
+        findings.push({
+          code: legacyNameFinding, severity: 'warn', file, message: `${found} Preserved under ${owner} ownership.`,
+          remediation: `Replace the name with ${MARKETPLACE.name} by hand or through the owning integration.`,
+        });
+        continue;
+      }
+      if (!requested && original?.sha256 !== hash(match.before)) {
+        findings.push({
+          code: legacyNameFinding, severity: 'warn', file,
+          message: `${found} Preserved because the file has local changes or no recorded owner.`,
+          remediation: `Preview forge_repair with finding ${legacyNameFinding} to rewrite only the matched names.`,
+        });
+        continue;
+      }
+      const index = edits.findIndex(edit => edit.file === file);
+      const planned = edits[index];
+      const after = typeof planned?.after === 'string' ? rewriteLegacyNames(planned.after).after : match.after;
+      if (planned) edits[index] = { ...planned, after };
+      else edits.push({ file, before: match.before, after });
+      findings.push({
+        code: legacyNameFinding, severity: 'info', file,
+        message: `Replace ${describeLegacyNames(match)} with ${MARKETPLACE.name}.`,
+      });
+      ids.add(legacyNameFinding);
+    }
   }
   for (const id of ids) findings.push({ code: id, severity: 'info', message: `Planned migration ${id}.` });
   return { edits: [...edits, ...recordMigration(repoDir, state, edits, [...ids])], conflicts, findings };

@@ -3,7 +3,7 @@
   "pluginName": "plugin-forge",
   "repository": "https://github.com/Helms-AI/plugin-forge",
   "marketplace": "Helms-AI/marketplace",
-  "marketplaceAlias": "ryanhelms",
+  "marketplaceAlias": "helms-ai",
   "sitePath": "site",
   "pluginPath": ".",
   "cloudflare": {

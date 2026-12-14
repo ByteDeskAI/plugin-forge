@@ -11,7 +11,7 @@
     "harnessPrompt": "From the repository root, check the generated rules for drift without updating files.",
     "command": "node .rules/sync.mjs --check"
   },
-  "claude plugin marketplace add Helms-AI/marketplace\nclaude plugin install plugin-forge@ryanhelms": "Register Helms-AI/marketplace in Claude Code and install Plugin Forge from the ryanhelms catalog.",
+  "claude plugin marketplace add Helms-AI/marketplace\nclaude plugin install plugin-forge@helms-ai": "Register Helms-AI/marketplace in Claude Code and install Plugin Forge from the helms-ai catalog.",
   "node scripts/plugin-forge.mjs init ~/GitHub/helms-ai/my-plugin \\\n  --name my-plugin \\\n  --custom-domain my-plugin.helms.ai": "Scaffold my-plugin under ~/GitHub/helms-ai with a website at my-plugin.helms.ai.",
   "node scripts/plugin-forge.mjs add-site \\\n  --repo ~/GitHub/helms-ai/existing-plugin \\\n  --custom-domain existing-plugin.helms.ai": "Add the existing-plugin.helms.ai site to ~/GitHub/helms-ai/existing-plugin.",
   "# Activate .githooks/pre-commit (if git init ran after scaffolding)\nnpm --prefix site run hooks:install\n\n# Check deployment access without changing GitHub secrets\nnode scripts/plugin-forge.mjs setup-github --repo .\n\n# Validate local deployment config, OKF 0.2 docs, rulebook sync, and GitHub secrets\nnode scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets\nnode scripts/plugin-forge.mjs check-docs --repo .\nnode scripts/plugin-forge.mjs audit --repo . --validate\n\n# Install site dependencies from GitHub Packages and verify the site build\nNODE_AUTH_TOKEN=$(gh auth token) npm --prefix site ci --no-audit --no-fund\nnpm --prefix site run typecheck && npm --prefix site test && npm --prefix site run check:rules && npm --prefix site run build": {
@@ -519,5 +519,8 @@
   "node scripts/plugin-forge.mjs rollback --repo \"$repo\" --dry-run": "Preview restoring the last uncommitted migration.",
   "node scripts/plugin-forge.mjs rollback --repo \"$repo\" --apply --plan-digest \"$rollback_digest\"": "Restore the last migration using its reviewed rollback digest.",
   "node \"$FORGE_CLI\" verify-release --repo \"$REPO\" --version \"$VERSION\" --revision \"$MERGED_SHA\"": "Verify each publication target against the merged revision and release version.",
-  "node \"$FORGE_CLI\" release-status --repo \"$REPO\" --version \"$VERSION\" --revision \"$MERGED_SHA\" --targets site,docs": "Recheck only the site and documentation for the specified release revision."
+  "node \"$FORGE_CLI\" release-status --repo \"$REPO\" --version \"$VERSION\" --revision \"$MERGED_SHA\" --targets site,docs": "Recheck only the site and documentation for the specified release revision.",
+  "repair --finding marketplace.legacy-name": "Preview a Plugin Forge repair that replaces the old marketplace name in this plugin. Show me the files and lines before changing anything.",
+  "node scripts/plugin-forge.mjs check --repo \"$repo\"\nnode scripts/plugin-forge.mjs repair --repo \"$repo\" --finding marketplace.legacy-name --dry-run": "Check this plugin for the old marketplace name, then preview the repair without writing any files.",
+  "node scripts/plugin-forge.mjs repair --repo \"$repo\" --finding marketplace.legacy-name --apply --plan-digest \"$digest\"": "Apply the marketplace name repair I just reviewed, using the plan digest from the preview."
 }

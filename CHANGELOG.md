@@ -1,5 +1,9 @@
 # Plugin Forge changelog
 
+## 1.1.0 (2026-12-14)
+
+- Plugins install as `<plugin>@helms-ai`. `check` reports `marketplace.legacy-name` for each file that still uses the old catalog name, and `repair --finding marketplace.legacy-name` rewrites it.
+
 ## 1.0.0 (2026-12-13)
 
 - Add six skills for adoption, development, upgrades, repair, diagnosis and release verification. Guide all eleven skills through reviewed lifecycle changes.
