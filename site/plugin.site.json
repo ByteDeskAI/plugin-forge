@@ -2,8 +2,8 @@
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
   "version": "1.0.0",
-  "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
-  "summary": "Eleven skills, a CLI and 26 MCP tools to scaffold plugins, adopt existing repositories, check changes, review migrations and verify marketplace and Cloudflare releases.",
+  "headline": "Build a plugin for several harnesses",
+  "summary": "Start with a new plugin or bring an existing repository. Plugin Forge helps you check changes, review migrations and verify your marketplace listing and website.",
   "marketplace": "Helms-AI/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/Helms-AI/plugin-forge",
@@ -22,7 +22,7 @@
       "label": "OpenAI Codex",
       "harnessPrompt": "Add the Helms-AI plugin marketplace from GitHub to Codex.",
       "command": "codex plugin marketplace add https://github.com/Helms-AI/marketplace",
-      "note": "Enable plugin-forge@ryanhelms in /plugins."
+      "note": "Enable plugin-forge@ryanhelms in the plugins menu."
     },
     {
       "id": "antigravity",
