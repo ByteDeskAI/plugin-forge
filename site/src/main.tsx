@@ -32,7 +32,7 @@ function Site(): ReactElement {
 
   return (
     <>
-      <ProductIdentity slug="plugin-forge" description="Watch the characters build a plugin in a terminal, add its guide and prepare its site." />
+      <ProductIdentity tag={__PLUGIN_META__.tag} />
       <link rel="license" href={geist} title="Geist" />
       <link rel="license" href={geistMono} title="Geist Mono" />
       <link rel="license" href={spaceGrotesk} title="Space Grotesk" />
