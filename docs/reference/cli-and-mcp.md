@@ -111,7 +111,7 @@ On a fresh scaffold, Forge creates the four adoption files after generating the 
 
 ## Check site compatibility
 
-Use the site check on a plugin root or standalone site. It compares six shared design files, the ordered style and font imports, and package ranges against [the reviewed template](https://github.com/Helms-AI/plugin-site-template/tree/45325e8be3fbcd51c8c1b34ba034183ff0b0934c). It also checks npm lock data, documentation mounts and local deployment files. A changed file may be an intentional customization. Review the template’s design sync preview before updating it. No site files are overwritten.
+Use the site check on a plugin root or standalone site. It compares six shared design files, the ordered style and font imports, and package ranges against [the reviewed template](https://github.com/Helms-AI/plugin-site-template/tree/fb5de895375088f24d277d773b0b3f0740bb2d18). It also checks npm lock data, documentation mounts and local deployment files. A changed file may be an intentional customization. Review the template’s design sync preview before updating it. No site files are overwritten.
 
 Adoption records this template revision when the design matches. It identifies a matching design baseline without asserting who generated the original repository. The normal check includes results for nested plugin sites. Forge also compares its bundled design and the upstream default branch during scheduled and manual checks.
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- Aligned the website scaffold and its design checks with the shared template for quoted harness requests.
+
 - Synced the shared Rulebook guidance with the current Helms AI package names and GitHub organization.
 
 - [Version 1.0.0](index.md) — Add six skills for adoption, development, upgrades, repair, diagnosis and release verification. Guide all eleven skills through reviewed lifecycle changes.

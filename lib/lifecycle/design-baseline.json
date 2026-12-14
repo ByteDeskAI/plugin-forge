@@ -1,9 +1,9 @@
 {
-  "revision": "45325e8be3fbcd51c8c1b34ba034183ff0b0934c",
+  "revision": "fb5de895375088f24d277d773b0b3f0740bb2d18",
   "dependencies": {
     "@helms-ai/docs": "^0.3.3",
-    "@helms-ai/tokens": "^0.15.2",
-    "@helms-ai/ui": "^0.19.4"
+    "@helms-ai/tokens": "^0.15.3",
+    "@helms-ai/ui": "^0.19.7"
   },
   "imports": [
     "@helms-ai/ui/css/fonts.css",
