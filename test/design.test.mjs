@@ -23,7 +23,7 @@ function fixture(t) {
 
 test('the bundled scaffold matches the pinned template, ordered imports and exact dependency ranges offline', () => {
   const result = checkDesign(bundled);
-  assert.equal(designRevision, '45325e8be3fbcd51c8c1b34ba034183ff0b0934c');
+  assert.equal(designRevision, 'fb5de895375088f24d277d773b0b3f0740bb2d18');
   assert.equal(result.revision, designRevision);
   assert.deepEqual(result.findings, []);
   assert.ok(result.ok && result.importsMatch);
