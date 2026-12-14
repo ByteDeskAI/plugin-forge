@@ -1,0 +1,1220 @@
+{
+  "specVersion": "1.0.0",
+  "service": {
+    "name": "plugin-forge",
+    "toolPrefix": "forge",
+    "version": "1.0.0",
+    "description": "End-to-end plugin development, website templating, rulebook sync, and deployment toolkit for Helms-AI/marketplace."
+  },
+  "operations": [
+    {
+      "id": "lifecycle.inspect",
+      "cli": {
+        "path": ["inspect"],
+        "summary": "Inspect local plugin capabilities, file ownership and findings."
+      },
+      "mcp": {
+        "name": "forge_inspect",
+        "title": "Inspect Plugin",
+        "description": "Inspect local plugin capabilities, file ownership and findings without modifying the repository."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "plugin": { "type": "string" },
+          "version": { "type": "string" },
+          "findings": { "type": "array" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.check",
+      "cli": {
+        "path": ["check"],
+        "summary": "Check local lifecycle policy and return findings plus a Markdown summary."
+      },
+      "mcp": {
+        "name": "forge_check",
+        "title": "Check Lifecycle Policy",
+        "description": "Check the local lifecycle policy and return findings plus a Markdown summary without executing plugin code."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          },
+          "fail_on": {
+            "type": "string",
+            "enum": ["error", "warn", "never"],
+            "description": "Default error. Use warn for a stricter gate or never for advisory checks."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "summary": { "type": "string" },
+          "findings": { "type": "array" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.site-check",
+      "cli": {
+        "path": ["site-check"],
+        "summary": "Compare shared design and package locks to the reviewed website template offline."
+      },
+      "mcp": {
+        "name": "forge_site_check",
+        "title": "Check Plugin Site",
+        "description": "Compare the shared design and package locks to the reviewed website template offline."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "findings": { "type": "array" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.release-plan",
+      "cli": {
+        "path": ["release-plan"],
+        "summary": "Recommend a release from local commits, capability changes and readiness checks."
+      },
+      "mcp": {
+        "name": "forge_release_plan",
+        "title": "Plan Release",
+        "description": "Recommend a release from local commits, capability changes and readiness checks."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          },
+          "base": {
+            "type": "string",
+            "description": "Optional ancestor to start the comparison."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "recommendedBump": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.prepare-release",
+      "cli": {
+        "path": ["prepare-release"],
+        "summary": "Preview coordinated local release files or apply an approved proposal."
+      },
+      "mcp": {
+        "name": "forge_prepare_release",
+        "title": "Prepare Release",
+        "description": "Preview coordinated local release files or apply an approved proposal. Does not publish."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version"],
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          },
+          "apply": {
+            "type": "boolean",
+            "description": "Write only the reviewed plan. Requires plan_digest."
+          },
+          "plan_digest": {
+            "type": "string",
+            "description": "Exact SHA-256 digest returned by the preview."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview without writing. This is the default."
+          },
+          "version": {
+            "type": "string",
+            "description": "patch, minor, major or an explicit newer version."
+          },
+          "note": {
+            "type": "string",
+            "description": "Single-line release summary."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "planDigest": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.verify-release",
+      "cli": {
+        "path": ["verify-release"],
+        "summary": "Verify public publication evidence for an exact expected release and source revision."
+      },
+      "mcp": {
+        "name": "forge_verify_release",
+        "title": "Verify Release",
+        "description": "Verify public publication evidence for the exact expected release and source revision."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "revision"],
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          },
+          "version": {
+            "type": "string",
+            "description": "Expected release version (X.Y.Z)."
+          },
+          "revision": {
+            "type": "string",
+            "description": "Full expected source commit SHA."
+          },
+          "targets": {
+            "type": "string",
+            "description": "Comma-separated site, docs, marketplace, workflows. Omit for applicable targets."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "version": { "type": "string" },
+          "revision": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.release-status",
+      "cli": {
+        "path": ["release-status"],
+        "summary": "Recheck publication for the current local version and HEAD or an explicit release."
+      },
+      "mcp": {
+        "name": "forge_release_status",
+        "title": "Release Status",
+        "description": "Recheck publication for the current local version and HEAD or an explicit release."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          },
+          "version": {
+            "type": "string",
+            "description": "Expected release version (X.Y.Z)."
+          },
+          "revision": {
+            "type": "string",
+            "description": "Full expected source commit SHA."
+          },
+          "targets": {
+            "type": "string",
+            "description": "Comma-separated site, docs, marketplace, workflows. Omit for applicable targets."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "version": { "type": "string" },
+          "revision": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.status",
+      "cli": {
+        "path": ["status"],
+        "summary": "Show adoption status, capabilities and a summary of local drift."
+      },
+      "mcp": {
+        "name": "forge_status",
+        "title": "Plugin Status",
+        "description": "Show adoption status, capabilities and a summary of local drift."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "adopted": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.diff",
+      "cli": {
+        "path": ["diff"],
+        "summary": "Compare selected local files to the adopted baseline without network access."
+      },
+      "mcp": {
+        "name": "forge_diff",
+        "title": "Diff Plugin Baseline",
+        "description": "Compare selected local files to the adopted baseline without network access."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "clean": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.adopt",
+      "cli": {
+        "path": ["adopt"],
+        "summary": "Preview initial .forge metadata or apply with a reviewed digest."
+      },
+      "mcp": {
+        "name": "forge_adopt",
+        "title": "Adopt Plugin",
+        "description": "Preview initial .forge metadata. Apply only with a reviewed digest."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          },
+          "apply": {
+            "type": "boolean",
+            "description": "Write only the reviewed plan. Requires plan_digest."
+          },
+          "plan_digest": {
+            "type": "string",
+            "description": "Exact SHA-256 digest returned by the preview."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview without writing. This is the default."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "planDigest": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.plan",
+      "cli": {
+        "path": ["plan"],
+        "summary": "Review the upgrade proposal for an adopted repository without writing files."
+      },
+      "mcp": {
+        "name": "forge_plan",
+        "title": "Plan Upgrade",
+        "description": "Review the upgrade proposal for an adopted repository without writing files."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "planDigest": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.upgrade",
+      "cli": {
+        "path": ["upgrade"],
+        "summary": "Preview all supported migrations or apply the exact reviewed upgrade."
+      },
+      "mcp": {
+        "name": "forge_upgrade",
+        "title": "Upgrade Plugin",
+        "description": "Preview all supported migrations or apply the exact reviewed upgrade."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          },
+          "apply": {
+            "type": "boolean",
+            "description": "Write only the reviewed plan. Requires plan_digest."
+          },
+          "plan_digest": {
+            "type": "string",
+            "description": "Exact SHA-256 digest returned by the preview."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview without writing. This is the default."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "planDigest": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.repair",
+      "cli": {
+        "path": ["repair"],
+        "summary": "Preview or apply supported repairs, optionally limited to one finding code."
+      },
+      "mcp": {
+        "name": "forge_repair",
+        "title": "Repair Plugin",
+        "description": "Preview or apply supported repairs, optionally limited to one finding code."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          },
+          "apply": {
+            "type": "boolean",
+            "description": "Write only the reviewed plan. Requires plan_digest."
+          },
+          "plan_digest": {
+            "type": "string",
+            "description": "Exact SHA-256 digest returned by the preview."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview without writing. This is the default."
+          },
+          "finding": {
+            "type": "string",
+            "description": "Limit repairs to this migration or finding code."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "planDigest": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lifecycle.rollback",
+      "cli": {
+        "path": ["rollback"],
+        "summary": "Preview or restore the most recent uncommitted migration in this Git worktree."
+      },
+      "mcp": {
+        "name": "forge_rollback",
+        "title": "Rollback Migration",
+        "description": "Preview or restore the most recent uncommitted migration in this Git worktree."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin directory. Defaults to the working directory."
+          },
+          "apply": {
+            "type": "boolean",
+            "description": "Write only the reviewed plan. Requires plan_digest."
+          },
+          "plan_digest": {
+            "type": "string",
+            "description": "Exact SHA-256 digest returned by the preview."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview without writing. This is the default."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "scaffold.init-plugin",
+      "cli": {
+        "path": ["init"],
+        "summary": "Scaffold a new multi-harness plugin repository."
+      },
+      "mcp": {
+        "name": "forge_init_plugin",
+        "title": "Initialize Plugin",
+        "description": "Scaffold a new multi-harness plugin repository (Claude Code, Codex, Antigravity) with vendor.json, canonical OKF 0.2 docs/, tracked .githooks/pre-commit docs-sync hook, self-contained local GitHub deploy workflows, a versioned React+Vite Cloudflare static website built on @helms-ai/tokens, @helms-ai/ui, and @helms-ai/docs, repo-specific deploy.config.json, and the public plugin-full pack from ryanhelms/rulebook-global-hub."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target_dir": {
+            "type": "string",
+            "description": "Target directory path for the new plugin repo."
+          },
+          "name": {
+            "type": "string",
+            "description": "Lowercase kebab-case plugin name."
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Human-readable display name."
+          },
+          "description": {
+            "type": "string",
+            "description": "One- or two-sentence description."
+          },
+          "author": {
+            "type": "string",
+            "description": "GitHub owner and author. Defaults to Helms-AI."
+          },
+          "custom_domain": {
+            "type": "string",
+            "description": "Optional Cloudflare custom domain (e.g. my-plugin.helms.ai)."
+          },
+          "with_site": {
+            "type": "boolean",
+            "description": "Include React+Vite Cloudflare static website at site/ (default: true)."
+          },
+          "with_rulebook": {
+            "type": "boolean",
+            "description": "Subscribe to the public plugin-full pack from ryanhelms/rulebook-global-hub (default: true)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview files without writing."
+          }
+        },
+        "required": ["target_dir", "name"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "name": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "scaffold.add-site",
+      "cli": {
+        "path": ["add-site"],
+        "summary": "Add a React+Vite Cloudflare Workers Static Assets website to an existing plugin repository."
+      },
+      "mcp": {
+        "name": "forge_add_site",
+        "title": "Add Plugin Site",
+        "description": "Add a self-contained, versioned React+Vite Cloudflare Workers Static Assets website (site/) built on @helms-ai/tokens, @helms-ai/ui, and @helms-ai/docs to an existing plugin repository, installing .githooks/pre-commit and automatically configuring deploy.config.json, wrangler.jsonc, plugin.site.json, local GitHub workflows, and synced rulebook."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin repository directory (defaults to current working directory)."
+          },
+          "custom_domain": {
+            "type": "string",
+            "description": "Optional Cloudflare custom domain (e.g. rulebook.helms.ai)."
+          },
+          "worker_name": {
+            "type": "string",
+            "description": "Optional Cloudflare Worker name override."
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Overwrite existing site files (default: false)."
+          },
+          "with_rulebook": {
+            "type": "boolean",
+            "description": "Sync the public plugin-full pack from ryanhelms/rulebook-global-hub (default: true)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview without writing."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "deploy.configure",
+      "cli": {
+        "path": ["configure-deploy"],
+        "summary": "Replace templated deployment values with repo-specific configuration and validate."
+      },
+      "mcp": {
+        "name": "forge_configure_deploy",
+        "title": "Configure Deployment",
+        "description": "Automatically replace all templated deployment values across deploy.config.json, wrangler.jsonc, plugin.site.json, package.json, index.html, and local .github/workflows/deploy-site.yml + sync-ryanhelms-deps.yml with repo-specific values, then validate immediately. Call before first deployment."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Repository directory (defaults to cwd)."
+          },
+          "plugin_name": {
+            "type": "string",
+            "description": "Optional plugin slug override (auto-inferred from .claude-plugin/plugin.json or repo)."
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Optional human-readable plugin title."
+          },
+          "repository": {
+            "type": "string",
+            "description": "Optional GitHub repo URL override (auto-inferred from git origin)."
+          },
+          "worker_name": {
+            "type": "string",
+            "description": "Optional Cloudflare Worker name override (default: <plugin>-site)."
+          },
+          "custom_domain": {
+            "type": "string",
+            "description": "Optional Cloudflare custom domain (e.g. my-plugin.helms.ai)."
+          },
+          "org_dep_dirs": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Directories to scan in local sync-ryanhelms-deps.yml."
+          },
+          "commit_mode": {
+            "type": "string",
+            "enum": ["pr", "direct"],
+            "description": "\"pr\" (default for plugin repos) or \"direct\" (default for standalone site repos)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview configuration without modifying files."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "deploy.validate",
+      "cli": {
+        "path": ["validate-deploy"],
+        "summary": "Validate local deployment configuration, workflows, rulebook sync, and optional GitHub secrets."
+      },
+      "mcp": {
+        "name": "forge_validate_deploy",
+        "title": "Validate Deployment",
+        "description": "Autonomously validate all local deployment configuration (deploy.config.json, wrangler.jsonc, plugin.site.json, package.json, .npmrc, parent plugin manifest parity, local GitHub workflows, .github/dependabot.yml, rulebook sync, and optional GitHub Actions secret names and inherited organization access). When ok is true (needsUserAction: false), proceed without interrupting the user."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Repository directory (defaults to cwd)."
+          },
+          "allow_template": {
+            "type": "boolean",
+            "description": "Allow sentinel placeholders (only for Helms-AI/plugin-site-template itself)."
+          },
+          "check_secrets": {
+            "type": "boolean",
+            "description": "Also verify GitHub Actions secret names and inherited organization access via gh CLI."
+          },
+          "skip_rulebook": {
+            "type": "boolean",
+            "description": "Skip embedded .rules/sync.mjs --check."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "errors": { "type": "array" },
+          "warnings": { "type": "array" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "deploy.setup-github",
+      "cli": {
+        "path": ["setup-github"],
+        "summary": "Check GitHub Actions secret names and deployment configuration without modifying secrets."
+      },
+      "mcp": {
+        "name": "forge_setup_github",
+        "title": "Check GitHub Deployment Setup",
+        "description": "Check GitHub Actions secret names and deployment configuration. Never grants access or changes secrets. Manage marketplace keys separately."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Repository directory (defaults to cwd)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview the checks without contacting GitHub."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "release.bump-version",
+      "cli": {
+        "path": ["bump"],
+        "summary": "Bump SemVer in lockstep across plugin and site manifests."
+      },
+      "mcp": {
+        "name": "forge_bump_version",
+        "title": "Bump Version",
+        "description": "Bump SemVer in lockstep across .claude-plugin/plugin.json, .codex-plugin/plugin.json, .antigravity-plugin/plugin.json, package.json, site/package.json, and site/plugin.site.json."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin repository directory (defaults to cwd)."
+          },
+          "bump": {
+            "type": "string",
+            "description": "patch | minor | major | explicit X.Y.Z semver."
+          },
+          "release_note": {
+            "type": "string",
+            "description": "Optional release ledger note to prepend in site/plugin.site.json."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview without modifying files."
+          }
+        },
+        "required": ["bump"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "audit.plugin",
+      "cli": {
+        "path": ["audit"],
+        "summary": "Audit a plugin repository for manifest parity, vendor hygiene, rulebook sync, and deploy config."
+      },
+      "mcp": {
+        "name": "forge_audit",
+        "title": "Audit Plugin",
+        "description": "Audit a plugin repository for manifest version parity, vendor.json hygiene, README install instructions, rulebook hub sync, local deployment config validation, and optional strict claude plugin validate."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin repository directory (defaults to cwd)."
+          },
+          "run_validate": {
+            "type": "boolean",
+            "description": "Also execute staged claude plugin validate --strict (default: false)."
+          },
+          "check_secrets": {
+            "type": "boolean",
+            "description": "Also verify required GitHub secrets via gh CLI (default: false)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "errors": { "type": "array" },
+          "warnings": { "type": "array" },
+          "checks": { "type": "array" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "sync.rules",
+      "cli": {
+        "path": ["sync-rules"],
+        "summary": "Check or synchronize canonical .rules/ projections across Rulebook v3 hubs."
+      },
+      "mcp": {
+        "name": "forge_sync_rules",
+        "title": "Sync Rules",
+        "description": "Check or synchronize canonical .rules/ projections across 1-to-many subscribed/inherited Rulebook v3 hubs (optionally migrating legacy v1/v2 configs to v3 and fetching upstream updates)."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Repository directory (defaults to cwd)."
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Check drift without writing files."
+          },
+          "fetch": {
+            "type": "boolean",
+            "description": "Fetch latest upstream commits across all subscribed/inherited hubs before syncing."
+          },
+          "migrate": {
+            "type": "boolean",
+            "description": "Migrate legacy v1/v2 .rules/config.json, .rules/local.json, and hub-lock.json to Rulebook v3 (hubs[]) and refresh embedded .rules/sync.mjs before syncing."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "sync.deps",
+      "cli": {
+        "path": ["sync-deps"],
+        "summary": "Check or update @helms-ai/* org npm dependencies to their latest GitHub Packages versions."
+      },
+      "mcp": {
+        "name": "forge_sync_deps",
+        "title": "Sync Org Dependencies",
+        "description": "Check or update @helms-ai/* org npm dependencies (@helms-ai/tokens, @helms-ai/ui, @helms-ai/docs, @helms-ai/okf, @helms-ai/mcp-kit) in package.json and site/package.json to their latest GitHub Packages versions."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Repository directory (defaults to cwd)."
+          },
+          "dirs": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Relative directories to scan (default: [\".\", \"site\"])."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Report available updates without modifying package.json."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "deploy.plan",
+      "cli": {
+        "path": ["deploy-plan"],
+        "summary": "Inspect git status, local deployment validation, audit findings, and required secrets."
+      },
+      "mcp": {
+        "name": "forge_deploy_plan",
+        "title": "Deployment Plan",
+        "description": "Inspect git branch/status, local deployment validation, audit findings, and required secrets to return a concrete deployment plan."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin repository directory (defaults to cwd)."
+          },
+          "check_secrets": {
+            "type": "boolean",
+            "description": "Also verify required GitHub secrets via gh CLI (default: false)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "nextSteps": { "type": "array" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "docs.init",
+      "cli": {
+        "path": ["init-docs"],
+        "summary": "Initialize a canonical OKF 0.2 docs/ bundle compatible with @helms-ai/docs."
+      },
+      "mcp": {
+        "name": "forge_init_docs",
+        "title": "Initialize Docs",
+        "description": "Initialize a canonical OKF 0.2 docs/ bundle (index.md, log.md, getting-started/) compatible with @helms-ai/docs without moving or altering protected plugin runtime assets."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin repository directory (defaults to cwd)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional plugin slug override."
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Optional display name override."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional plugin summary."
+          },
+          "custom_domain": {
+            "type": "string",
+            "description": "Optional deployed custom domain (e.g. my-plugin.helms.ai)."
+          },
+          "docs_root": {
+            "type": "string",
+            "description": "Relative docs root (default: \"docs\")."
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Overwrite existing OKF docs files (default: false)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview files without writing."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "docs.check",
+      "cli": {
+        "path": ["check-docs"],
+        "summary": "Validate canonical OKF 0.2 docs/ conformance and loose-documentation hygiene."
+      },
+      "mcp": {
+        "name": "forge_check_docs",
+        "title": "Check Docs",
+        "description": "Validate canonical OKF 0.2 docs/ conformance (and mounted OKF knowledge bases) plus enforce the vendor.json-aware loose-documentation hygiene gate."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Plugin repository directory (defaults to cwd)."
+          },
+          "docs_root": {
+            "type": "string",
+            "description": "Optional docs root override."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    }
+  ]
+}

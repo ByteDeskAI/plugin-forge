@@ -1,5 +1,9 @@
 # Documentation Log
 
+## 2026-12-14
+
+- Added canonical `operations.spec.json` (`OperationSpec v1`) declaring all 26 `forge_*` tools, added `PLUGIN_FORGE_READ_ONLY` read-only gating in [CLI and MCP Reference](reference/cli-and-mcp.md), and added the 5-layer MCP conformance and `.mcp.json` launcher test gate.
+
 ## 2026-12-13
 
 - Aligned the website scaffold and its design checks with the shared template for quoted harness requests.
