@@ -1,18 +1,18 @@
 {
   "name": "plugin-forge",
   "version": "1.1.0",
-  "description": "Scaffold multi-harness marketplace plugins and React + Vite websites, sync the public plugin-full pack from ryanhelms/rulebook-global-hub, check documentation and release readiness, and publish through Helms-AI/marketplace and Cloudflare.",
+  "description": "ByteDeskAI · Plugin Forge — Build a reusable plugin with documentation and validation checks.",
   "author": {
     "name": "ryanhelms",
     "url": "https://github.com/Helms-AI/plugin-forge"
   },
-  "repository": "https://github.com/Helms-AI/plugin-forge",
+  "repository": "https://github.com/ByteDeskAI/plugin-forge",
   "license": "MIT",
   "skills": "./skills/",
   "interface": {
-    "displayName": "Plugin Forge",
-    "shortDescription": "Scaffold, audit, version, and deploy marketplace plugins and Cloudflare sites",
-    "developerName": "ryanhelms"
+    "displayName": "ByteDeskAI · Plugin Forge",
+    "shortDescription": "Build a reusable plugin with documentation and validation checks.",
+    "developerName": "ByteDeskAI"
   },
   "mcpServers": "./.mcp.json"
 }
